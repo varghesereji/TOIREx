@@ -5,6 +5,7 @@ from matplotlib.gridspec import GridSpec
 from pathlib import Path
 from matplotlib.patches import Circle
 from astropy.wcs import WCS
+import warnings
 
 from matplotlib.backends.backend_pdf import PdfPages
 
@@ -849,6 +850,18 @@ def shifted_frame(state,
                   i):
     dy, dx = state["shifts"][i]
     return shift_image(state["frames"][i], dy, dx)
+
+
+def average_frames(state):
+    stack = np.stack(
+        [shifted_frame(
+            state, i)
+         for i in range(state["n"])])
+
+    # all-NaN pixels at edges
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", RuntimeWarning)
+        return np.nanmean(stack, axis=0)
 
 
 if __name__ == "__main__":
