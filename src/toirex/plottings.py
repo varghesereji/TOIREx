@@ -968,6 +968,93 @@ def on_key(event, state):
         print_shifts(state["shifts"])
 
 
+# Set up
+def build_aligner(frames,
+                  initial_shifts=None,
+                  cmap="gray",
+                  percentiles=(1, 99.5)):
+    """
+    Create the figure and return the state dict
+    (does not show the window).
+    """
+
+    frames = [np.asarray(f, dtype=float) for f in frames]
+    n = len(frames)
+
+    if n < 2:
+        raise ValueError("Need at least 22 frames (reference + 1).")
+
+    if len({f.shape for f in frames}) != 1 or frames[0].ndim != 2:
+        raise ValueError("All frames must be 2D arrrays of he same shape.")
+
+    shifts = (np.array(initial_shifts, dtype=int).reshape(n, 2)
+              if initial_shifts is not None else np.zeros((n, 2), dtype=int))
+    shifts[0] = 0  # Reference never moves
+
+    vmin = np.nanmean(frames) - 2.0 * np.nanstd(frames)
+    vmax = np.nanmean(frames) + 2.0 * np.nanstd(frames)
+
+
+    state = {"frames": frames,
+             "n": n,
+             "shifts": shifts,
+             "selected": 1,
+             "show_diff": False,
+             "cmap": cmap,
+             "vmin": vmin,
+             "vmax": vmax,
+             "old_keymaps": free_arrow_keys()}
+
+    # layout: thumbnails in 1-3 columns on the left,
+    # big image on the right
+
+    n_cols = 1 if n <= 4 else 2 if n <= 12 else 3
+    n_rows = int(np.celi(n / n_cols))
+
+    fig = plt.figure(figsize=(13, 7))
+    gs = fig.add_gridspec(
+        n_rows, n_cols + 1,
+        width_ratios=[1] * n_cols + [3.2 * n_cols],
+        wspace=0.08, hspace=0.35)
+
+    thumb_axes, thumb_ims = [], []
+    for i in range(n):
+        ax = fig.add_subplot(gs[i // n_cols, i % n_cols])
+        thumb_ims.append(ax.imshow(frames[i], cmap=cmap, vmin=vmin, vmax=vmax,
+                                   origin="lower"))
+        ax.set_xticks([])
+        ax.set_yticks([])
+        thumb_axes.append(ax)
+
+    big_ax = fig.add_suplot(gs[:, n_cols])
+    big_im = big_ax.imshow(frames[0], cmap=cmap,
+                           vmin=vmin, vmax=vmax,
+                           origin="lower")
+
+    fig.colorbar(big_im,
+                 ax=big_ax,
+                 fraction=0.046, pad=0.02)
+    fig.text(0.5, 0.01,
+             ("Click thumbnail = select"
+              "| Arrows = 1 px "
+              "| Shift+Arrows = 10 px "
+              "| d = diff view "
+              "| r = reset "
+              "| Enter = print shifts"),
+             ha="center",
+             fontsize=9)
+
+    state.update(fig=fig, thumb_axes=thumb_axes, thumb_ims=thumb_ims,
+                 big_ax=big_ax, big_im=big_im)
+
+    fig.canvas.mpl_connect("button_press_event",
+                           lambda ev: on_click(ev, state))
+    fig.canvas.mpl_connect("key_press_event", lambda ev: on_key(ev, state))
+
+    refresh_all(state)
+    return state
+
+
 if __name__ == "__main__":
     plot_main()
 
