@@ -1009,7 +1009,7 @@ def build_aligner(frames,
     # big image on the right
 
     n_cols = 1 if n <= 4 else 2 if n <= 12 else 3
-    n_rows = int(np.celi(n / n_cols))
+    n_rows = int(np.ceil(n / n_cols))
 
     fig = plt.figure(figsize=(13, 7))
     gs = fig.add_gridspec(
@@ -1026,7 +1026,7 @@ def build_aligner(frames,
         ax.set_yticks([])
         thumb_axes.append(ax)
 
-    big_ax = fig.add_suplot(gs[:, n_cols])
+    big_ax = fig.add_subplot(gs[:, n_cols])
     big_im = big_ax.imshow(frames[0], cmap=cmap,
                            vmin=vmin, vmax=vmax,
                            origin="lower")
