@@ -998,7 +998,7 @@ def build_aligner(frames,
     n = len(frames)
 
     if n < 2:
-        raise ValueError("Need at least 22 frames (reference + 1).")
+        raise ValueError("Need at least 2 frames (reference + 1).")
 
     if len({f.shape for f in frames}) != 1 or frames[0].ndim != 2:
         raise ValueError("All frames must be 2D arrrays of he same shape.")
