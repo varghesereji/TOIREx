@@ -792,6 +792,27 @@ def plot_main():
         imageplot(fname, title="file : " + fname, line_profile=args.aperture)
 
 
+# ======== Manually shifting dithered frames ================= #
+
+def free_arrow_keys():
+    """
+    Remove left/right from matplotlib's back/forward shortcuts.
+    Returns the previous settings so they can be restored with
+    restore_keymaps().
+    """
+    names = ("keymap.back", "keymap.forward")
+    old = {name: list(plt.rcParams[name]) for name in names}
+
+    for name in names:
+        plt.rcParams[name] = [
+            k
+            for k in old[name]
+            if k not in ("left", "right")
+        ]
+
+    return old
+
+
 if __name__ == "__main__":
     plot_main()
 
