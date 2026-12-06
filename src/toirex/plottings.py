@@ -864,6 +864,22 @@ def average_frames(state):
         return np.nanmean(stack, axis=0)
 
 
+# Drawing
+def refresh_thumb(state, i):
+    state["thumb_ims"][i].set_data(shifted_frame(state, i))
+    ax = state["thumb_axes"][i]
+    dy, dx = state["shifts"][i]
+    if i == 0:
+        label, color, lw, tcolor = "REF", "green", 2.5, "green"
+    elif i == state["selected"]:
+        label, color, lw, tcolor = f"#{i} dy={dy:+d}", "lightgray", 1, "black"
+
+    ax.set_title(label, fontsize=12, color=tcolor)
+    for sp in ax.spines.values():
+        sp.set_edgecolor(color)
+        sp.set_linewidth(lw)
+
+
 if __name__ == "__main__":
     plot_main()
 
