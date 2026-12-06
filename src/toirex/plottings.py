@@ -1055,6 +1055,50 @@ def build_aligner(frames,
     return state
 
 
+def align_dithers(frames,
+                  initial_shifts=None,
+                  cmap="gray",
+                  percentiles=(1, 99.5),
+                  verbose=True):
+
+    """Align dither frames by eye and return the shift of each frame.
+
+    Parameters
+    ----------
+    frames         : list of 2D arrays (same shape); frames[0] is
+       the reference.
+    initial_shifts : optional (N, 2) starting shifts (dy, dx).
+    cmap           : matplotlib colormap for the images.
+    percentiles    : display range from the reference frame's pixel
+       percentiles.
+    verbose        : print the controls and the final shifts to the terminal.
+
+    Returns
+    -------
+    shifts : (N, 2) int array; shifts[i] = (dy, dx) that aligns frame i to the
+             reference. shifts[0] is always (0, 0).
+
+    Opens a window and waits until it is closed.
+    """
+
+    state = build_aligner(frames, initial_shifts,
+                          cmap, percentiles)
+    if verbose:
+        print_coltrols()
+
+    try:
+        state["fig"].canvas.manager.set_window_title("Dither aligner")
+        # raise_window(state["fig"])
+        plt.show(block=True)  # wait until the window is closed
+
+    finally:
+        restore_keymaps(state["old_keymaps"])
+        plt.close(state["fig"])
+    if verbose:
+        print_shifts(state["shifts"])
+    return state["shifts"].copy()
+
+
 if __name__ == "__main__":
     plot_main()
 
