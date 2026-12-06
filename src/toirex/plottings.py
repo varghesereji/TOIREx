@@ -844,6 +844,13 @@ def shift_image(img,
 
     return out
 
+
+def shifted_frame(state,
+                  i):
+    dy, dx = state["shifts"][i]
+    return shift_image(state["frames"][i], dy, dx)
+
+
 if __name__ == "__main__":
     plot_main()
 
