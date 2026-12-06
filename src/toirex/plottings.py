@@ -824,6 +824,26 @@ def restore_keymaps(old):
         plt.rcParams[name] = keys
 
 
+# Computation
+
+def shift_image(img,
+                dy,
+                dx):
+    """
+    Shift a 2D image by integer (dy, dx);
+    empty area is filler with NaN.
+    """
+
+    out = np.full(img.shape, np.nan, dtype=float)
+    h, w = img.shape
+    if abs(dy) >= h or abs(dx) >= w:
+        return out
+
+    out[max(dy, 0):h + min(dy, 0), max(dx, 0):w + min(dx, 0)] = \
+        img[max(-dy, 0):h + min(-dy, 0), max(-dx,  0):w + min(-dx, 0)]
+
+    return out
+
 if __name__ == "__main__":
     plot_main()
 
