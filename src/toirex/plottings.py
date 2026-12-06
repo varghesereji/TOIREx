@@ -932,7 +932,7 @@ def print_shifts(shifts):
             f"{label:>5} {dy:+5d} {dx:+5d}{tag}")
 
 
-def print_coltrols():
+def print_controls():
     print("\nDither aligner: click a small frame to select it\n"
           + "shift+arrows 10 px\n"
           + "d = diff view\n"
@@ -1100,7 +1100,7 @@ def align_dithers(frames,
     state = build_aligner(frames, initial_shifts,
                           cmap, percentiles)
     if verbose:
-        print_coltrols()
+        print_controls()
 
     try:
         state["fig"].canvas.manager.set_window_title("Dither aligner")
