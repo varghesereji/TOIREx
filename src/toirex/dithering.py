@@ -57,6 +57,7 @@ from .utils import open_in_editor
 from .image_utils import wcs_correction
 
 from .plottings import imageplot
+from .plottings import align_dithers
 
 # ----------------#
 # Identify dither #
@@ -618,23 +619,32 @@ def select_reference_positions(dither_dict, opdir):
     selected targets is used.
     """
     print("Frames of each dither position will be displayed")
-    print("Follow same order to select the target in all frames")
+    # print("Follow same order to select the target in all frames")
     difference_positions = {}
-    reference = None
-    for dither, fname in dither_dict.items():
-        print(dither, fname)
-        centroid = imageplot(opdir / fname,
-                             title="{}:{}".format(dither, fname),
-                             line_profile='aperture')
-        if reference is None:
-            reference = centroid
-            difference_positions[dither] = np.array([0, 0])
-        else:
-            diff = centroid - reference
-            if diff.shape[0] > 1:
-                diff = np.mean(diff, axis=0)
 
-            difference_positions[dither] = diff
+    dither_frames = [read_fits_data(opdir / i, 0) for i in list(dither_dict.values())]
+    aligned_values = align_dithers(dither_frames)
+    # print(aligned_values)
+    dither_names = list(dither_dict.keys())
+
+    for dither, shifts in zip(dither_names, aligned_values):
+        difference_positions[dither] = shifts
+
+    # for dither, fname in dither_dict.items():
+    #     print(dither, fname)        
+    #     centroid = imageplot(opdir / fname,
+    #                          title="{}:{}".format(dither, fname),
+    #                          line_profile='aperture')
+    #     if reference is None:
+    #         reference = centroid
+    #         difference_positions[dither] = np.array([0, 0])
+    #     else:
+    #         diff = centroid - reference
+    #         if diff.shape[0] > 1:
+    #             diff = np.mean(diff, axis=0)
+
+    #         difference_positions[dither] = diff
+    # print(difference_positions)
 
     return difference_positions
 
