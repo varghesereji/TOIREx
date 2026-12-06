@@ -622,7 +622,11 @@ def select_reference_positions(dither_dict, opdir):
     # print("Follow same order to select the target in all frames")
     difference_positions = {}
 
-    dither_frames = [read_fits_data(opdir / i, 0) for i in list(dither_dict.values())]
+    dither_frames = [
+        read_fits_data(opdir / i, 0)
+        for i in list(dither_dict.values())
+    ]
+
     aligned_values = align_dithers(dither_frames)
     # print(aligned_values)
     dither_names = list(dither_dict.keys())
@@ -631,7 +635,7 @@ def select_reference_positions(dither_dict, opdir):
         difference_positions[dither] = shifts
 
     # for dither, fname in dither_dict.items():
-    #     print(dither, fname)        
+    #     print(dither, fname)
     #     centroid = imageplot(opdir / fname,
     #                          title="{}:{}".format(dither, fname),
     #                          line_profile='aperture')
