@@ -926,8 +926,10 @@ def refresh_all(state):
 def print_shifts(shifts):
     print("Frame dy dx")
     for i, (dy, dx) in enumerate(shifts):
+        label = f"d{i}"
+        tag = "    (ref)" if i == 0 else ""
         print(
-            f"{'d' + str(i):>5} {dy:+5d} {dx:+5d}{'    (ref)' if i == 0 else ''}")
+            f"{label:>5} {dy:+5d} {dx:+5d}{tag}")
 
 
 def print_coltrols():
