@@ -880,6 +880,28 @@ def refresh_thumb(state, i):
         sp.set_linewidth(lw)
 
 
+def refresh_big(state):
+    im, sel = state["big_im"], state["selected"]
+    if state["show_diff"]:
+        diff = shifted_frame(state, sel) - state["frames"][0]
+        lim = max((state["vmax"] - state["vmin"]) / 2, 1e-9)
+        im.set_data(diff)
+        im.set_cmap("RdBu_r")
+        im.set_clim(-lim, lim)
+        title = f"Difference: frame #{sel} - reference"
+
+    else:
+        im.set_data(average_frames(state))
+        im.set_cmap(state["cmap"])
+        im.set_clim(state["vmin"], state["vmax"])
+        title = f"Average of {state['n']} frames"
+    dy, dx = state["shifts"][sel]
+    state["big_ax"].set_title(
+        f"{title}\nselected #{sel}: dy={dy:+d}, dx={dx:+d}",
+        fontsize=12
+        )
+
+
 if __name__ == "__main__":
     plot_main()
 
