@@ -927,7 +927,7 @@ def print_shifts(shifts):
     print("Frame dy dx")
     for i, (dy, dx) in enumerate(shifts):
         print(
-            f"{i:5d} {dy:+5d} {dx:5d}{'    (ref)' if i == 0 else ''}")
+            f"{'d' + str(i):>5} {dy:+5d} {dx:+5d}{'    (ref)' if i == 0 else ''}")
 
 
 def print_coltrols():
