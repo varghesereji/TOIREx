@@ -869,10 +869,24 @@ def refresh_thumb(state, i):
     state["thumb_ims"][i].set_data(shifted_frame(state, i))
     ax = state["thumb_axes"][i]
     dy, dx = state["shifts"][i]
+
     if i == 0:
-        label, color, lw, tcolor = "REF", "green", 2.5, "green"
+        label = "REF"
+        color = "green"
+        lw = 2.5
+        tcolor = "green"
+
     elif i == state["selected"]:
-        label, color, lw, tcolor = f"#{i} dy={dy:+d}", "lightgray", 1, "black"
+        label = f"#{i} dy={dy:+d} dx={dx:+d}"
+        color = "red"
+        lw = 1
+        tcolor = "red"
+
+    else:
+        label = f"#{i} dy={dy:+d} dx={dx:+d}"
+        color = "lightgray"
+        lw = 1
+        tcolor = "black"
 
     ax.set_title(label, fontsize=12, color=tcolor)
     for sp in ax.spines.values():
@@ -913,7 +927,7 @@ def print_shifts(shifts):
     print("Frame dy dx")
     for i, (dy, dx) in enumerate(shifts):
         print(
-            f"{i:5d} {dy:+5d}{'    (ref)' if i == 0 else ''}")
+            f"{i:5d} {dy:+5d} {dx:5d}{'    (ref)' if i == 0 else ''}")
 
 
 def print_coltrols():
