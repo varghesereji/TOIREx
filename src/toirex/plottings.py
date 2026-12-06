@@ -988,7 +988,8 @@ def on_key(event, state):
 def build_aligner(frames,
                   initial_shifts=None,
                   cmap="gray",
-                  percentiles=(1, 99.5)):
+                  # percentiles=(1, 99.5)
+                  ):
     """
     Create the figure and return the state dict
     (does not show the window).
@@ -1009,7 +1010,6 @@ def build_aligner(frames,
 
     vmin = np.nanmean(frames[0]) - 2.0 * np.nanstd(frames[0])
     vmax = np.nanmean(frames[0]) + 2.0 * np.nanstd(frames[0])
-
 
     state = {"frames": frames,
              "n": n,
@@ -1074,7 +1074,6 @@ def build_aligner(frames,
 def align_dithers(frames,
                   initial_shifts=None,
                   cmap="gray",
-                  percentiles=(1, 99.5),
                   verbose=True):
 
     """Align dither frames by eye and return the shift of each frame.
@@ -1085,8 +1084,6 @@ def align_dithers(frames,
        the reference.
     initial_shifts : optional (N, 2) starting shifts (dy, dx).
     cmap           : matplotlib colormap for the images.
-    percentiles    : display range from the reference frame's pixel
-       percentiles.
     verbose        : print the controls and the final shifts to the terminal.
 
     Returns
