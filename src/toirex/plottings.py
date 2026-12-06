@@ -1001,7 +1001,7 @@ def build_aligner(frames,
         raise ValueError("Need at least 2 frames (reference + 1).")
 
     if len({f.shape for f in frames}) != 1 or frames[0].ndim != 2:
-        raise ValueError("All frames must be 2D arrrays of he same shape.")
+        raise ValueError("All frames must be 2D arrays of the same shape.")
 
     shifts = (np.array(initial_shifts, dtype=int).reshape(n, 2)
               if initial_shifts is not None else np.zeros((n, 2), dtype=int))
