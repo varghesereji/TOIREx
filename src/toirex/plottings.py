@@ -916,6 +916,17 @@ def print_shifts(shifts):
             f"{i:5d} {dy:+5d}{'    (ref)' if i == 0 else ''}")
 
 
+# Events
+
+def on_click(event, state):
+    if event.inaxes not in state["thumb_axes"]:
+        return
+    i = state["thumb_axes"].index(event.inaxes)
+    if i == 0:
+        print("Frame 0 is the reference and cannot be moved.")
+        return
+    state["selected"] = i
+    refresh_all(state)
 
 
 if __name__ == "__main__":
