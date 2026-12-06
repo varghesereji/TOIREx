@@ -902,6 +902,13 @@ def refresh_big(state):
         )
 
 
+def refresh_all(state):
+    for i in range(state["n"]):
+        refresh_thumb(state, i)
+    refresh_big(state)
+    state["fig"].canvas.draw_idle()
+
+
 if __name__ == "__main__":
     plot_main()
 
