@@ -916,6 +916,15 @@ def print_shifts(shifts):
             f"{i:5d} {dy:+5d}{'    (ref)' if i == 0 else ''}")
 
 
+def print_coltrols():
+    print("\nDither aligner: click a small frame to select it\n"
+          + "shift+arrows 10 px\n"
+          + "d = diff view\n"
+          + "r = reset\n"
+          + "Enter = print shifts\n"
+          + "Close the window to finish")
+
+
 # Events
 
 def on_click(event, state):
@@ -927,6 +936,36 @@ def on_click(event, state):
         return
     state["selected"] = i
     refresh_all(state)
+
+
+def on_key(event, state):
+    key = event.key or ""
+    step = 10 if key.startswith("shift+") else 1
+    base = key.replace("shift+", "")
+    # origin = "lower": row index increases upward on screen.
+    moves = {
+        "up": (step, 0),
+        "down": (-step, 0),
+        "left": (0, -step),
+        "right": (0, step)
+    }
+
+    if base in moves:
+        state["shifts"][state["selected"]] += moves[base]
+        refresh_thumb(state, state["selected"])
+        refresh_big(state)
+        state["fig"].canvas.draw_idle()
+
+    elif base == "d":
+        state["show_diff"] = not state["show_diff"]
+        refresh_all(state)
+
+    elif base == "r":
+        state["shifts"][state["selected"]] = 0
+        refresh_all(state)
+
+    elif base == "enter":
+        print_shifts(state["shifts"])
 
 
 if __name__ == "__main__":
