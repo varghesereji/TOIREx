@@ -794,6 +794,9 @@ def plot_main():
 
 # ======== Manually shifting dithered frames ================= #
 
+
+# Keymaps
+
 def free_arrow_keys():
     """
     Remove left/right from matplotlib's back/forward shortcuts.
@@ -811,6 +814,14 @@ def free_arrow_keys():
         ]
 
     return old
+
+
+def restore_keymaps(old):
+    """
+    Restore keymap settings returned by free_arrow_keys().
+    """
+    for name, keys in old.items():
+        plt.rcParams[name] = keys
 
 
 if __name__ == "__main__":
