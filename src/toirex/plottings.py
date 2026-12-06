@@ -909,6 +909,15 @@ def refresh_all(state):
     state["fig"].canvas.draw_idle()
 
 
+def print_shifts(shifts):
+    print("Frame dy dx")
+    for i, (dy, dx) in enumerate(shifts):
+        print(
+            f"{i:5d} {dy:+5d}{'    (ref)' if i == 0 else ''}")
+
+
+
+
 if __name__ == "__main__":
     plot_main()
 
