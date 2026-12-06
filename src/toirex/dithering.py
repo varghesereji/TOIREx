@@ -594,10 +594,8 @@ def select_reference_positions(dither_dict, opdir):
     """
     Interactively determine relative dither offsets from user-selected targets.
 
-    Each frame corresponding to a dither position is displayed, and the user
-    selects one or more reference targets. The centroid positions in the first
-    frame are used as the reference, and the relative offsets of all
-    subsequent frames are computed with respect to it.
+    Launches a keyboard dither aligner and returns manually
+    adjusted pixel shifts.
 
     Parameters
     ----------
