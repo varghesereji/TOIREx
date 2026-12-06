@@ -1007,8 +1007,8 @@ def build_aligner(frames,
               if initial_shifts is not None else np.zeros((n, 2), dtype=int))
     shifts[0] = 0  # Reference never moves
 
-    vmin = np.nanmean(frames) - 2.0 * np.nanstd(frames)
-    vmax = np.nanmean(frames) + 2.0 * np.nanstd(frames)
+    vmin = np.nanmean(frames[0]) - 2.0 * np.nanstd(frames[0])
+    vmax = np.nanmean(frames[0]) + 2.0 * np.nanstd(frames[0])
 
 
     state = {"frames": frames,
