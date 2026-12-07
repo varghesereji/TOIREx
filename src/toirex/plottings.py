@@ -832,7 +832,7 @@ def shift_image(img,
                 dx):
     """
     Shift a 2D image by integer (dy, dx);
-    empty area is filler with NaN.
+    empty area is filled with NaN.
     """
 
     out = np.full(img.shape, np.nan, dtype=float)
@@ -877,13 +877,13 @@ def refresh_thumb(state, i):
         tcolor = "green"
 
     elif i == state["selected"]:
-        label = f"#{i} dy={dy:+d} dx={dx:+d}"
+        label = f"d{i} dy={dy:+d} dx={dx:+d}"
         color = "red"
         lw = 1
         tcolor = "red"
 
     else:
-        label = f"#{i} dy={dy:+d} dx={dx:+d}"
+        label = f"d{i} dy={dy:+d} dx={dx:+d}"
         color = "lightgray"
         lw = 1
         tcolor = "black"
@@ -902,7 +902,7 @@ def refresh_big(state):
         im.set_data(diff)
         im.set_cmap("RdBu_r")
         im.set_clim(-lim, lim)
-        title = f"Difference: frame #{sel} - reference"
+        title = f"Difference: frame d{sel} - reference"
 
     else:
         im.set_data(average_frames(state))
@@ -911,7 +911,7 @@ def refresh_big(state):
         title = f"Average of {state['n']} frames"
     dy, dx = state["shifts"][sel]
     state["big_ax"].set_title(
-        f"{title}\nselected #{sel}: dy={dy:+d}, dx={dx:+d}",
+        f"{title}\nselected d{sel}: dy={dy:+d}, dx={dx:+d}",
         fontsize=12
         )
 
