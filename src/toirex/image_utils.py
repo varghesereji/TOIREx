@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 
+import numpy as np
 from photutils.centroids import centroid_2dg
 from photutils.profiles import RadialProfile
 from astropy.io import fits
@@ -122,5 +123,30 @@ def wcs_correction(frame_name, cat_name, config):
         # Commit changes to disk
         hdul.flush()
     print(f"WCS successfully added to {frame_name}")
+
+
+def blank_wrapped_edges(fname, shift, exts):
+    """
+    Set the pixels that np.roll wrapped
+    around to NaN (in place).
+    """
+    dy, dx = (int(round(s)) for s in shift)
+    with fits.open(fname, mode="update") as hdul:
+        for ext in exts:
+            data = hdul[int(ext)].data.astype(float)
+
+            if dy > 0:
+                data[:dy, :] = np.nan
+
+            elif dy < 0:
+                data[dy:, :] = np.nan
+
+            if dx > 0:
+                data[:, :dx] = np.nan
+
+            elif dx < 0:
+                data[:, dx:] = np.nan
+
+            hdul[int(ext)].data = data
 
 # End
