@@ -55,6 +55,7 @@ from .utils import get_filename
 from .utils import write_asciitable
 from .utils import open_in_editor
 from .image_utils import wcs_correction
+from .image_utils import blank_wrapped_edges
 
 from .plottings import imageplot
 from .plottings import align_dithers
@@ -734,6 +735,12 @@ def align_frames(dither_dict, shift_dict, opdir, config):
                        shifttoapply=shifting_pos,
                        fluxext=list(config['inputs']['FLUXEXT']),
                        varext=list(config['inputs']['VAREXT']))
+
+        blank_wrapped_edges(opfname,
+                            shifting_pos,
+                            list(config['inputs']['FLUXEXT'])
+                            + list(config['inputs']['VAREXT']))
+
         logger.info(f"saved as {opfname.name}")
 
     return alighed_fnames
