@@ -814,7 +814,7 @@ def combine_dithers(config, datadir):
             if outfilename.exists():
                 print(outfilename.name, "already exists.")
                 choice = input("Continue with WCS correction? (y/n)")
-                if choice == "n":
+                if choice.strip().lower() != "y":
                     print("Skipping")
                     continue
             else:
