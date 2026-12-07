@@ -812,38 +812,41 @@ def combine_dithers(config, datadir):
             print("outfilename", outfilename)
 
             if outfilename.exists():
-                print(outfilename.name, "already exists. Skipping")
-                continue
-
-            if config['dither']['AUTODITHER'] == 'N':
-                shift_dict = select_reference_positions(dither_dict, opdir)
-
+                print(outfilename.name, "already exists.")
+                choice = input("Continue with WCS correction? (y/n)")
+                if choice == "n":
+                    print("Skipping")
+                    continue
             else:
-                shift_dict = get_dither_shift_auto(dither_dict, opdir,
-                                                   config)
+                if config['dither']['AUTODITHER'] == 'N':
+                    shift_dict = select_reference_positions(dither_dict, opdir)
 
-            dither_txtfname = opdir / f"ditherpos_group{groups}.txt"
+                else:
+                    shift_dict = get_dither_shift_auto(dither_dict, opdir,
+                                                       config)
 
-            dtiher_dict, shift_dict = show_ditherpos(
-                dither_dict,
-                shift_dict,
-                dither_txtfname,
-                config
-            )
+                dither_txtfname = opdir / f"ditherpos_group{groups}.txt"
 
-            aligned_fnames = align_frames(
-                dither_dict, shift_dict, opdir,
-                config)
+                dtiher_dict, shift_dict = show_ditherpos(
+                    dither_dict,
+                    shift_dict,
+                    dither_txtfname,
+                    config
+                )
 
-            logger.info(f"Aligned combined as {aligned_fnames}")
-            logger.info("Combining aligned frames")
-            logger.info(f"Saving as {outfilename}")
-            combine_process(aligned_fnames,
-                            outfilename,
-                            method='mean',
-                            fluxext=fluxext,
-                            varext=varext
-                            )
+                aligned_fnames = align_frames(
+                    dither_dict, shift_dict, opdir,
+                    config)
+
+                logger.info(f"Aligned combined as {aligned_fnames}")
+                logger.info("Combining aligned frames")
+                logger.info(f"Saving as {outfilename}")
+                combine_process(aligned_fnames,
+                                outfilename,
+                                method='mean',
+                                fluxext=fluxext,
+                                varext=varext
+                                )
 
         print("Running WCS correction")
         logger.info("WCS correction")
