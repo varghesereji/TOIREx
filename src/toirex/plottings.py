@@ -5,6 +5,7 @@ from matplotlib.gridspec import GridSpec
 from pathlib import Path
 from matplotlib.patches import Circle
 from astropy.wcs import WCS
+import warnings
 
 from matplotlib.backends.backend_pdf import PdfPages
 
@@ -790,6 +791,351 @@ def plot_main():
         specplot(fname, args.ext, args.xext, title="file : " + fname)
     else:
         imageplot(fname, title="file : " + fname, line_profile=args.aperture)
+
+
+# ======== Manually shifting dithered frames ================= #
+
+
+# Keymaps
+
+def free_arrow_keys():
+    """
+    Remove left/right from matplotlib's back/forward shortcuts.
+    Returns the previous settings so they can be restored with
+    restore_keymaps().
+    """
+    names = ("keymap.back", "keymap.forward")
+    old = {name: list(plt.rcParams[name]) for name in names}
+
+    for name in names:
+        plt.rcParams[name] = [
+            k
+            for k in old[name]
+            if k not in ("left", "right")
+        ]
+
+    return old
+
+
+def restore_keymaps(old):
+    """
+    Restore keymap settings returned by free_arrow_keys().
+    """
+    for name, keys in old.items():
+        plt.rcParams[name] = keys
+
+
+# Computation
+
+def shift_image(img,
+                dy,
+                dx):
+    """
+    Shift a 2D image by integer (dy, dx);
+    empty area is filled with NaN.
+    """
+
+    out = np.full(img.shape, np.nan, dtype=float)
+    h, w = img.shape
+    if abs(dy) >= h or abs(dx) >= w:
+        return out
+
+    out[max(dy, 0):h + min(dy, 0), max(dx, 0):w + min(dx, 0)] = \
+        img[max(-dy, 0):h + min(-dy, 0), max(-dx,  0):w + min(-dx, 0)]
+
+    return out
+
+
+def shifted_frame(state,
+                  i):
+    dy, dx = state["shifts"][i]
+    return shift_image(state["frames"][i], dy, dx)
+
+
+def average_frames(state):
+    stack = np.stack(
+        [shifted_frame(
+            state, i)
+         for i in range(state["n"])])
+
+    # all-NaN pixels at edges
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", RuntimeWarning)
+        return np.nanmean(stack, axis=0)
+
+
+# Drawing
+def refresh_thumb(state, i):
+    state["thumb_ims"][i].set_data(shifted_frame(state, i))
+    ax = state["thumb_axes"][i]
+    dy, dx = state["shifts"][i]
+
+    if i == 0:
+        label = "REF"
+        color = "green"
+        lw = 2.5
+        tcolor = "green"
+
+    elif i == state["selected"]:
+        label = f"d{i} dy={dy:+d} dx={dx:+d}"
+        color = "red"
+        lw = 1
+        tcolor = "red"
+
+    else:
+        label = f"d{i} dy={dy:+d} dx={dx:+d}"
+        color = "lightgray"
+        lw = 1
+        tcolor = "black"
+
+    ax.set_title(label, fontsize=12, color=tcolor)
+    for sp in ax.spines.values():
+        sp.set_edgecolor(color)
+        sp.set_linewidth(lw)
+
+
+def refresh_big(state):
+    im, sel = state["big_im"], state["selected"]
+    if state["show_diff"]:
+        diff = shifted_frame(state, sel) - state["frames"][0]
+        lim = max((state["vmax"] - state["vmin"]) / 2, 1e-9)
+        im.set_data(diff)
+        im.set_cmap("RdBu_r")
+        im.set_clim(-lim, lim)
+        title = f"Difference: frame d{sel} - reference"
+
+    else:
+        im.set_data(average_frames(state))
+        im.set_cmap(state["cmap"])
+        im.set_clim(state["vmin"], state["vmax"])
+        title = f"Average of {state['n']} frames"
+    dy, dx = state["shifts"][sel]
+    state["big_ax"].set_title(
+        f"{title}\nselected d{sel}: dy={dy:+d}, dx={dx:+d}",
+        fontsize=12
+        )
+
+
+def refresh_all(state):
+    for i in range(state["n"]):
+        refresh_thumb(state, i)
+    refresh_big(state)
+    state["fig"].canvas.draw_idle()
+
+
+def print_shifts(shifts):
+    print("Frame     dy     dx")
+    for i, (dy, dx) in enumerate(shifts):
+        label = f"d{i}"
+        tag = "    (ref)" if i == 0 else ""
+        print(
+            f"{label:>5} {dy:+5d} {dx:+5d}{tag}")
+
+
+def print_controls():
+    print("\nDither aligner: click a small frame to select it\n"
+          + "shift+arrows 10 px\n"
+          + "arrows = 1 px\n"
+          + "d = diff view\n"
+          + "r = reset\n"
+          + "Enter = print shifts\n"
+          + "Close the window to finish")
+
+
+# Events
+
+def on_click(event, state):
+    if event.inaxes not in state["thumb_axes"]:
+        return
+    i = state["thumb_axes"].index(event.inaxes)
+    if i == 0:
+        print("Frame 0 is the reference and cannot be moved.")
+        return
+    state["selected"] = i
+    refresh_all(state)
+
+
+def on_key(event, state):
+    key = event.key or ""
+    step = 10 if key.startswith("shift+") else 1
+    base = key.replace("shift+", "")
+    # origin = "lower": row index increases upward on screen.
+    moves = {
+        "up": (step, 0),
+        "down": (-step, 0),
+        "left": (0, -step),
+        "right": (0, step)
+    }
+
+    if base in moves:
+        state["shifts"][state["selected"]] += moves[base]
+        refresh_thumb(state, state["selected"])
+        refresh_big(state)
+        state["fig"].canvas.draw_idle()
+
+    elif base == "d":
+        state["show_diff"] = not state["show_diff"]
+        refresh_all(state)
+
+    elif base == "r":
+        state["shifts"][state["selected"]] = 0
+        refresh_all(state)
+
+    elif base == "enter":
+        print_shifts(state["shifts"])
+
+
+# Set up
+def build_aligner(frames,
+                  initial_shifts=None,
+                  cmap="gray",
+                  # percentiles=(1, 99.5)
+                  ):
+    """
+    Create the figure and return the state dict
+    (does not show the window).
+    """
+
+    frames = [np.asarray(f, dtype=float) for f in frames]
+    n = len(frames)
+
+    if n < 2:
+        raise ValueError("Need at least 2 frames (reference + 1).")
+
+    if len({f.shape for f in frames}) != 1 or frames[0].ndim != 2:
+        raise ValueError("All frames must be 2D arrays of the same shape.")
+
+    shifts = (np.array(initial_shifts, dtype=int).reshape(n, 2)
+              if initial_shifts is not None else np.zeros((n, 2), dtype=int))
+    shifts[0] = 0  # Reference never moves
+
+    vmin = np.nanmean(frames[0]) - 2.0 * np.nanstd(frames[0])
+    vmax = np.nanmean(frames[0]) + 2.0 * np.nanstd(frames[0])
+
+    state = {"frames": frames,
+             "n": n,
+             "shifts": shifts,
+             "selected": 1,
+             "show_diff": False,
+             "cmap": cmap,
+             "vmin": vmin,
+             "vmax": vmax,
+             "old_keymaps": free_arrow_keys()}
+
+    try:
+        create_figure(state)
+
+    except BaseException:
+        restore_keymaps(state["old_keymaps"])
+
+        if state["fig"] is not None:
+            plt.close(state["fig"])
+
+        raise
+    return state
+
+
+def create_figure(state):
+    """
+    Build the aligner window and store its
+    parts in `state`.
+    """
+
+    frames, n, cmap = state["frames"], state["n"], state["cmap"]
+    vmin, vmax = state["vmin"], state["vmax"]
+
+    # layout: thumbnails in 1-3 columns on the left,
+    # big image on the right
+
+    n_cols = 1 if n <= 4 else 2 if n <= 12 else 3
+    n_rows = int(np.ceil(n / n_cols))
+
+    fig = plt.figure(figsize=(13, 7))
+    state["fig"] = fig
+
+    gs = fig.add_gridspec(
+        n_rows, n_cols + 1,
+        width_ratios=[1] * n_cols + [3.2 * n_cols],
+        wspace=0.08, hspace=0.35)
+
+    thumb_axes, thumb_ims = [], []
+    for i in range(n):
+        ax = fig.add_subplot(gs[i // n_cols, i % n_cols])
+        thumb_ims.append(ax.imshow(frames[i], cmap=cmap, vmin=vmin, vmax=vmax,
+                                   origin="lower"))
+        ax.set_xticks([])
+        ax.set_yticks([])
+        thumb_axes.append(ax)
+
+    big_ax = fig.add_subplot(gs[:, n_cols])
+    big_im = big_ax.imshow(frames[0], cmap=cmap,
+                           vmin=vmin, vmax=vmax,
+                           origin="lower")
+
+    fig.colorbar(big_im,
+                 ax=big_ax,
+                 fraction=0.046, pad=0.02)
+    fig.text(0.5, 0.01,
+             ("Click thumbnail = select "
+              "| Arrows = 1 px "
+              "| Shift+Arrows = 10 px "
+              "| d = diff view "
+              "| r = reset "
+              "| Enter = print shifts"),
+             ha="center",
+             fontsize=9)
+
+    state.update(fig=fig, thumb_axes=thumb_axes, thumb_ims=thumb_ims,
+                 big_ax=big_ax, big_im=big_im)
+
+    fig.canvas.mpl_connect("button_press_event",
+                           lambda ev: on_click(ev, state))
+    fig.canvas.mpl_connect("key_press_event", lambda ev: on_key(ev, state))
+
+    refresh_all(state)
+    # return state
+
+
+def align_dithers(frames,
+                  initial_shifts=None,
+                  cmap="gray",
+                  verbose=True):
+
+    """Align dither frames by eye and return the shift of each frame.
+
+    Parameters
+    ----------
+    frames         : list of 2D arrays (same shape); frames[0] is
+       the reference.
+    initial_shifts : optional (N, 2) starting shifts (dy, dx).
+    cmap           : matplotlib colormap for the images.
+    verbose        : print the controls and the final shifts to the terminal.
+
+    Returns
+    -------
+    shifts : (N, 2) int array; shifts[i] = (dy, dx) that aligns frame i to the
+             reference. shifts[0] is always (0, 0).
+
+    Opens a window and waits until it is closed.
+    """
+
+    state = build_aligner(frames,
+                          initial_shifts,
+                          cmap)
+    if verbose:
+        print_controls()
+
+    try:
+        state["fig"].canvas.manager.set_window_title("Dither aligner")
+        # raise_window(state["fig"])
+        plt.show(block=True)  # wait until the window is closed
+
+    finally:
+        restore_keymaps(state["old_keymaps"])
+        plt.close(state["fig"])
+    if verbose:
+        print_shifts(state["shifts"])
+    return state["shifts"].copy()
 
 
 if __name__ == "__main__":
