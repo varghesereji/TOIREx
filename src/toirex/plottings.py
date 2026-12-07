@@ -924,7 +924,7 @@ def refresh_all(state):
 
 
 def print_shifts(shifts):
-    print("Frame dy dx")
+    print("Frame     dy     dx")
     for i, (dy, dx) in enumerate(shifts):
         label = f"d{i}"
         tag = "    (ref)" if i == 0 else ""
