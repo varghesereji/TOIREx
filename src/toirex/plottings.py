@@ -1094,8 +1094,9 @@ def align_dithers(frames,
     Opens a window and waits until it is closed.
     """
 
-    state = build_aligner(frames, initial_shifts,
-                          cmap, percentiles)
+    state = build_aligner(frames,
+                          initial_shifts,
+                          cmap)
     if verbose:
         print_controls()
 
