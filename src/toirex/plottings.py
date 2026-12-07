@@ -935,6 +935,7 @@ def print_shifts(shifts):
 def print_controls():
     print("\nDither aligner: click a small frame to select it\n"
           + "shift+arrows 10 px\n"
+          + "arrows = 1 px\n"
           + "d = diff view\n"
           + "r = reset\n"
           + "Enter = print shifts\n"
