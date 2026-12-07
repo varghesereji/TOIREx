@@ -1052,7 +1052,7 @@ def build_aligner(frames,
                  ax=big_ax,
                  fraction=0.046, pad=0.02)
     fig.text(0.5, 0.01,
-             ("Click thumbnail = select"
+             ("Click thumbnail = select "
               "| Arrows = 1 px "
               "| Shift+Arrows = 10 px "
               "| d = diff view "
