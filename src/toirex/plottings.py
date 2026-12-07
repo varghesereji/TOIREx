@@ -1022,6 +1022,28 @@ def build_aligner(frames,
              "vmax": vmax,
              "old_keymaps": free_arrow_keys()}
 
+    try:
+        create_figure(state)
+
+    except BaseException:
+        restore_keymaps(state["old_keymaps"])
+
+        if state["fig"] is not None:
+            plt.close(state["fig"])
+
+        raise
+    return state
+
+
+def create_figure(state):
+    """
+    Build the aligner window and store its
+    parts in `state`.
+    """
+
+    frames, n, cmap = state["frames"], state["n"], state["cmap"]
+    vmin, vmax = state["vmin"], state["vmax"]
+
     # layout: thumbnails in 1-3 columns on the left,
     # big image on the right
 
@@ -1029,6 +1051,8 @@ def build_aligner(frames,
     n_rows = int(np.ceil(n / n_cols))
 
     fig = plt.figure(figsize=(13, 7))
+    state["fig"] = fig
+
     gs = fig.add_gridspec(
         n_rows, n_cols + 1,
         width_ratios=[1] * n_cols + [3.2 * n_cols],
@@ -1069,7 +1093,7 @@ def build_aligner(frames,
     fig.canvas.mpl_connect("key_press_event", lambda ev: on_key(ev, state))
 
     refresh_all(state)
-    return state
+    # return state
 
 
 def align_dithers(frames,
