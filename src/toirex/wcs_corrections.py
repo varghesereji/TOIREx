@@ -12,6 +12,7 @@ from .setups import get_logger
 from .plottings import imageplot
 from .utils import write_asciitable
 from .utils import open_in_editor
+from .image_utils import save_wcs_correction
 
 
 def apply_manual_correction(frame_name,
@@ -110,9 +111,13 @@ def manual_wcs_correction(outfilename,
 def auto_wcs_correction(outfilename,
                         opdir,
                         config):
+    logger = get_logger("WCS")
+
     ast = AstrometryNet()
     api_key = config['wcs']['API_KEY']
+
     print(f"Applying WCS correction on {outfilename}")
+    logger.info(f"WCS correction on {outfilename} with Astrometry.net")
 
     ast.api_key = api_key
 
@@ -131,16 +136,23 @@ def auto_wcs_correction(outfilename,
 def wcs_correction_subrot(outfilename,
                           opdir,
                           config):
+    logger = get_logger("WCS")
     if config["wcs"]["MODE"] == "MANUAL":
+        logger.info("Manual WCS correction")
         fitted_wcs = manual_wcs_correction(outfilename,
                                            opdir,
                                            config)
     elif config["wcs"]["MODE"] == "AUTO":
+        logger.info("Automatic WCS correction")
         fitted_wcs = auto_wcs_correction(outfilename,
                                          opdir,
                                          config
                                          )
+    logger.info("Saving WCS correction")
+    save_wcs_correction(outfilename,
+                        fitted_wcs)
 
+    print(f"WCS successfully added to {outfilename}")
 
 
 # End
