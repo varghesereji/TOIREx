@@ -639,9 +639,17 @@ def select_aperture(fig,
             sign = -1
 
         edge_radii = np.arange(bkgs[1] + 10)
+        rp_raw = get_radial_profile(
+            image * sign,
+            (x_center, y_center),
+            edge_radii=edge_radii,
+        )
+
+        ring = (rp_raw.radius > bkgs[0]) & (rp_raw.radius <= bkgs[1])
+        bkg = np.nanmedian(rp_raw.profile[ring])
 
         rp = get_radial_profile(
-            image * sign,
+            (image) * sign - bkg,
             (x_center, y_center),
             edge_radii=edge_radii,
         )
