@@ -632,11 +632,16 @@ def select_aperture(fig,
             return
 
         y_center, x_center = centroids_list[-1][:2]
+        center_value = image[int(y_center), int(x_center)]
+        if center_value > 0:
+            sign = 1
+        else:
+            sign = -1
 
         edge_radii = np.arange(bkgs[1] + 10)
 
         rp = get_radial_profile(
-            image,
+            image * sign,
             (x_center, y_center),
             edge_radii=edge_radii,
         )
