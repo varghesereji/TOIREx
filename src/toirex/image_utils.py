@@ -1,16 +1,12 @@
 #!/usr/bin/env python3
-
+import re
 import numpy as np
 from photutils.centroids import centroid_2dg
 from photutils.profiles import RadialProfile
 from astropy.io import fits
-from astropy.coordinates import SkyCoord
-from astropy.wcs.utils import fit_wcs_from_points
-from astropy.time import Time
-from astropy.nddata import Cutout2D
-import astropy.units as u
 
-from .obscatalog import read_catalog
+from astropy.nddata import Cutout2D
+from astropy.wcs import WCS
 
 
 def get_radial_profile(image,
@@ -79,50 +75,54 @@ def select_source(data, error=None, mask=None):
     # print("centroid", centroid)
     return centroid
 
+# Saving WCS correction
 
-def wcs_correction(frame_name, cat_name, config):
-    catalog = read_catalog(cat_name)
-    xy = (catalog['x_init'],
-          catalog['y_init'])
-    ra_hms = list(catalog['RA'])
-    dec_dms = list(catalog['Dec'])
-    pmra = list(catalog['pmRA'])
-    pmdec = list(catalog['pmDec'])
 
-    ref_epoch = Time(float(config['wcs']['REF_EPOCH']), format='jyear')
-    obs_epoch = Time(float(config['wcs']['OBS_EPOCH']), format='jyear')
+def _as_wcs_header(fitted_wcs):
+    """
+    Accept a WCS (manual) or fits.Header(auto) and return WCS cards.
+    """
+    if isinstance(fitted_wcs, fits.Header):
+        fitted_wcs = WCS(fitted_wcs)
 
-    # Convert to SkyCoord and apply proper motion
-    sky = SkyCoord(
-        ra=ra_hms,
-        dec=dec_dms,
-        unit=(u.hourangle, u.deg),
-        pm_ra_cosdec=pmra * u.mas/u.yr,
-        pm_dec=pmdec * u.mas/u.yr,
-        frame='icrs',
-        obstime=f'J{ref_epoch}'
+    elif not isinstance(fitted_wcs, WCS):
+        raise TypeError(
+            "fitteed_wcs must be an astropy WCS or fits.Header,"
+            f"got {type(fitted_wcs).__name__}"
+        )
+
+    # relax=True keeps SIP distortion terms
+    return fitted_wcs.to_header(relax=True)
+
+
+def save_wcs_correction(frame_name, fitted_wcs):
+    # WCS keywords to clear before writing a new solution
+    _WCS_KEY_PATTERN = re.compile(
+        r"^(WCSAXES|CRPIX\d|CRVAL\d|CDELT\d|CTYPE\d|CUNIT\d|CROTA\d|"
+        r"CD\d_\d|PC\d_\d|PV\d_\d+|PS\d_\d+|LONPOLE|LATPOLE|RADESYS|"
+        r"EQUINOX|EPOCH|WCSNAME|"
+        r"A_ORDER|B_ORDER|AP_ORDER|BP_ORDER|"
+        r"A_\d+_\d+|B_\d+_\d+|AP_\d+_\d+|BP_\d+_\d+)$"
     )
 
-    # Apply proper motion correction to the observation epoch
-    sky_obs = sky.apply_space_motion(new_obstime=obs_epoch)
-
-    # --- Fit WCS from matched points
-    #  2nd-order SIP distortion; you can set None for TAN only
-    fitted_wcs = fit_wcs_from_points(xy,
-                                     sky_obs,
-                                     sip_degree=2
-                                     )
+    wcs_header = _as_wcs_header(fitted_wcs)
     with fits.open(frame_name, mode='update') as hdul:
         hdr = hdul[0].header
 
         # Convert WCS objects to header card
-        wcs_header = fitted_wcs.to_header()
+        # wcs_header = fitted_wcs.to_header()
+
+        # Remove old WCS keywordds so nothing stale survives
+        key_pattern = [k for k in hdr.keys() if _WCS_KEY_PATTERN.match(k)]
+
+        for key in key_pattern:
+            hdr.remove(key, remove_all=True)
+
         # Update header in place
         hdr.update(wcs_header)
 
         # Commit changes to disk
         hdul.flush()
-    print(f"WCS successfully added to {frame_name}")
 
 
 def blank_wrapped_edges(fname, shift, exts):
