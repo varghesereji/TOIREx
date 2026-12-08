@@ -128,9 +128,16 @@ def auto_wcs_correction(outfilename,
         scale_lower=0.29,
         scale_upper=1.0,
         solve_timeout=300
-        )
+    )
+    if wcs_header:
+        print("Sucessfully solved for WCS")
+        logger.info("Sucessfully solved for WCS")
+        return wcs_header
 
-    return wcs_header
+    else:
+        print("Automatic solve failed")
+        logger.info("Automatic solve failed")
+        return None
 
 
 def wcs_correction_subrot(outfilename,
@@ -148,6 +155,14 @@ def wcs_correction_subrot(outfilename,
                                          opdir,
                                          config
                                          )
+        if fitted_wcs is None:
+            print("Automatic WCS correction failed.")
+            print("Continue with manual correction")
+            config["wcs"]["MODE"] == "MANUAL"
+            wcs_correction_subrot(outfilename,
+                                  opdir,
+                                  config)
+
     logger.info("Saving WCS correction")
     save_wcs_correction(outfilename,
                         fitted_wcs)
