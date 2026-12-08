@@ -142,10 +142,10 @@ def auto_wcs_correction(outfilename,
             TimeoutError,
             RuntimeError) as err:
         # Server down / network unreachable / login timeout / solve timeout
-        print("Astrometry.net is not reachable or timed out:")
+        print("Astrometry.net automatic solve failed:")
         print(f"   {type(err).__name__}: {err}")
         logger.warning(
-            f"Astrometry.net unreachable or timed out "
+            f"Astrometry.net automatic solve failed: "
             f"({type(err).__name__}:{err})"
             )
         return None
