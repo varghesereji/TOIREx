@@ -181,6 +181,11 @@ def wcs_correction_subrot(outfilename,
             fitted_wcs = manual_wcs_correction(outfilename,
                                                opdir,
                                                config)
+    else:
+        raise ValueError(
+            f"Unknown WCS correction MODE '{config['wcs']['MODE']};"
+            "use AUTO or MANUAL."
+            )
 
     logger.info("Saving WCS correction")
     save_wcs_correction(outfilename,
