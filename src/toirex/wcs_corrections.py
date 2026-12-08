@@ -178,10 +178,9 @@ def wcs_correction_subrot(outfilename,
         if fitted_wcs is None:
             print("Automatic WCS correction failed.")
             print("Continue with manual correction")
-            config["wcs"]["MODE"] == "MANUAL"
-            wcs_correction_subrot(outfilename,
-                                  opdir,
-                                  config)
+            fitted_wcs = manual_wcs_correction(outfilename,
+                                               opdir,
+                                               config)
 
     logger.info("Saving WCS correction")
     save_wcs_correction(outfilename,
