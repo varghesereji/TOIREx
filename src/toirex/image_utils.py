@@ -4,14 +4,9 @@ import numpy as np
 from photutils.centroids import centroid_2dg
 from photutils.profiles import RadialProfile
 from astropy.io import fits
-from astropy.coordinates import SkyCoord
-from astropy.wcs.utils import fit_wcs_from_points
-from astropy.time import Time
-from astropy.nddata import Cutout2D
-import astropy.units as u
-from astropy.wcs import WCS
 
-from .obscatalog import read_catalog
+from astropy.nddata import Cutout2D
+from astropy.wcs import WCS
 
 
 def get_radial_profile(image,
