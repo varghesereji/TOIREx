@@ -142,17 +142,17 @@ def auto_wcs_correction(outfilename,
             TimeoutError,
             RuntimeError) as err:
         # Server down / network unreachable / login timeout / solve timeout
-        print("Astrometry.new is not reachable or timed out:")
+        print("Astrometry.net is not reachable or timed out:")
         print(f"   {type(err).__name__}: {err}")
         logger.warning(
-            f"Astrometry.new unreachable or timed out"
+            f"Astrometry.net unreachable or timed out"
             f"({type(err).__name__}:{err})"
             )
         return None
 
     if wcs_header:
-        print("Sucessfully solved for WCS")
-        logger.info("Sucessfully solved for WCS")
+        print("Successfully solved for WCS")
+        logger.info("Successfully solved for WCS")
         return wcs_header
 
     print("Automatic solve failed")
