@@ -138,7 +138,9 @@ def auto_wcs_correction(outfilename,
             scale_upper=1.0,
             solve_timeout=300
         )
-    except (requests.exceptions.RequestException, TimeoutError) as err:
+    except (requests.exceptions.RequestException,
+            TimeoutError,
+            RuntimeError) as err:
         # Server down / network unreachable / login timeout / solve timeout
         print("Astrometry.new is not reachable or timed out:")
         print(f"   {type(err).__name__}: {err}")
