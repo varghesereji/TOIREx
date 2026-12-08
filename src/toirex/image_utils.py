@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-
+import re
 import numpy as np
 from photutils.centroids import centroid_2dg
 from photutils.profiles import RadialProfile
@@ -9,6 +9,7 @@ from astropy.wcs.utils import fit_wcs_from_points
 from astropy.time import Time
 from astropy.nddata import Cutout2D
 import astropy.units as u
+from astropy.wcs import WCS
 
 from .obscatalog import read_catalog
 
@@ -79,14 +80,49 @@ def select_source(data, error=None, mask=None):
     # print("centroid", centroid)
     return centroid
 
+# Saving WCS correction
+
+
+def _as_wcs_header(fitted_wcs):
+    """
+    Accept a WCS (manual) or fits.Header(auto) and return WCS cards.
+    """
+    if isinstance(fitted_wcs, fits.Header):
+        fitted_wcs = WCS(fitted_wcs)
+
+    elif not isinstance(fitted_wcs, WCS):
+        raise TypeError(
+            "fitteed_wcs must be an astropy WCS or fits.Headder,"
+            f"got {type(fitted_wcs).__name__}"
+        )
+
+    # relax=True keeps SIP distortion terms
+    return fitted_wcs.to_header(relax=True)
+
 
 def save_wcs_correction(frame_name, fitted_wcs):
+    # WCS keywords to clear before writing a new solution
+    _WCS_KEY_PATTERN = re.compile(
+        r"^(WCSAXES|CRPIX\d|CRVAL\d|CDELT\d|CTYPE\d|CUNIT\d|CROTA\d|"
+        r"CD\d_\d|PC\d_\d|PV\d_\d+|PS\d_\d+|LONPOLE|LATPOLE|RADESYS|"
+        r"EQUINOX|EPOCH|WCSNAME|"
+        r"A_ORDER|B_ORDER|AP_ORDER|BP_ORDER|"
+        r"A_\d+_\d+|B_\d+_\d+|AP_\d+_\d+|BP_\d+_\d+)$"
+    )
 
+    wcs_header = _as_wcs_header(fitted_wcs)
     with fits.open(frame_name, mode='update') as hdul:
         hdr = hdul[0].header
 
         # Convert WCS objects to header card
-        wcs_header = fitted_wcs.to_header()
+        # wcs_header = fitted_wcs.to_header()
+
+        # Remove old WCS keywordds so nothing stale survives
+        key_pattern = [k for k in hdr.keys() if _WCS_KEY_PATTERN.match(k)]
+        
+        for key in key_pattern:
+            hdr.remove(key, remove_all=True)
+
         # Update header in place
         hdr.update(wcs_header)
 
