@@ -634,9 +634,26 @@ def select_aperture(fig,
         y_center, x_center = centroids_list[-1][:2]
 
         edge_radii = np.arange(bkgs[1] + 10)
+        rp_raw = get_radial_profile(
+            image,
+            (x_center, y_center),
+            edge_radii=edge_radii,
+        )
+
+        ring = (rp_raw.radius > bkgs[0]) & (rp_raw.radius <= bkgs[1])
+        bkg = np.nanmedian(rp_raw.profile[ring])
+
+        # Source statistic: first finite (central) bin minus bkg
+        finite = np.flatnonzero(np.isfinite(rp_raw.profile))
+        if finite.size == 0 or not np.isfinite(bkg):
+            print("Profle or bkg is not finite; cannot fit.")
+            return
+
+        source_signal = rp_raw.profile[finite[0]] - bkg
+        sign = 1 if source_signal >= 0 else -1
 
         rp = get_radial_profile(
-            image,
+            (image - bkg) * sign,
             (x_center, y_center),
             edge_radii=edge_radii,
         )
