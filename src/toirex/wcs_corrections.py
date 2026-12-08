@@ -55,4 +55,13 @@ def manual_wcs_correction(outfilename,
         print(tar_wcs_fname)
         open_in_editor(tar_wcs_fname, config)
 
+
+def wcs_correction_subrot(outfilename,
+                          opdir,
+                          config):
+    if config["wcs"]["MODE"] == "MANUAL":
+        manual_wcs_correction(outfilename,
+                              opdir,
+                              config)
+
 # End
