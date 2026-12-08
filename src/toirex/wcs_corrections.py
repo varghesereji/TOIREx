@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 
+import requests
 from astroquery.astrometry_net import AstrometryNet
 from astropy.time import Time
 from astropy.coordinates import SkyCoord
@@ -75,10 +76,12 @@ def manual_wcs_correction(outfilename,
         logger.info("Taking WCS initial condition from config")
         tar_wcs_fname = config_wcs_fname
     tar_wcs_fname = opdir / tar_wcs_fname
+
     if tar_wcs_fname.exists():
         print(tar_wcs_fname, "already exists.")
         print("Using that for WCS correction")
         logger.info(f"Using {tar_wcs_fname} for WCS correction.")
+
     else:
         centroids_list = imageplot(outfilename,
                                    title=outfilename,
@@ -121,23 +124,33 @@ def auto_wcs_correction(outfilename,
 
     ast.api_key = api_key
 
-    wcs_header = ast.solve_from_image(
-        outfilename,
-        scale_units="arcsecperpix",
-        scale_type="ul",
-        scale_lower=0.29,
-        scale_upper=1.0,
-        solve_timeout=300
-    )
+    try:
+        wcs_header = ast.solve_from_image(
+            outfilename,
+            scale_units="arcsecperpix",
+            scale_type="ul",
+            scale_lower=0.29,
+            scale_upper=1.0,
+            solve_timeout=300
+        )
+    except (requests.exceptions.RequestException, TimeoutError) as err:
+        # Server down / network unreachable / login timeout / solve timeout
+        print("Astrometry.new is not reachable or timed out:")
+        print(f"   {type(err).__name__}: {err}")
+        logger.warning(
+            f"Astrometry.new unreachable or timed out"
+            f"({type(err).__name__}:{err})"
+            )
+        return None
+
     if wcs_header:
         print("Sucessfully solved for WCS")
         logger.info("Sucessfully solved for WCS")
         return wcs_header
 
-    else:
-        print("Automatic solve failed")
-        logger.info("Automatic solve failed")
-        return None
+    print("Automatic solve failed")
+    logger.info("Automatic solve failed")
+    return None
 
 
 def wcs_correction_subrot(outfilename,
