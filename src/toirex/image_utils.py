@@ -92,7 +92,7 @@ def _as_wcs_header(fitted_wcs):
 
     elif not isinstance(fitted_wcs, WCS):
         raise TypeError(
-            "fitteed_wcs must be an astropy WCS or fits.Headder,"
+            "fitteed_wcs must be an astropy WCS or fits.Header,"
             f"got {type(fitted_wcs).__name__}"
         )
 
@@ -119,7 +119,7 @@ def save_wcs_correction(frame_name, fitted_wcs):
 
         # Remove old WCS keywordds so nothing stale survives
         key_pattern = [k for k in hdr.keys() if _WCS_KEY_PATTERN.match(k)]
-        
+
         for key in key_pattern:
             hdr.remove(key, remove_all=True)
 
