@@ -54,7 +54,7 @@ from .utils import read_txt_file
 from .utils import get_filename
 from .utils import write_asciitable
 from .utils import open_in_editor
-from .image_utils import wcs_correction
+
 from .image_utils import blank_wrapped_edges
 
 from .plottings import imageplot
