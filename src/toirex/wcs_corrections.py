@@ -145,7 +145,7 @@ def auto_wcs_correction(outfilename,
         print("Astrometry.net is not reachable or timed out:")
         print(f"   {type(err).__name__}: {err}")
         logger.warning(
-            f"Astrometry.net unreachable or timed out"
+            f"Astrometry.net unreachable or timed out "
             f"({type(err).__name__}:{err})"
             )
         return None
@@ -182,10 +182,10 @@ def wcs_correction_subrot(outfilename,
                                                opdir,
                                                config)
     else:
-        raise ValueError(
-            f"Unknown WCS correction MODE '{config['wcs']['MODE']};"
-            "use AUTO or MANUAL."
-            )
+        msg = (f"Unknown WCS correction MODE '{config['wcs']['MODE']}'; "
+               "use AUTO or MANUAL.")
+        logger.error(msg)
+        raise ValueError(msg)
 
     logger.info("Saving WCS correction")
     save_wcs_correction(outfilename,
