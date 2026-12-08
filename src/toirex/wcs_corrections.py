@@ -117,7 +117,12 @@ def auto_wcs_correction(outfilename,
     logger = get_logger("WCS")
 
     ast = AstrometryNet()
-    api_key = config['wcs']['API_KEY']
+
+    api_key = config['wcs'].get(
+        'API_KEY',
+        fallback='').strip()
+    if not api_key:
+        api_key = input("Enter API key from Astrometry.net:")
 
     print(f"Applying WCS correction on {outfilename}")
     logger.info(f"WCS correction on {outfilename} with Astrometry.net")
