@@ -2,11 +2,54 @@
 # -*- coding: utf-8 -*-
 
 from astroquery.astrometry_net import AstrometryNet
+from astropy.time import Time
+from astropy.coordinates import SkyCoord
+from astropy.wcs.utils import fit_wcs_from_points
+import astropy.units as u
 
+from .obscatalog import read_catalog
 from .setups import get_logger
 from .plottings import imageplot
 from .utils import write_asciitable
 from .utils import open_in_editor
+
+
+def apply_manual_correction(frame_name,
+                            cat_name,
+                            config):
+    catalog = read_catalog(cat_name)
+    xy = (catalog['x_init'],
+          catalog['y_init'])
+
+    ra_hms = list(catalog['RA'])
+    dec_dms = list(catalog['Dec'])
+    pmra = list(catalog['pmRA'])
+    pmdec = list(catalog['pmDec'])
+
+    ref_epoch = Time(float(config['wcs']['REF_EPOCH']), format='jyear')
+    obs_epoch = Time(float(config['wcs']['OBS_EPOCH']), format='jyear')
+
+    # Convert to SkyCoord and apply proper motion
+    sky = SkyCoord(
+        ra=ra_hms,
+        dec=dec_dms,
+        unit=(u.hourangle, u.deg),
+        pm_ra_cosdec=pmra * u.mas/u.yr,
+        pm_dec=pmdec * u.mas/u.yr,
+        frame='icrs',
+        obstime=f'J{ref_epoch}'
+    )
+
+    # Apply proper motion correction to the observation epoch
+    sky_obs = sky.apply_space_motion(new_obstime=obs_epoch)
+
+    # --- Fit WCS from matched points
+    #  2nd-order SIP distortion; you can set None for TAN only
+    fitted_wcs = fit_wcs_from_points(xy,
+                                     sky_obs,
+                                     sip_degree=2
+                                     )
+    return fitted_wcs
 
 
 def manual_wcs_correction(outfilename,
@@ -57,6 +100,12 @@ def manual_wcs_correction(outfilename,
         print(tar_wcs_fname)
         open_in_editor(tar_wcs_fname, config)
 
+    fitted_wcs = apply_manual_correction(outfilename,
+                                         tar_wcs_fname,
+                                         config
+                                         )
+    return fitted_wcs
+
 
 def auto_wcs_correction(outfilename,
                         opdir,
@@ -83,15 +132,15 @@ def wcs_correction_subrot(outfilename,
                           opdir,
                           config):
     if config["wcs"]["MODE"] == "MANUAL":
-        manual_wcs_correction(outfilename,
-                              opdir,
-                              config)
+        fitted_wcs = manual_wcs_correction(outfilename,
+                                           opdir,
+                                           config)
     elif config["wcs"]["MODE"] == "AUTO":
-        auto_wcs_correction(outfilename,
-                            opdir,
-                            config
-                            )
+        fitted_wcs = auto_wcs_correction(outfilename,
+                                         opdir,
+                                         config
+                                         )
 
-    
+
 
 # End
