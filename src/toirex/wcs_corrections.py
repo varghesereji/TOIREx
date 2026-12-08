@@ -3,6 +3,7 @@
 
 import requests
 from astroquery.astrometry_net import AstrometryNet
+from astroquery.exceptions import TimeoutError as AstroqueryTimeoutError
 from astropy.time import Time
 from astropy.coordinates import SkyCoord
 from astropy.wcs.utils import fit_wcs_from_points
@@ -139,6 +140,7 @@ def auto_wcs_correction(outfilename,
             solve_timeout=300
         )
     except (requests.exceptions.RequestException,
+            AstroqueryTimeoutError,
             TimeoutError,
             RuntimeError) as err:
         # Server down / network unreachable / login timeout / solve timeout
@@ -148,6 +150,9 @@ def auto_wcs_correction(outfilename,
             f"Astrometry.net automatic solve failed: "
             f"({type(err).__name__}:{err})"
             )
+        if isinstance(err, AstroqueryTimeoutError) and len(err.args) > 1:
+            print(f"Astrometry.net submission ID: {err.args[1]}")
+            logger.warning(f"Astrometry.net submission ID: {err.args[1]}")
         return None
 
     if wcs_header:
