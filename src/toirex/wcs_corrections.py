@@ -242,9 +242,9 @@ def local_wcs_correction(outfilename,
 
     Returns
     -------
-    astropy.io.fits.Header or None
-        WCS header of the solution, or ``None`` if the frame could not
-        be solved.
+    dict or None
+        WCS fields of the solution as ``{keyword: (value, comment)}``,
+        or ``None`` if the frame could not be solved.
 
     Raises
     ------
@@ -361,7 +361,7 @@ def local_wcs_correction(outfilename,
                 f"scale={match.scale_arcsec_per_pixel:.4f} arcsec/pix, "
                 f"index={Path(str(match.index_path)).name}")
 
-    return WCS(match.wcs_fields).to_header(relax=True)
+    return match.wcs_fields
         
                 
 
