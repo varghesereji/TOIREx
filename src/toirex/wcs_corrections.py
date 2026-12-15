@@ -245,6 +245,21 @@ def local_wcs_correction(outfilename,
     """
     logger = get_logger("WCS")
 
+    index_dir = config['wcs'].get('INDEX_DIR',
+                                  fallback='').strip()
+    index_glob = config['wcs'].get('INDEX_GLOB',
+                                   fallback='').strip()
+
+    if not index_dir or not index_glob:
+        msg = ("INDEX_DIR and INDEX_GLOB must be set in the"
+               "[wcs] section of the config file for LOCAL"
+               "WCS correction."
+               "Fill them up and run again.")
+
+        logger.error(msg)
+        raise ValueError(msg)
+
+
     
 
 def wcs_correction_subrot(outfilename,
