@@ -28,9 +28,9 @@ from .instrument import instruments
 # Some utility functions
 
 
-def get_pointing(fname,
-                 instrument,
-                 ext=0):
+def get_frame_info(fname,
+                   instrument,
+                   ext=0):
     """
     Read the telescope pointing of a frame in decimal degrees.
 
@@ -52,17 +52,23 @@ def get_pointing(fname,
         Right ascension in degrees, or ``None`` if not available.
     dec : float or None
         Declination in degrees, or ``None`` if not available.
+    image_width : int
+        Image width in pixels (``NAXIS1``).
+    image_height : int
+        Image height in pixels (``NAXIS2``).
     """
     logger = get_logger("WCS")
+
+    header = read_fits_header(fname, ext=ext)
+    image_width = header['NAXIS1']
+    image_height = header['NAXIS2']
 
     ra_kw = instruments[instrument].get('ra')
     dec_kw = instruments[instrument].get('dec')
 
     if ra_kw is None or dec_kw is None:
         logger.info(f"No pointing keywords defined for {instrument}")
-        return None, None
-
-    header = read_fits_header(fname, ext=ext)
+        return None, None, image_width, image_height
 
     try:
         pointing = SkyCoord(header[ra_kw[0]],
@@ -76,7 +82,7 @@ def get_pointing(fname,
     logger.info(f"Pointing of {fname}: "
                 f"RA={pointing.ra.deg:.5f} Dec={pointing.dec.deg:.5f}")
 
-    return pointing.ra.deg, pointing.dec.deg
+    return pointing.ra.deg, pointing.dec.deg, image_width, image_height
 
 
 def find_wcs_sources(outfilename,
@@ -250,20 +256,56 @@ def auto_wcs_correction(outfilename,
     if not api_key:
         api_key = input("Enter API key from Astrometry.net:")
 
+    scale_low = float(config['wcs'].get("SCALE_LOW", fallback='0.28'))
+    scale_high = float(config['wcs'].get("SCALE_HIGH", fallback='0.32'))
+    search_radius = float(config['wcs'].get("SEARCH_RADIUS", fallback='0.3'))
+    min_stars = int(config['wcs'].get("MIN_STARS", fallback='8'))
+
     print(f"Applying WCS correction on {outfilename}")
     logger.info(f"WCS correction on {outfilename} with Astrometry.net")
 
     ast_net.api_key = api_key
 
-    try:
-        wcs_header = ast_net.solve_from_image(
-            outfilename,
-            scale_units="arcsecperpix",
-            scale_type="ul",
-            scale_lower=0.29,
-            scale_upper=1.0,
-            solve_timeout=300
+    stars = find_wcs_sources(outfilename,
+                             opdir,
+                             config)
+
+    if len(stars) < min_stars:
+        print(f"Automatic solve failed: only {len(stars)} sources found")
+        logger.warning(
+            f"Automatic solve failed: only {len(stars)} sources found"
         )
+        return None
+
+    header = read_fits_header(outfilename, ext=0)
+
+    settings = dict(scale_units="arcsecperpix",
+                    scale_type="ul",
+                    scale_lower=scale_low,
+                    scale_upper=scale_high,
+                    publicly_visible="n")
+
+    instrument_kw = config['inits']['INSTRUMENT']
+    ra, dec, image_width, image_height = get_frame_info(outfilename,
+                                                        instrument_kw,
+                                                        ext=0)
+
+    if ra is not None and dec is not None:
+        logger.info(f"Position hint: RA={ra} Dec={dec}")
+        settings.update(center_ra=float(ra),
+                        center_dec=float(dec),
+                        radius=search_radius)
+
+    try:
+        wcs_header = ast_net.solve_from_source_list(
+            stars[:, 0] + 1,
+            stars[:, 1] + 1,
+            image_width,
+            image_height,
+            solve_timeout=300,
+            **settings
+        )
+
     except (requests.exceptions.RequestException,
             AstroqueryTimeoutError,
             TimeoutError,
@@ -420,9 +462,9 @@ def local_wcs_correction(outfilename,
 
     position_hints = []
     instrument_kw = config['inits']['INSTRUMENT']
-    ra, dec = get_pointing(outfilename,
-                           instrument_kw,
-                           ext=0)
+    ra, dec, _, _ = get_frame_info(outfilename,
+                                   instrument_kw,
+                                   ext=0)
 
     if ra is not None and dec is not None:
         logger.info(f"Position hint: RA={ra} Dec={dec}")
