@@ -386,6 +386,8 @@ instruments = {
      'inst_response': get_response_spectanspec,
      'badpixelmask': None,
      'fname_regexp': r"^(.*?)-\d{5}\.Z\.fits$",
+     'ra': ['A_TRGTRA', 'deg'],
+     'dec': ['A_TRGTDE', 'deg'],
      'grouping_keys': ['GRATING', 'SLIT',
                        'A_TRGTRA', 'A_TRGTDE'],
      'flat_kw': ['CONT1', 'CONT2'],
@@ -411,6 +413,8 @@ instruments = {
      'inst_response': None,
      'badpixelmask': load_badpixelmask_tirspec,
      'fname_regexp': r"^(.*?)-\d{3}\.Z\.fits$",
+     'ra': ['TCSRA', 'hourangle'],
+     'dec': ['TCSDEC', 'deg'],
      'grouping_keys': ['UPPER', 'LOWER', 'SLIT',
                        'TCSRA', 'TCSDEC'
                        ],

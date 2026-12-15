@@ -18,6 +18,7 @@ dependencies = [
     "pyfiglet",
     "colorama",
     "astroquery",
+    "astrometry",
     "astropy",
     "AriAstroTools @ git+https://github.com/varghesereji/AriAstroTools@main",
     "SpectrumExtractor @ git+https://github.com/indiajoe/SpectrumExtractor.git@master",
