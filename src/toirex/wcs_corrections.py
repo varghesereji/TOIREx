@@ -418,9 +418,9 @@ def local_wcs_correction(outfilename,
                                    fallback='').strip()
 
     if not index_dir or not index_glob:
-        msg = ("INDEX_DIR and INDEX_GLOB must be set in the"
-               "[wcs] section of the config file for LOCAL"
-               "WCS correction."
+        msg = ("INDEX_DIR and INDEX_GLOB must be set in the "
+               "[wcs] section of the config file for LOCAL "
+               "WCS correction. "
                "Fill them up and run again.")
 
         logger.error(msg)
