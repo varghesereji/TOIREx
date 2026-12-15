@@ -32,10 +32,13 @@ def get_frame_info(fname,
                    instrument,
                    ext=0):
     """
-    Read the telescope pointing of a frame in decimal degrees.
+    Read the telescope pointing and image size of a frame.
 
-    The header keywords and their units are taken from the ``ra`` and
-    ``dec`` entries of ``instruments[instrument]``.
+    The image size is taken from the ``NAXIS1`` and ``NAXIS2`` header
+    keywords. The pointing keywords and their units are taken from the
+    ``ra`` and ``dec`` entries of ``instruments[instrument]``, given as
+    ``[keyword, unit]``. The unit is passed to
+    `~astropy.coordinates.SkyCoord`, e.g. ``'hourangle'`` or ``'deg'``.
 
     Parameters
     ----------
@@ -56,6 +59,18 @@ def get_frame_info(fname,
         Image width in pixels (``NAXIS1``).
     image_height : int
         Image height in pixels (``NAXIS2``).
+
+    Raises
+    ------
+    KeyError
+        If ``instrument`` is not a key of ``instruments``.
+
+    Notes
+    -----
+    If no pointing keywords are defined for the instrument, or the
+    keywords are missing from the header or cannot be parsed, ``ra``
+    and ``dec`` are returned as ``None`` and a message is logged. The
+    image size is returned in all cases.
     """
     logger = get_logger("WCS")
 
@@ -91,9 +106,9 @@ def find_wcs_sources(outfilename,
     """
     Find sources in a frame for WCS solving.
 
-    Sources are found with :func:`photmetry.targetfind_auto` using the
+    Sources are found with :func:`photometry.targetfind_auto` using the
     ``photometry`` section of the config. The source-finding plot is
-    saved in ``opdir/"WCS_plots"``.
+    saved in ``opdir / "WCS_plots"``.
 
     Parameters
     ----------
@@ -101,16 +116,16 @@ def find_wcs_sources(outfilename,
         Path to the FITS frame.
     opdir : pathlib.Path
         Output directory.
-    config : dict
-        Configuration dictionary. Uses ``FWHM``, ``THRESHOLD``,
-        ``RADIUS`` and ``BKGWINDOWS`` from the ``photometry`` section and
-        ``N_BRIGHTEST`` from the ``wcs`` section.
+    config : configparser.ConfigParser
+        Configuration. Uses ``FWHM``, ``THRESHOLD``, ``RADIUS`` and
+        ``BKGWINDOWS`` from the ``photometry`` section and
+        ``N_BRIGHTEST`` from the ``wcs`` section (default ``60``).
 
     Returns
     -------
-    ndarray
-        Source positions as an ``(N, 2)`` array of ``(x, y)`` in 0-based
-        pixel coordinates, brightest first.
+    numpy.ndarray
+        Source positions as an ``(N, 2)`` array of ``(x, y)`` in
+        0-based pixel coordinates, brightest first.
     """
     logger = get_logger("WCS")
 
@@ -148,6 +163,34 @@ def find_wcs_sources(outfilename,
 def apply_manual_correction(frame_name,
                             cat_name,
                             config):
+    """
+    Fit a WCS from manually matched sources.
+
+    Pixel positions and sky coordinates of the matched sources are read
+    from a catalog file. The sky coordinates are propagated from the
+    reference epoch to the observation epoch using their proper
+    motions, and a TAN WCS with second-order SIP distortion is fitted
+    with `~astropy.wcs.utils.fit_wcs_from_points`.
+
+    Parameters
+    ----------
+    frame_name : pathlib.Path
+        Path to the frame being corrected. Currently not used.
+    cat_name : pathlib.Path
+        Path to the catalog of matched sources. It must contain the
+        columns ``x_init`` and ``y_init`` (pixel coordinates), ``RA``
+        (sexagesimal hours), ``Dec`` (sexagesimal degrees), and
+        ``pmRA`` and ``pmDec`` (proper motions in mas/yr).
+    config : configparser.ConfigParser
+        Configuration. Uses ``REF_EPOCH`` (catalog epoch) and
+        ``OBS_EPOCH`` (observation epoch) from the ``wcs`` section,
+        both in Julian years.
+
+    Returns
+    -------
+    astropy.wcs.WCS
+        Fitted WCS including SIP distortion terms.
+    """
     catalog = read_catalog(cat_name)
     xy = (catalog['x_init'],
           catalog['y_init'])
@@ -186,6 +229,42 @@ def apply_manual_correction(frame_name,
 def manual_wcs_correction(outfilename,
                           opdir,
                           config):
+    """
+    Correct the WCS of a frame using manually selected sources.
+
+    A list of reference sources with their pixel positions and sky
+    coordinates is used to fit the WCS. The list is taken from
+    ``WCS_POSITIONS`` in the config if set; otherwise the user is asked
+    for a filename. If the file does not exist, the sources are
+    selected interactively on the image and written to that file. The
+    file can optionally be opened in a text editor for editing before
+    the fit.
+
+    Parameters
+    ----------
+    outfilename : pathlib.Path
+        Path to the FITS frame to be corrected.
+    opdir : pathlib.Path
+        Directory in which the source list is read or written.
+    config : configparser.ConfigParser
+        Configuration. Uses ``WCS_POSITIONS`` (optional),
+        ``DISPLAY_FILE`` (``'T'`` to open the list in an editor),
+        ``REF_EPOCH`` and ``OBS_EPOCH`` from the ``wcs`` section.
+
+    Returns
+    -------
+    astropy.wcs.WCS
+        Fitted WCS including SIP distortion terms.
+
+    See Also
+    --------
+    apply_manual_correction : Fits the WCS from the source list.
+
+    Notes
+    -----
+    If ``WCS_POSITIONS`` is not set, this function waits for user
+    input, so it is not suitable for unattended runs.
+    """
     logger = get_logger("WCS")
     config_wcs_fname = config['wcs'].get(
         'WCS_POSITIONS',
@@ -245,6 +324,46 @@ def manual_wcs_correction(outfilename,
 def auto_wcs_correction(outfilename,
                         opdir,
                         config):
+    """
+    Solve the WCS of a frame with Astrometry.net from a source list.
+
+    Sources are found locally with :func:`find_wcs_sources`, and only
+    their positions are sent to the Astrometry.net web service; the
+    image itself is not uploaded. If the telescope pointing is
+    available from :func:`get_frame_info`, it is used to limit the
+    search region.
+
+    Parameters
+    ----------
+    outfilename : pathlib.Path
+        Path to the FITS frame to be solved.
+    opdir : pathlib.Path
+        Output directory. Source-finding plots are saved in
+        ``opdir / "WCS_plots"``.
+    config : configparser.ConfigParser
+        Configuration. Source finding uses the ``photometry`` section.
+        The ``wcs`` section may specify ``API_KEY`` (the user is asked
+        for it if not set), ``SCALE_LOW``, ``SCALE_HIGH``,
+        ``SEARCH_RADIUS``, ``N_BRIGHTEST`` and ``MIN_STARS``. The
+        instrument is taken from ``INSTRUMENT`` in the ``inits``
+        section.
+
+    Returns
+    -------
+    astropy.io.fits.Header or None
+        WCS header of the solution, or ``None`` if too few sources were
+        found, the solve failed, or the service could not be reached.
+
+    Notes
+    -----
+    Source positions are converted to the 1-based pixel convention used
+    by Astrometry.net before submission. The job is submitted with
+    ``publicly_visible='n'``.
+
+    A timeout does not necessarily mean that the job failed; the
+    submission ID is logged so the result can be checked on the
+    Astrometry.net website.
+    """
     logger = get_logger("WCS")
 
     ast_net = AstrometryNet()
@@ -335,24 +454,31 @@ def auto_wcs_correction(outfilename,
 def _get_local_solver(index_dir,
                       index_glob):
     """
-    Load the local index files once and reuse the solver.
+    Load the local index files and return a cached solver.
 
-    Loading the index files takes time, so the solver is cached for the
-    lifetime of the Python process.
+    Loading the index files takes time, so the solver is cached per
+    ``(index_dir, index_glob)`` for the lifetime of the Python process.
 
     Parameters
     ----------
     index_dir : str
-        Directory containing the astrometry.net index files.
+        Directory containing the astrometry.net index files. A leading
+        ``~`` is expanded.
     index_glob : str
-        Glob pattern of the index files to load.
+        Glob pattern of the index files to load, e.g.
+        ``'index-420[0-2]-*.fits'``.
 
     Returns
     -------
-    astrometry.Solver
+    solver : astrometry.Solver
         Solver loaded with the matching index files.
-    int
+    n_index : int
         Number of index files loaded.
+
+    Raises
+    ------
+    FileNotFoundError
+        If no files in ``index_dir`` match ``index_glob``.
     """
     index_files = sorted(Path(index_dir).expanduser().glob(index_glob))
 
@@ -370,10 +496,11 @@ def local_wcs_correction(outfilename,
     """
     Solve the WCS of a frame with a local astrometry.net installation.
 
-    Sources are found with :func:`photometry.targetfind_auto` and matched
-    against local index files using the ``astrometry`` package. If the
-    pointing is given, it is used as a position hint. If the hinted solve
-    fails, or no pointing is given, a blind solve is done.
+    Sources are found with :func:`find_wcs_sources` and matched against
+    local index files using the ``astrometry`` package. If the
+    telescope pointing is available from :func:`get_frame_info`, it is
+    used as a position hint. If the hinted solve fails, or no pointing
+    is available, a blind solve over the whole sky is done.
 
     Parameters
     ----------
@@ -382,24 +509,30 @@ def local_wcs_correction(outfilename,
     opdir : pathlib.Path
         Output directory. Source-finding plots are saved in
         ``opdir / "WCS_plots"``.
-    config : dict
-        Configuration dictionary. Source finding uses ``FWHM``,
-        ``THRESHOLD``, ``RADIUS`` and ``BKGWINDOWS`` from the
-        ``photometry`` section. The ``wcs`` section may specify
-        ``INDEX_DIR``, ``INDEX_GLOB``, ``SCALE_LOW``, ``SCALE_HIGH``,
+    config : configparser.ConfigParser
+        Configuration. Source finding uses the ``photometry`` section.
+        The ``wcs`` section must specify ``INDEX_DIR`` and
+        ``INDEX_GLOB``, and may specify ``SCALE_LOW``, ``SCALE_HIGH``,
         ``SEARCH_RADIUS``, ``N_BRIGHTEST``, ``MIN_STARS`` and
-        ``PIXEL_OFFSET``.
+        ``PIXEL_OFFSET``. The instrument is taken from ``INSTRUMENT``
+        in the ``inits`` section.
 
     Returns
     -------
     dict or None
         WCS fields of the solution as ``{keyword: (value, comment)}``,
-        or ``None`` if the frame could not be solved.
+        or ``None`` if the index files could not be loaded, too few
+        sources were found, or no match was found.
 
     Raises
     ------
     ValueError
         If ``INDEX_DIR`` or ``INDEX_GLOB`` is not set in the config.
+
+    Notes
+    -----
+    ``PIXEL_OFFSET`` is added to the source positions before solving.
+    It can be set to ``1`` if the solution shows a one-pixel shift.
     """
     logger = get_logger("WCS")
 
@@ -504,6 +637,49 @@ def wcs_correction_subrot(outfilename,
                           opdir,
                           config
                           ):
+    """
+    Correct the WCS of a frame and save it to the frame header.
+
+    The correction method is selected by ``MODE`` in the ``wcs``
+    section of the config:
+
+    ``LOCAL``
+        Solve with local index files (:func:`local_wcs_correction`).
+    ``AUTO``
+        Solve with the Astrometry.net web service from a source list
+        (:func:`auto_wcs_correction`).
+    ``MANUAL``
+        Fit from manually selected sources
+        (:func:`manual_wcs_correction`).
+
+    If ``LOCAL`` or ``AUTO`` fails, the manual correction is used
+    instead. The resulting WCS is written into the header of
+    ``outfilename`` in place, replacing any existing WCS keywords.
+
+    Parameters
+    ----------
+    outfilename : pathlib.Path
+        Path to the FITS frame to be corrected.
+    opdir : pathlib.Path
+        Output directory for plots and source lists.
+    config : configparser.ConfigParser
+        Configuration. See the individual correction functions for
+        the options they use.
+
+    Returns
+    -------
+    None
+        The WCS is saved to ``outfilename``.
+
+    Raises
+    ------
+    ValueError
+        If ``MODE`` is not ``LOCAL``, ``AUTO`` or ``MANUAL``.
+
+    See Also
+    --------
+    image_utils.save_wcs_correction : Writes the WCS to the header.
+    """
     logger = get_logger("WCS")
     if config["wcs"]["MODE"] == "LOCAL":
         logger.info("Local WCS correction")
