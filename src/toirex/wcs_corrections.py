@@ -66,7 +66,7 @@ def get_frame_info(fname,
     ra_kw = instruments[instrument].get('ra')
     dec_kw = instruments[instrument].get('dec')
 
-    if ra_kw is None or dec_kw is None:
+    if ra_kw[0] is None or dec_kw[0] is None:
         logger.info(f"No pointing keywords defined for {instrument}")
         return None, None, image_width, image_height
 
