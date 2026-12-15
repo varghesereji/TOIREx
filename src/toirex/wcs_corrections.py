@@ -66,7 +66,7 @@ def get_frame_info(fname,
     ra_kw = instruments[instrument].get('ra')
     dec_kw = instruments[instrument].get('dec')
 
-    if ra_kw[0] is None or dec_kw[0] is None:
+    if None in (ra_kw, dec_kw) or None in (ra_kw[0], dec_kw[0]):
         logger.info(f"No pointing keywords defined for {instrument}")
         return None, None, image_width, image_height
 
@@ -142,7 +142,6 @@ def find_wcs_sources(outfilename,
 
     return stars
 
-    
 # Manual correction
 
 
@@ -276,8 +275,6 @@ def auto_wcs_correction(outfilename,
             f"Automatic solve failed: only {len(stars)} sources found"
         )
         return None
-
-    header = read_fits_header(outfilename, ext=0)
 
     settings = dict(scale_units="arcsecperpix",
                     scale_type="ul",
@@ -482,7 +479,7 @@ def local_wcs_correction(outfilename,
         if solution.has_match():
             match = solution.best_match()
             break
-    
+
         if position_hint is not None:
             logger.info("Hinted solve failed. Trying blind solve")
 
