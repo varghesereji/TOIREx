@@ -120,7 +120,7 @@ def targetfind_auto(fname,
     logger = get_logger("photometry")
     logger.info(f"Auto Finding sources in {fname}")
     data = fits.getdata(fname, ext=0)
-    _, median, _ = sigma_clipped_stats(data)
+    _, median, std = sigma_clipped_stats(data)
     daofind = _make_daostarfinder(
         fwhm=fwhm,
         threshold=threshold,
