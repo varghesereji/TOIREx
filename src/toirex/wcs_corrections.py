@@ -78,6 +78,65 @@ def get_pointing(fname,
 
     return pointing.ra.deg, pointing.dec.deg
 
+
+def find_wcs_sources(outfilename,
+                     opdir,
+                     config):
+    """
+    Find sources in a frame for WCS solving.
+
+    Sources are found with :func:`photmetry.targetfind_auto` using the
+    ``photometry`` section of the config. The source-finding plot is
+    saved in ``opdir/"WCS_plots"``.
+
+    Parameters
+    ----------
+    outfilename : pathlib.Path
+        Path to the FITS frame.
+    opdir : pathlib.Path
+        Output directory.
+    config : dict
+        Configuration dictionary. Uses ``FWHM``, ``THRESHOLD``,
+        ``RADIUS`` and ``BKGWINDOWS`` from the ``photometry`` section and
+        ``N_BRIGHTEST`` from the ``wcs`` section.
+
+    Returns
+    -------
+    ndarray
+        Source positions as an ``(N, 2)`` array of ``(x, y)`` in 0-based
+        pixel coordinates, brightest first.
+    """
+    logger = get_logger("WCS")
+
+    n_brightest = int(config['wcs'].get("N_BRIGHTEST", fallback=60))
+
+    fwhm = float(config['photometry']['FWHM'])
+    threshold = float(config['photometry']['THRESHOLD'])
+    radius = float(config['photometry']['RADIUS'])
+    bkgwindows = ast.literal_eval(config['photometry']['BKGWINDOWS'])
+
+    # Source finding
+    plot_dir = Path(opdir) / "WCS_plots"
+    plot_dir.mkdir(exist_ok=True)
+
+    positions = targetfind_auto(
+        Path(outfilename),
+        fwhm=fwhm,
+        threshold=threshold,
+        n_brightest=n_brightest,
+        show_plot=False,
+        aperture_radii=(radius, bkgwindows[0], bkgwindows[1]),
+        plot_dirs=plot_dir
+        )
+
+    stars = np.array([positions['x_0'],
+                      positions['y_0']]).T + pixel_offset
+
+    logger.info(f"{len(stars)} sources found for WCS solving")
+
+    return stars
+
+    
 # Manual correction
 
 
@@ -328,14 +387,9 @@ def local_wcs_correction(outfilename,
     scale_low = float(config['wcs'].get("SCALE_LOW", fallback='0.28'))
     scale_high = float(config['wcs'].get("SCALE_HIGH", fallback='0.32'))
     search_radius = float(config['wcs'].get("SEARCH_RADIUS", fallback='0.3'))
-    n_brightest = int(config['wcs'].get("N_BRIGHTEST", fallback=60))
     min_stars = int(config['wcs'].get("MIN_STARS", fallback="8"))
     pixel_offset = float(config['wcs'].get("PIXEL_OFFSET", fallback='0'))
 
-    fwhm = float(config['photometry']['FWHM'])
-    threshold = float(config['photometry']['THRESHOLD'])
-    radius = float(config['photometry']['RADIUS'])
-    bkgwindows = ast.literal_eval(config['photometry']['BKGWINDOWS'])
 
     print(f"Applying local WCS correction on {outfilename}")
     logger.info(f"Local WCS correction on {outfilename}")
@@ -351,24 +405,9 @@ def local_wcs_correction(outfilename,
 
     logger.info(f"Index files loaded: {n_index} from {index_dir}")
 
-    # Source finding
-    plot_dir = Path(opdir) / "WCS_plots"
-    plot_dir.mkdir(exist_ok=True)
-
-    positions = targetfind_auto(
-        Path(outfilename),
-        fwhm=fwhm,
-        threshold=threshold,
-        n_brightest=n_brightest,
-        show_plot=False,
-        aperture_radii=(radius, bkgwindows[0], bkgwindows[1]),
-        plot_dirs=plot_dir
-        )
-
-    stars = np.array([positions['x_0'],
-                      positions['y_0']]).T + pixel_offset
-
-    logger.info(f"{len(stars)} sources found for WCS solving")
+    stars = find_wcs_sources(outfilename,
+                             opdir,
+                             config) + pixel_offset
 
     if len(stars) < min_stars:
         print(f"Local solve failed: only {len(stars)} sources found")
