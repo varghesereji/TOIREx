@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 
+from pathlib import Path
 import requests
 from astroquery.astrometry_net import AstrometryNet
 from astroquery.exceptions import TimeoutError as AstroqueryTimeoutError
@@ -8,6 +9,7 @@ from astropy.time import Time
 from astropy.coordinates import SkyCoord
 from astropy.wcs.utils import fit_wcs_from_points
 import astropy.units as u
+import astrometry
 
 from .obscatalog import read_catalog
 from .setups import get_logger
@@ -165,6 +167,40 @@ def auto_wcs_correction(outfilename,
     print("Automatic solve failed")
     logger.info("Automatic solve failed")
     return None
+
+
+# Local wcs correction
+
+def _get_local_solver(index_dir,
+                      index_glob):
+    """
+    Load the local index files once and reuse the solver.
+
+    Loading the index files takes time, so the solver is cached for the
+    lifetime of the Python process.
+
+    Parameters
+    ----------
+    index_dir : str
+        Directory containing the astrometry.net index files.
+    index_glob : str
+        Glob pattern of the index files to load.
+
+    Returns
+    -------
+    astrometry.Solver
+        Solver loaded with the matching index files.
+    int
+        Number of index files loaded.
+    """
+    index_files = sorted(Path(index_dir).expanduser().glob(index_glob))
+
+    if not index_files:
+        raise FileNotFoundError(
+            f"No index files matching '{index_glob}' in {index_dir}"
+            )
+
+    return astrometry.Solver(index_files), len(index_files)
 
 
 def wcs_correction_subrot(outfilename,
