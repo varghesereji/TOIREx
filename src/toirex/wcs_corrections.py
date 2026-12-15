@@ -77,7 +77,7 @@ def get_frame_info(fname,
 
     except (KeyError, ValueError) as err:
         logger.warning(f"Could not read pointing from {fname}: {err}")
-        return None, None
+        return None, None, image_width, image_height
 
     logger.info(f"Pointing of {fname}: "
                 f"RA={pointing.ra.deg:.5f} Dec={pointing.dec.deg:.5f}")
