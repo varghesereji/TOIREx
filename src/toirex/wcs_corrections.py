@@ -205,6 +205,48 @@ def _get_local_solver(index_dir,
     return astrometry.Solver(index_files), len(index_files)
 
 
+def local_wcs_correction(outfilename,
+                         opdir,
+                         config,
+                         ra=None,
+                         dec=None):
+    """
+    Solve the WCS of a frame with a local astrometry.net installation.
+
+    Sources are found with :func:`photometry.targetfind_auto` and matched
+    against local index files using the ``astrometry`` package. If the
+    pointing is given, it is used as a position hint. If the hinted solve
+    fails, or no pointing is given, a blind solve is done.
+
+    Parameters
+    ----------
+    outfilename : pathlib.Path
+        Path to the FITS frame to be solved.
+    opdir : pathlib.Path
+        Output directory. Source-finding plots are saved in
+        ``opdir / "WCS_plots"``.
+    config : dict
+        Configuration dictionary. Source finding uses ``FWHM``,
+        ``THRESHOLD``, ``RADIUS`` and ``BKGWINDOWS`` from the
+        ``photometry`` section. The ``wcs`` section may specify
+        ``INDEX_DIR``, ``INDEX_GLOB``, ``SCALE_LOW``, ``SCALE_HIGH``,
+        ``SEARCH_RADIUS``, ``N_BRIGHTEST``, ``MIN_STARS`` and
+        ``PIXEL_OFFSET``.
+    ra : float, optional
+        Pointing right ascension in degrees. Default is ``None``.
+    dec : float, optional
+        Pointing declination in degrees. Default is ``None``.
+
+    Returns
+    -------
+    astropy.io.fits.Header or None
+        WCS header of the solution, or ``None`` if the frame could not
+        be solved.
+    """
+    logger = get_logger("WCS")
+
+    
+
 def wcs_correction_subrot(outfilename,
                           opdir,
                           config):
