@@ -377,7 +377,7 @@ def local_wcs_correction(outfilename,
 
     # Solving
     size_hint = astrometry.SizeHint(lower_arcsec_per_pixel=scale_low,
-                                    upper_arcec_per_pixel=scale_high)
+                                    upper_arcsec_per_pixel=scale_high)
 
     position_hints = []
     instrument_kw = config['inits']['INSTRUMENT']
@@ -447,7 +447,7 @@ def wcs_correction_subrot(outfilename,
                                                opdir,
                                                config)
 
-    if config["wcs"]["MODE"] == "MANUAL":
+    elif config["wcs"]["MODE"] == "MANUAL":
         logger.info("Manual WCS correction")
         fitted_wcs = manual_wcs_correction(outfilename,
                                            opdir,
@@ -466,7 +466,7 @@ def wcs_correction_subrot(outfilename,
                                                config)
     else:
         msg = (f"Unknown WCS correction MODE '{config['wcs']['MODE']}'; "
-               "use AUTO or MANUAL.")
+               "use LOCAL, AUTO or MANUAL.")
         logger.error(msg)
         raise ValueError(msg)
 
