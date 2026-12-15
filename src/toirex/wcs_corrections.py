@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 
+import numpy as np
 from pathlib import Path
 import requests
 import ast
@@ -19,6 +20,7 @@ from .plottings import imageplot
 from .utils import write_asciitable
 from .utils import open_in_editor
 from .image_utils import save_wcs_correction
+from .photometry import targetfind_auto
 
 
 def apply_manual_correction(frame_name,
@@ -277,6 +279,91 @@ def local_wcs_correction(outfilename,
     radius = float(config['photometry']['RADIUS'])
     bkgwindows = ast.literal_eval(config['photometry']['BKGWINDOWS'])
 
+    print(f"Applying local WCS correction on {outfilename}")
+    logger.info(f"Local WCS correction on {outfilename}")
+
+    # solver
+
+    try:
+        solver, n_index = _get_local_solver(index_dir, index_glob)
+    except (FileNotFoundError, ImportError) as err:
+        print(f"Local solver not available: {err}")
+        logger.warning(f"Local solver not available: {err}")
+        return None
+
+    logger.info(f"Index files loaded: {n_index} from {index_dir}")
+
+    # Source finding
+    plot_dir = Path(opdir) / "WCS_plots"
+    plot_dir.mkdir(exist_ok=True)
+
+    positions = targetfind_auto(
+        Path(outfilename),
+        fwhm=fwhm,
+        threshold=threshold,
+        n_brightest=n_brightest,
+        show_plot=False,
+        aperture_radii=(radius, bkgwindows[0], bkgwindows[1]),
+        plot_dirs=plot_dir
+        )
+
+    stars = np.array([positions['x_0'],
+                      positions['y_0']]).T + pixel_offset
+
+    logger.info(f"{len(stars)} sources found for WCS solving")
+
+    if len(stars) < min_stars:
+        print(f"Local solve failed: only {len(stars)} sources found")
+        logger.warning(f"Local solve failed: only {len(stars)} sources found")
+        return None
+
+    # Solving
+    size_hint = astrometry.SizeHint(lower_arcsec_per_pixel=scale_low,
+                                    upper_arcec_per_pixel=scale_high)
+
+    position_hints = []
+
+    if ra is not None and dec is not None:
+        logger.info(f"Position hint: RA={ra} Dec={dec}")
+        position_hints.append(
+            astrometry.PositionHint(ra_deg=float(ra),
+                                    dec_deg=float(dec),
+                                    radius_deg=search_radius)
+            )
+
+    position_hints.append(None)
+
+    match = None
+
+    for position_hint in position_hints:
+        solution = solver.solve(
+            stars=stars,
+            size_hint=size_hint,
+            position_hint=position_hint,
+            solution_parameters=astrometry.SolutionParameters()
+        )
+
+        if solution.has_match():
+            match = solution.best_match()
+            break
+    
+        if position_hint is not None:
+            logger.info("Hinted solve failed. Trying blind solve")
+
+    if match is None:
+        print("Local solve failed: no match found")
+        logger.warning("Local solve failed: no match found")
+        return None
+
+    print("Successfully solved for WCS")
+    logger.info(f"Centre RA={match.center_ra_deg:.5f} "
+                f"Dec={match.center_dec_deg:.5f}, "
+                f"scale={match.scale_arcsec_per_pixel:.4f} arcsec/pix, "
+                f"index={Path(str(match.index_path)).name}")
+
+    return WCS(match.wcs_fields).to_header(relax=True)
+        
+                
 
     
 
