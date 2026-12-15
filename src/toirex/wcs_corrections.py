@@ -19,9 +19,66 @@ from .setups import get_logger
 from .plottings import imageplot
 from .utils import write_asciitable
 from .utils import open_in_editor
+from .utils import read_fits_header
 from .image_utils import save_wcs_correction
 from .photometry import targetfind_auto
+from instrument import instruments
 
+
+# Some utility functions
+
+
+def get_pointing(fname,
+                 instrument,
+                 ext=0):
+    """
+    Read the telescope pointing of a frame in decimal degrees.
+
+    The header keywords and their units are taken from the ``ra`` and
+    ``dec`` entries of ``instruments[instrument]``.
+
+    Parameters
+    ----------
+    fname : str or pathlib.Path
+        Path to the FITS frame.
+    instrument : str
+        Instrument name, a key of ``instruments``.
+    ext : int, optional
+        FITS extension containing the header. Default is ``0``.
+
+    Returns
+    -------
+    ra : float or None
+        Right ascension in degrees, or ``None`` if not available.
+    dec : float or None
+        Declination in degrees, or ``None`` if not available.
+    """
+    logger = get_logger("WCS")
+
+    ra_kw = instruments[instrument].get('ra')
+    dec_kw = instruments[instrument].get('dec')
+
+    if ra_kw is None or dec_kw is None:
+        logger.info(f"No pointing keywords defined for {instrument}")
+        return None, None
+
+    header = read_fits_header(fname, ext=ext)
+
+    try:
+        pointing = SkyCoord(header[ra_kw['key']],
+                            header[dec_kw['key']],
+                            unit=(ra_kw['unit'], dec_kw['unit']))
+
+    except (KeyError, ValueError) as err:
+        logger.warning(f"Could not read pointing from {fname}: {err}")
+        return None, None
+
+    logger.info(f"Pointing of {fname}: "
+                f"RA={pointing.ra.deg:.5f} Dec={pointing.dec.deg:.5f}")
+
+    return pointing.ra.deg, pointing.dec.deg
+
+# Manual correction
 
 def apply_manual_correction(frame_name,
                             cat_name,
@@ -362,15 +419,29 @@ def local_wcs_correction(outfilename,
                 f"index={Path(str(match.index_path)).name}")
 
     return match.wcs_fields
-        
-                
 
-    
+
+# Apply correction
+
 
 def wcs_correction_subrot(outfilename,
                           opdir,
-                          config):
+                          config
+                          ):
     logger = get_logger("WCS")
+    if config["wcs"]["MODE"] == "LOCAL":
+        logger.info("Local WCS correction")
+        fitted_wcs = local_wcs_correction(outfilename,
+                                          opdir,
+                                          config)
+
+        if fitted_wcs is None:
+            print("Local WCS correction failed.")
+            print("Continue with manual correction")
+            fitted_wcs = manual_wcs_correction(outfilename,
+                                               opdir,
+                                               config)
+
     if config["wcs"]["MODE"] == "MANUAL":
         logger.info("Manual WCS correction")
         fitted_wcs = manual_wcs_correction(outfilename,
