@@ -369,9 +369,7 @@ def _get_local_solver(index_dir,
 
 def local_wcs_correction(outfilename,
                          opdir,
-                         config,
-                         ra=None,
-                         dec=None):
+                         config):
     """
     Solve the WCS of a frame with a local astrometry.net installation.
 
@@ -394,10 +392,6 @@ def local_wcs_correction(outfilename,
         ``INDEX_DIR``, ``INDEX_GLOB``, ``SCALE_LOW``, ``SCALE_HIGH``,
         ``SEARCH_RADIUS``, ``N_BRIGHTEST``, ``MIN_STARS`` and
         ``PIXEL_OFFSET``.
-    ra : float, optional
-        Pointing right ascension in degrees. Default is ``None``.
-    dec : float, optional
-        Pointing declination in degrees. Default is ``None``.
 
     Returns
     -------
@@ -431,7 +425,6 @@ def local_wcs_correction(outfilename,
     search_radius = float(config['wcs'].get("SEARCH_RADIUS", fallback='0.3'))
     min_stars = int(config['wcs'].get("MIN_STARS", fallback="8"))
     pixel_offset = float(config['wcs'].get("PIXEL_OFFSET", fallback='0'))
-
 
     print(f"Applying local WCS correction on {outfilename}")
     logger.info(f"Local WCS correction on {outfilename}")
