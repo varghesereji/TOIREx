@@ -111,6 +111,8 @@ def manual_wcs_correction(outfilename,
                                          )
     return fitted_wcs
 
+# Automatic solving with astrometry.net
+
 
 def auto_wcs_correction(outfilename,
                         opdir,
