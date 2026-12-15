@@ -123,7 +123,7 @@ def targetfind_auto(fname,
     _, median, std = sigma_clipped_stats(data)
     daofind = _make_daostarfinder(
         fwhm=fwhm,
-        threshold=threshold,
+        threshold=threshold * std,
         n_brightest=n_brightest,
         exclude_border=True,
         xycoords=xycoords
