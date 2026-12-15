@@ -93,8 +93,12 @@ def targetfind_auto(fname,
         Full width at half maximum (FWHM) of the point sources in pixels.
         Default is 7.0.
     threshold : float, optional
-        Detection threshold above the background in image units.
-        Default is 50.
+        Detection threshold in units of the background standard deviation.
+        The absolute threshold passed to DAOStarFinder is
+        ``threshold * std``, where ``std`` is the sigma-clipped standard
+        deviation of the image. For example, ``threshold=5`` detects
+        sources peaking at least 5 sigma above the background. Default
+        is 50.
     n_brightest : int or None, optional
         Maximum number of brightest sources to return. If `None`, all
         detected sources are returned.
