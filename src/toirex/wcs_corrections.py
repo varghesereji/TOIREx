@@ -3,6 +3,7 @@
 
 from pathlib import Path
 import requests
+from functools import lru_cache
 from astroquery.astrometry_net import AstrometryNet
 from astroquery.exceptions import TimeoutError as AstroqueryTimeoutError
 from astropy.time import Time
@@ -171,6 +172,7 @@ def auto_wcs_correction(outfilename,
 
 # Local wcs correction
 
+@lru_cache(maxsize=5)
 def _get_local_solver(index_dir,
                       index_glob):
     """
