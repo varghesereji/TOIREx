@@ -80,9 +80,17 @@ def select_source(data, error=None, mask=None):
 
 def _as_wcs_header(fitted_wcs):
     """
-    Accept a WCS (manual) or fits.Header(auto) and return WCS cards.
+    Accept a WCS (manual) or fits.Header(auto)
+    or dict for WCS fields (local) and return WCS cards.
     """
-    if isinstance(fitted_wcs, fits.Header):
+    if isinstance(fitted_wcs, dict):
+        # astrometry package: {keyword: (value, comment)}
+        fitted_wcs = WCS(fits.Header(
+            [(key, value, comment)
+             for key, (value, comment) in fitted_wcs.items()]
+            ))
+
+    elif isinstance(fitted_wcs, fits.Header):
         fitted_wcs = WCS(fitted_wcs)
 
     elif not isinstance(fitted_wcs, WCS):
