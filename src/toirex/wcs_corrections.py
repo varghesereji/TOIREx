@@ -136,7 +136,7 @@ def find_wcs_sources(outfilename,
         )
 
     stars = np.array([positions['x_0'],
-                      positions['y_0']]).T + pixel_offset
+                      positions['y_0']]).T
 
     logger.info(f"{len(stars)} sources found for WCS solving")
 
