@@ -65,9 +65,9 @@ def get_pointing(fname,
     header = read_fits_header(fname, ext=ext)
 
     try:
-        pointing = SkyCoord(header[ra_kw['key']],
-                            header[dec_kw['key']],
-                            unit=(ra_kw['unit'], dec_kw['unit']))
+        pointing = SkyCoord(header[ra_kw[0]],
+                            header[dec_kw[0]],
+                            unit=(ra_kw[1], dec_kw[1]))
 
     except (KeyError, ValueError) as err:
         logger.warning(f"Could not read pointing from {fname}: {err}")
