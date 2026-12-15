@@ -22,7 +22,7 @@ from .utils import open_in_editor
 from .utils import read_fits_header
 from .image_utils import save_wcs_correction
 from .photometry import targetfind_auto
-from instrument import instruments
+from .instrument import instruments
 
 
 # Some utility functions
@@ -79,6 +79,7 @@ def get_pointing(fname,
     return pointing.ra.deg, pointing.dec.deg
 
 # Manual correction
+
 
 def apply_manual_correction(frame_name,
                             cat_name,
@@ -379,6 +380,10 @@ def local_wcs_correction(outfilename,
                                     upper_arcec_per_pixel=scale_high)
 
     position_hints = []
+    instrument_kw = config['inits']['INSTRUMENT']
+    ra, dec = get_pointing(outfilename,
+                           instrument_kw,
+                           ext=0)
 
     if ra is not None and dec is not None:
         logger.info(f"Position hint: RA={ra} Dec={dec}")
