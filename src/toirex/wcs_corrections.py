@@ -3,6 +3,7 @@
 
 from pathlib import Path
 import requests
+import ast
 from functools import lru_cache
 from astroquery.astrometry_net import AstrometryNet
 from astroquery.exceptions import TimeoutError as AstroqueryTimeoutError
@@ -122,7 +123,7 @@ def auto_wcs_correction(outfilename,
                         config):
     logger = get_logger("WCS")
 
-    ast = AstrometryNet()
+    ast_net = AstrometryNet()
 
     api_key = config['wcs'].get(
         'API_KEY',
@@ -133,10 +134,10 @@ def auto_wcs_correction(outfilename,
     print(f"Applying WCS correction on {outfilename}")
     logger.info(f"WCS correction on {outfilename} with Astrometry.net")
 
-    ast.api_key = api_key
+    ast_net.api_key = api_key
 
     try:
-        wcs_header = ast.solve_from_image(
+        wcs_header = ast_net.solve_from_image(
             outfilename,
             scale_units="arcsecperpix",
             scale_type="ul",
@@ -242,6 +243,11 @@ def local_wcs_correction(outfilename,
     astropy.io.fits.Header or None
         WCS header of the solution, or ``None`` if the frame could not
         be solved.
+
+    Raises
+    ------
+    ValueError
+        If ``INDEX_DIR`` or ``INDEX_GLOB`` is not set in the config.
     """
     logger = get_logger("WCS")
 
@@ -258,6 +264,18 @@ def local_wcs_correction(outfilename,
 
         logger.error(msg)
         raise ValueError(msg)
+
+    scale_low = float(config['wcs'].get("SCALE_LOW", fallback='0.28'))
+    scale_high = float(config['wcs'].get("SCALE_HIGH", fallback='0.32'))
+    search_radius = float(config['wcs'].get("SEARCH_RADIUS", fallback='0.3'))
+    n_brightest = int(config['wcs'].get("N_BRIGHTEST", fallback=60))
+    min_stars = int(config['wcs'].get("MIN_STARS", fallback="8"))
+    pixel_offset = float(config['wcs'].get("PIXEL_OFFSET", fallback='0'))
+
+    fwhm = float(config['photometry']['FWHM'])
+    threshold = float(config['photometry']['THRESHOLD'])
+    radius = float(config['photometry']['RADIUS'])
+    bkgwindows = ast.literal_eval(config['photometry']['BKGWINDOWS'])
 
 
     
