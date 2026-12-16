@@ -16,6 +16,24 @@ from .utils import combine_frames
 from .plottings import imageplot
 from .instrument import instruments
 from .dithering import find_shift
+from .utils import read_fits_data
+
+# Some helper functions
+
+
+def _load_frame(fname, flatframe=None):
+    """
+    Read a frame, divided by the flat, and subtract its median level.
+    """
+    im = np.array(read_fits_data(fname), dtype=float)
+    if callable(flatframe):
+        flatframe = flatframe(fname)
+    if isinstance(flatframe, (str, Path)):
+        flatframe = read_fits_data(flatframe)
+    if flatframe is not None:
+        with np.errstate(divide='ignore', invalid='ignore'):
+            im = im / flatframe
+    return im - np.nanmedian(im)
 
 
 def making_title_for_frame(fname, dirname, config):
