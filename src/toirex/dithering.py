@@ -385,9 +385,9 @@ def fixed_pattern(fnames, flatframe=None, nmax=15):
                 im = im / flat
         stack.append(im - np.nanmedian(im))
     stack = np.array(stack)
-    return np.sort(stack, axis=0)[(len(stack) - 1) // 2]
+    return np.sort(stack, axis=0)[(len(stack) - 1) // 4]
 
-                       
+
 # Finding shift
 
 def find_shift(frame_1, frame_2, config,
