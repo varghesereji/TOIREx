@@ -34,7 +34,7 @@ editing of WCS catalogues.
 import numpy as np
 from pathlib import Path
 from collections import defaultdict
-from scipy.ndimage import median_filter
+
 from scipy.optimize import minimize
 from scipy import ndimage as ndi
 from skimage import registration
@@ -103,34 +103,6 @@ def resolve_badpixelmask(config):
         loader = instruments[dictkw]['badpixelmask']
         return loader() if callable(loader) else loader
     return mask_cfg   # filename or Path given in the config
-
-
-def filter_image(frame, size=(10, 10)):
-    """
-    Apply a median filter to an image frame.
-
-    This function applies a median filter to reduce noise in the input image.
-    The filter size can be specified for both dimensions.
-
-    Parameters
-    ----------
-    frame : ndarray
-        Input image data (2D array).
-    size : tuple of int, optional
-        Size of the median filter window along each axis.
-        Default is (10, 10).
-
-    Returns
-    -------
-    ndarray
-        Filtered image of the same shape as the input.
-
-    Example
-    -------
-    >>> filtered = filter_image(image, size=(5, 5))
-    """
-    filtered_image = median_filter(frame, size=size)
-    return filtered_image
 
 
 def _nan_gauss(im, sigma):
