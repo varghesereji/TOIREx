@@ -37,8 +37,9 @@ import numpy as np
 from pathlib import Path
 from collections import defaultdict
 from scipy.ndimage import median_filter
-
+from scipy import ndimage as ndi
 from skimage import registration
+
 import shutil
 from ariastrotools import operate_process
 from ariastrotools import combine_process
@@ -93,6 +94,19 @@ def filter_image(frame, size=(10, 10)):
     """
     filtered_image = median_filter(frame, size=size)
     return filtered_image
+
+
+def _nan_gauss(im, sigma):
+    """
+    Gaussian smoothing that ignores NaN/inf instead of spreading
+    """
+    valid = np.isfinite(im)
+    num = ndi.gaussian_filter(np.where(valid, im, 0.0), sigma)
+    den = ndi.gaussian_filter(valid.astype(float), sigma)
+    with np.errstate(invalid='ignore', divide='ignore'):
+        out = num / den
+    out[den < 1e-3] = np.nan
+    return out
 
 
 def find_shift(frame_1, frame_2, config,
