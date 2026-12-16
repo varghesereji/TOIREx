@@ -37,8 +37,10 @@ import numpy as np
 from pathlib import Path
 from collections import defaultdict
 from scipy.ndimage import median_filter
-
+from scipy.optimize import minimize
+from scipy import ndimage as ndi
 from skimage import registration
+
 import shutil
 from ariastrotools import operate_process
 from ariastrotools import combine_process
@@ -52,12 +54,11 @@ from .utils import text_to_dict
 from .utils import extract_number_from_fname
 from .utils import read_txt_file
 from .utils import get_filename
-from .utils import write_asciitable
+
 from .utils import open_in_editor
 
 from .image_utils import blank_wrapped_edges
 
-from .plottings import imageplot
 from .plottings import align_dithers
 
 from .wcs_corrections import wcs_correction_subrot
@@ -95,17 +96,248 @@ def filter_image(frame, size=(10, 10)):
     return filtered_image
 
 
+def _nan_gauss(im, sigma):
+    """
+    Gaussian-smooth an image while ignoring NaN and infinite pixels.
+
+    Ordinary convolution propagates a single NaN to every output pixel
+    within the kernel footprint, so a few bad pixels can turn the whole
+    image into NaN. This function uses normalized convolution instead:
+    invalid pixels are given zero weight, and each output pixel is the
+    Gaussian-weighted mean of only the valid pixels around it.
+
+    Parameters
+    ----------
+    im : ndarray
+        2D input image. NaN and ``inf`` values are treated as invalid.
+    sigma : float
+        Standard deviation of the Gaussian kernel, in pixels.
+
+    Returns
+    -------
+    ndarray
+        Smoothed image of the same shape as ``im``. Pixels whose
+        neighbourhood contains almost no valid data (total valid weight
+        below ``1e-3``) are set to NaN. Invalid input pixels that do have
+        enough valid neighbours receive an interpolated value; callers
+        that must keep them flagged should re-apply the mask.
+
+    Notes
+    -----
+    The result is computed as::
+
+        num = G * (im with invalid pixels set to 0)
+        den = G * (validity map, 1 = valid, 0 = invalid)
+        out = num / den
+
+    where ``G *`` denotes convolution with the Gaussian kernel. ``den`` is
+    the fraction of kernel weight that falls on valid pixels, so the ratio
+    is a correctly normalized local mean even near bad pixels and edges.
+    """
+    valid = np.isfinite(im)
+    num = ndi.gaussian_filter(np.where(valid, im, 0.0), sigma)
+    den = ndi.gaussian_filter(valid.astype(float), sigma)
+    with np.errstate(invalid='ignore', divide='ignore'):
+        out = num / den
+    out[den < 1e-3] = np.nan
+    return out
+
+def _flag_spikes(img, nsigma=6.0):
+    """
+    Flag isolated single-pixel outliers that are not in the bad-pixel mask.
+
+    Hot, cold, and flickering pixels missing from the supplied mask, and
+    most cosmic-ray hits, are single pixels that differ strongly from
+    their surroundings while their neighbours do not. Stars differ from
+    the local background too, but their neighbouring pixels are also
+    elevated. This function flags only the isolated kind.
+
+    Parameters
+    ----------
+    img : ndarray
+        2D image. NaN and ``inf`` pixels are treated as already invalid
+        and are never flagged again.
+    nsigma : float, optional
+        Detection threshold, in units of the robust (MAD-based) standard
+        deviation of the residual image. Default is 6.0.
+
+    Returns
+    -------
+    ndarray of bool
+        True for pixels that are valid in ``img`` but are isolated
+        outliers and should be excluded.
+
+    Notes
+    -----
+    A pixel is flagged when both hold:
+
+    1. Its residual from a 5x5 median filter exceeds ``nsigma`` robust
+       standard deviations (positive or negative).
+    2. The median residual of its 8 neighbours is below 20% of its own
+       residual, i.e. the excess is confined to that one pixel.
+
+    One-pixel-wide bad columns or rows are also caught, because at most
+    2 of the 8 neighbours lie along the defect. Defects two or more pixels
+    wide are not; put those in the bad-pixel mask. With strongly
+    undersampled stars (FWHM below about 2 pixels), star peaks can look
+    isolated and may be flagged; raise ``nsigma`` or disable the
+    auto-masking in that case.
+    """
+    valid = np.isfinite(img)
+    filled = np.where(valid, img, _nan_gauss(img, 2.0))
+    filled = np.nan_to_num(filled, nan=np.nanmedian(img))
+    resid = filled - ndi.median_filter(filled, size=5)
+    ring = np.ones((3, 3), bool)
+    ring[1, 1] = False
+    nbr = ndi.median_filter(resid, footprint=ring)
+    r = resid[valid]
+    sig = 1.4826 * np.median(np.abs(r - np.median(r)))
+    return (valid
+            & (np.abs(resid) > nsigma * sig)
+            & (np.abs(nbr) < 0.2 * np.abs(resid)))
+
+
+def _prep(img, smooth=1.0, bg_sigma=25.0):
+    """
+    Prepare an image for cross-correlation: remove background, then smooth.
+
+    The large-scale background (sky gradients, residual sky level,
+    large-scale flat-field errors) is estimated with a wide NaN-aware
+    Gaussian and subtracted, leaving compact sources such as stars. The
+    result is then lightly smoothed to suppress pixel-to-pixel noise.
+    Invalid pixels stay flagged as NaN.
+
+    Parameters
+    ----------
+    img : ndarray
+        2D input image. NaN and ``inf`` values mark bad pixels.
+    smooth : float, optional
+        Sigma, in pixels, of the light smoothing applied after background
+        removal. Should be small compared with the stellar FWHM.
+        Default is 1.0.
+    bg_sigma : float, optional
+        Sigma, in pixels, of the Gaussian used to estimate the background.
+        Should be several times larger than the stellar FWHM so that stars
+        are not removed with the background. Default is 25.0.
+
+    Returns
+    -------
+    ndarray
+        High-pass filtered, smoothed image of the same shape as ``img``.
+        Every pixel that was invalid in ``img`` is NaN in the output, and
+        pixels with too few valid neighbours may also be NaN.
+
+    Notes
+    -----
+    Background that does not move with the dither (gradients, fixed
+    large-scale patterns) would otherwise dominate the correlation and bias
+    the measured shift toward zero.
+    """
+    valid = np.isfinite(img)
+    out = _nan_gauss(img - _nan_gauss(img, bg_sigma), smooth)
+    out[~valid] = np.nan      # Keep bad pixels masked
+    return out
+
+
+def _masked_integer_shift(f1, f2, m1, m2, overlap_ratio):
+    """
+    Integer-pixel shift from masked normalized cross-correlation.
+
+    Thin wrapper around ``skimage.registration.phase_cross_correlation``
+    with masks, which makes the result independent of the scikit-image
+    version.
+
+    Parameters
+    ----------
+    f1, f2 : ndarray
+        Reference and moving images, with invalid pixels set to 0.
+    m1, m2 : ndarray of bool
+        Validity masks (True = valid) for ``f1`` and ``f2``.
+    overlap_ratio : float
+        Minimum overlap fraction between the images for a shift to be
+        considered.
+
+    Returns
+    -------
+    ndarray
+        Integer shift ``(dy, dx)`` that registers ``f2`` with ``f1``.
+
+    Notes
+    -----
+    With masks, scikit-image 0.21 and earlier return only the shift array
+    (unless ``return_error="always"`` is passed in 0.21), while later
+    versions return a 3-tuple ``(shift, error, phasediff)``. Both forms
+    are accepted here.
+    """
+    res = registration.phase_cross_correlation(
+        f1, f2, reference_mask=m1, moving_mask=m2,
+        overlap_ratio=overlap_ratio)
+    shift = res[0] if isinstance(res, tuple) else res
+    return np.asarray(shift, dtype=float)
+
+
+def _masked_ncc(f1, m1, f2, m2, shift, min_pixels=50):
+    """
+    Masked normalized cross-correlation at one, possibly fractional, shift.
+
+    ``f2`` and its validity mask are shifted by ``shift`` with bilinear
+    interpolation, and the Pearson correlation coefficient with ``f1`` is
+    computed over pixels that are valid in both. Any output pixel whose
+    interpolation touched an invalid pixel is excluded, so bad pixels
+    never contribute to the result.
+
+    Parameters
+    ----------
+    f1, f2 : ndarray
+        Reference and moving images, with invalid pixels set to 0.
+    m1, m2 : ndarray of bool
+        Validity masks (True = valid) for ``f1`` and ``f2``.
+    shift : array_like
+        Shift ``(dy, dx)`` applied to ``f2``, in pixels.
+    min_pixels : int, optional
+        Minimum number of common valid pixels required. Default is 50.
+
+    Returns
+    -------
+    ncc : float
+        Correlation coefficient in [-1, 1]; 1 is a perfect match. NaN if
+        too few common valid pixels remain or either image is constant
+        over them.
+    n_used : int
+        Number of pixels used.
+    """
+    g2 = ndi.shift(f2, shift, order=1, mode='constant', cval=0.0)
+    w2 = ndi.shift(m2.astype(float), shift, order=1,
+                   mode='constant', cval=0.0)
+
+    use = m1 & (w2 > 0.999)
+    n_used = int(use.sum())
+    if n_used < min_pixels:
+        return np.nan, n_used
+    a = f1[use] - f1[use].mean()
+    b = g2[use] - g2[use].mean()
+    den = np.sqrt((a*a).sum() * (b*b).sum())
+    return ((a*b).sum() / den if den > 0 else np.nan), n_used
+
+
 def find_shift(frame_1, frame_2, config,
                flatframe=None,
-               badpixelmask=None):
+               badpixelmask=None,
+               auto_mask=True,
+               overlap_ratio=0.5
+               ):
     """
-    Compute the relative shift between two FITS images.
+    Compute the relative shift between two dithered images.
 
-    This function determines the translational offset required to align one
-    image with another using phase cross-correlation. Input images may be
-    supplied either as FITS filenames or as already loaded arrays. Optional
-    flat-field correction and bad-pixel masking are applied before the
-    images are cropped, filtered, and registered.
+    The shift is measured in two stages, both of which exclude bad pixels.
+    First, masked normalized cross-correlation (Padfield 2012) finds an
+    integer-pixel shift using only pixels valid in both images, so fixed
+    detector defects cannot create a spurious peak at zero shift. Second,
+    the masked normalized cross-correlation coefficient is maximized over
+    fractional shifts near that integer result, again using only pixels
+    valid in both images, to give a sub-pixel shift. The sub-pixel value is
+    accepted only if the optimizer converges within 1 pixel of the
+    integer result; otherwise the integer result is returned.
 
     Parameters
     ----------
@@ -115,41 +347,84 @@ def find_shift(frame_1, frame_2, config,
         Moving image or path to the FITS file to be aligned with
         ``frame_1``.
     config : dict
-        Pipeline configuration dictionary. The image crop region is read
-        from ``config['dither']['CROP']`` and the phase cross-correlation
-        upsampling factor from ``config['dither']['UPSAMPLE']``.
+        Pipeline configuration dictionary. The crop region is read from
+        ``config['dither']['CROP']`` as a string ``"y_bottom y_top x_left
+        x_right"`` (pixel indices, Python slice convention). The sub-pixel
+        tolerance is ``1 / config['dither']['UPSAMPLE']`` pixel, so
+        ``UPSAMPLE`` keeps its meaning as the inverse precision.
     flatframe : str, pathlib.Path, ndarray, callable, or None, optional
-        Flat-field image used to normalize both input frames before
-        registration. If a callable is supplied, it must return the flat
-        frame corresponding to ``frame_1``. If a filename is supplied, the
-        FITS file is read automatically. If ``None`` (default), no
-        flat-field correction is applied.
+        Flat-field image used to normalize both input frames. If a
+        callable is supplied, it must return the flat frame corresponding
+        to ``frame_1``. If a filename is supplied, the FITS file is read
+        automatically. Zero-valued flat pixels produce ``inf`` or NaN and
+        are excluded automatically. If ``None`` (default), no flat-field
+        correction is applied. Do not supply a flat if the frames are
+        already flat-fielded.
     badpixelmask : str, pathlib.Path, ndarray, callable, or None, optional
-        Bad-pixel mask applied to both images before registration. If a
-        callable is supplied, it must return the mask. If ``None``
-        (default), no bad-pixel masking is performed.
+        Detector bad-pixel mask applied to both images. Masked pixels are
+        set to NaN and excluded from both correlation stages. If a callable
+        is supplied, it must return the mask. Strongly recommended: bad
+        pixels left unmasked sit at the same detector position in both
+        frames and pull the result toward zero shift. If ``None``
+        (default), only non-finite pixels and, when ``auto_mask`` is True,
+        automatically detected isolated outliers are excluded.
+    auto_mask : bool, optional
+        If True (default), additionally flag isolated single-pixel outliers
+        in each frame (see ``_flag_spikes``). This catches hot pixels
+        missing from ``badpixelmask`` and most cosmic rays. It is a safety
+        net, not a replacement for a proper bad-pixel mask.
+    overlap_ratio : float, optional
+        Minimum fraction of overlap between the images for a shift to be
+        considered in the integer-pixel stage. Higher values reduce
+        spurious matches at large shifts. Default is 0.5.
 
     Returns
     -------
-    tuple
-        Output returned by
-        ``skimage.registration.phase_cross_correlation()`` consisting of:
-
-        shift : ndarray
-            Estimated translational shift ``(y_shift, x_shift)`` required
-            to align ``frame_2`` with ``frame_1``.
-        error : float
-            Translation-invariant normalized root-mean-square error.
-        diffphase : float
-            Global phase difference between the two images, in radians.
+    shift : ndarray
+        Shift ``(dy, dx)`` in pixels that must be applied to ``frame_2``
+        to align it with ``frame_1``; for example,
+        ``scipy.ndimage.shift(frame_2, shift)`` registers ``frame_2`` onto
+        ``frame_1``. Equivalently, a star at ``(y2, x2)`` in ``frame_2`` is
+        at ``(y2 + dy, x2 + dx)`` in ``frame_1``, so the stars in
+        ``frame_2`` have moved by ``-shift`` relative to ``frame_1``.
+        Values are sub-pixel when the refinement is accepted and integers
+        when it falls back to the integer-pixel result.
+    error : float
+        ``1 - NCC`` at the refined shift, where NCC is the masked
+        normalized cross-correlation coefficient. 0 is a perfect match;
+        values near 1 mean the images barely agree. NaN if the refinement
+        was rejected. (This is not the same quantity as the ``error``
+        returned by ``phase_cross_correlation``.)
+    diffphase : float
+        Always NaN. Kept so that existing callers that unpack three values
+        keep working; the global phase difference is not used for dither
+        measurement.
 
     Notes
     -----
-    - Flat-field correction is applied before bad-pixel masking.
-    - Image registration is performed only on the cropped region specified
-      by ``config['dither']['CROP']``.
-    - NaN values introduced by bad-pixel masking are excluded from the
-      phase cross-correlation using validity masks.
+    - Processing order: flat-field division, bad-pixel masking, automatic
+      outlier flagging, cropping, background removal and smoothing
+      (NaN-aware, see ``_prep``), integer-pixel masked correlation, then
+      masked sub-pixel refinement.
+    - Validity masks are built with ``np.isfinite``, so both NaN (masked
+      pixels) and ``inf`` (division by zero in the flat) are excluded.
+    - Bad pixels are never treated as data. In the refinement, any pixel
+      whose interpolated value touched a bad pixel is excluded (see
+      ``_masked_ncc``). An unmasked sub-pixel correlation of zero-filled
+      images was found to bias results by up to about 0.06 pixel.
+    - ``skimage.registration.phase_cross_correlation`` ignores
+      ``upsample_factor`` when masks are given, which is why the
+      sub-pixel stage is implemented separately. The integer stage works
+      with both the 1-value (scikit-image <= 0.21) and 3-value (>= 0.22)
+      masked return forms.
+    - The same crop is applied to both frames, so it does not change the
+      measured shift.
+
+    References
+    ----------
+    .. [1] D. Padfield, "Masked object registration in the Fourier
+           domain," IEEE Transactions on Image Processing 21(5), 2706-2718
+           (2012). :DOI:`10.1109/TIP.2011.2181402`
 
     Examples
     --------
@@ -159,11 +434,13 @@ def find_shift(frame_1, frame_2, config,
     ...         'UPSAMPLE': '50'
     ...     }
     ... }
-    >>> shift, error, diffphase = find_shift(
+    >>> shift, error, _ = find_shift(
     ...     "image1.fits",
     ...     "image2.fits",
-    ...     config
+    ...     config,
+    ...     badpixelmask=bpm
     ... )
+    >>> dy, dx = shift
     """
     if flatframe is not None:
         if callable(flatframe):
@@ -175,9 +452,14 @@ def find_shift(frame_1, frame_2, config,
         frame_1 = read_fits_data(frame_1)
     if isinstance(frame_2, (str, Path)):
         frame_2 = read_fits_data(frame_2)
+
+    # Float copies: needed to hold NaN, and the caller's arrays stay intact.
+    frame_1 = frame_1.astype(float)
+    frame_2 = frame_2.astype(float)
     if flatframe is not None:
-        frame_1 = frame_1 / flatframe
-        frame_2 = frame_2 / flatframe
+        with np.errstate(divide='ignore', invalid='ignore'):
+            frame_1 = frame_1 / flatframe  # zeros in flat -> inf
+            frame_2 = frame_2 / flatframe
 
     if badpixelmask is not None:
         if callable(badpixelmask):
@@ -186,22 +468,36 @@ def find_shift(frame_1, frame_2, config,
         frame_1 = masking_frame(frame_1, badpixelmask, method='nan')
         frame_2 = masking_frame(frame_2, badpixelmask, method='nan')
 
-    crop = config['dither']['CROP']
-    upsample_factor = int(config['dither']['UPSAMPLE'])
-    crop = list(map(int, crop.split()))
-    crop_yb, crop_yt, crop_xl, crop_xr = crop
-    filt_img1 = filter_image(frame_1[crop_yb:crop_yt, crop_xl:crop_xr])
-    filt_img2 = filter_image(frame_2[crop_yb:crop_yt, crop_xl:crop_xr])
-    img1_mask = ~np.isnan(filt_img1)
-    img2_mask = ~np.isnan(filt_img2)
-    difference = registration.phase_cross_correlation(
-        reference_image=filt_img1,
-        moving_image=filt_img2,
-        upsample_factor=upsample_factor,
-        reference_mask=img1_mask,
-        moving_mask=img2_mask
-    )
-    return difference
+    yb, yt, xl, xr = map(int, config['dither']['CROP'].split())
+    tol = 1.0 / int(config['dither']['UPSAMPLE'])
+    crop_1 = np.array(frame_1[yb:yt, xl:xr])
+    crop_2 = np.array(frame_2[yb:yt, xl:xr])
+
+    if auto_mask:  # safety net
+        crop_1[_flag_spikes(crop_1)] = np.nan
+        crop_2[_flag_spikes(crop_2)] = np.nan
+
+    img1, img2 = _prep(crop_1), _prep(crop_2)
+    m1, m2 = np.isfinite(img1), np.isfinite(img2)  # rejects NaN and inf
+    f1, f2 = np.where(m1, img1, 0.0), np.where(m2, img2, 0.0)
+
+    # Stage 1: robust integer shift, bad pixels excluded
+    coarse = _masked_integer_shift(f1, f2, m1, m2, overlap_ratio)
+
+    # Stage 2: sub-pixel refinement (bad pixels still excluded).
+    def cost(s):
+        ncc, _ = _masked_ncc(f1, m1, f2, m2, s)
+        return 1.0 if not np.isfinite(ncc) else -ncc
+
+    simplex = np.array([coarse, coarse + [0.5, 0.0], coarse + [0.0, 0.5]])
+    res = minimize(cost, coarse, method='Nelder-Mead',
+                   options=dict(initial_simplex=simplex,
+                                xatol=tol,
+                                fatol=1e-8, maxiter=200))
+
+    if not res.success or np.any(np.abs(res.x - coarse) > 1.0):
+        return coarse, np.nan, np.nan  # refinement unreliable: keep integer
+    return res.x, 1.0 + res.fun, np.nan
 
 # ---------------------------- #
 # Common functions for dithers #
@@ -314,7 +610,7 @@ def show_ditherpos(dither_dict, shift_dict,
 
     new_shift_dict : dict
         Dictionary mapping dither position identifiers to manually specified
-        ``(x, y)`` integer shifts.
+        ``(y_shift, x_shift)`` integer shifts.
     """
 
     dither_txt = open(txtfilename, "w")
@@ -322,7 +618,8 @@ def show_ditherpos(dither_dict, shift_dict,
         # print(dpos, dfile, shift_dict[dpos])
         dither_shifts = shift_dict[dpos]
         line = f"{dpos} {dfile}"
-        line += f" {int(dither_shifts[0])} {int(dither_shifts[1])}\n"
+        line += f" {round(float(dither_shifts[0]))}"
+        line += f" {round(float(dither_shifts[1]))}\n"
         dither_txt.write(line)
     dither_txt.close()
 
@@ -333,11 +630,14 @@ def show_ditherpos(dither_dict, shift_dict,
     new_shift_dict = {}
     with open(txtfilename, "r") as dithers:
         for line in dithers:
-            line_items = line.strip().split(" ")
+            line_items = line.split()
+            if not line_items:
+                continue
 
             new_dither_dict[line_items[0]] = line_items[1]
 
-            pos = [int(line_items[2]), int(line_items[3])]
+            pos = [round(float(line_items[2])),
+                   round(float(line_items[3]))]
 
             new_shift_dict[line_items[0]] = pos
     return new_dither_dict, new_shift_dict
@@ -654,7 +954,7 @@ def select_reference_positions(dither_dict, opdir):
     return difference_positions
 
 
-def get_dither_shift_auto(dither_dict, opdir, config):
+def get_dither_shift_auto(dither_dict, opdir, config, badpixelmask=None):
     """
     Automatically determine relative shifts between dithered images.
 
@@ -671,6 +971,9 @@ def get_dither_shift_auto(dither_dict, opdir, config):
     config : dict
         Pipeline configuration dictionary. The reference image may be
         specified by ``config['dither']['REF_FRAME']``.
+    badpixelmask : str, pathlib.Path, ndarray, callable, or None, optional
+        Detector bad-pixel mask passed on to ``find_shift``.
+        Default is None.
 
     Returns
     -------
@@ -680,7 +983,7 @@ def get_dither_shift_auto(dither_dict, opdir, config):
         to the reference frame.
     """
     ref_image = opdir / config['dither']['REF_FRAME']
-    if not ref_image.exists():
+    if not ref_image.is_file():
         ref_image = None
     shift_dict = {}
     for dither, fname in dither_dict.items():
@@ -690,7 +993,7 @@ def get_dither_shift_auto(dither_dict, opdir, config):
             shift_dict[dither] = np.array([0., 0.,])
         else:
             shifts = find_shift(ref_image, opdir / fname,
-                                config)
+                                config, badpixelmask=badpixelmask)
             shift_dict[dither] = shifts[0]
     return shift_dict
 
@@ -824,12 +1127,26 @@ def combine_dithers(config, datadir):
                     shift_dict = select_reference_positions(dither_dict, opdir)
 
                 else:
-                    shift_dict = get_dither_shift_auto(dither_dict, opdir,
-                                                       config)
+                    bpm_file = str(
+                        config['dither'].get('BADPIXELMASK', '')
+                    ).strip()
+
+                    if bpm_file:
+                        badpixelmask = read_fits_data(bpm_file)
+                    else:
+                        badpixelmask = None
+                        logger.warning(
+                            "No BADPIXELMASK in config; using auto_mask only"
+                        )
+
+                    shift_dict = get_dither_shift_auto(
+                        dither_dict, opdir,
+                        config,
+                        badpixelmask=badpixelmask)
 
                 dither_txtfname = opdir / f"ditherpos_group{groups}.txt"
 
-                dtiher_dict, shift_dict = show_ditherpos(
+                dither_dict, shift_dict = show_ditherpos(
                     dither_dict,
                     shift_dict,
                     dither_txtfname,
