@@ -199,9 +199,13 @@ def find_shift(frame_1, frame_2, config,
         frame_1 = read_fits_data(frame_1)
     if isinstance(frame_2, (str, Path)):
         frame_2 = read_fits_data(frame_2)
+
+    frame_1 = frame_1.astype(float)
+    frame_2 = frame_2.astype(float)
     if flatframe is not None:
-        frame_1 = frame_1 / flatframe
-        frame_2 = frame_2 / flatframe
+        with np.errstate(divide='ignore', invalid='ignore'):
+            frame_1 = frame_1 / flatframe  # zeros in flat -> inf
+            frame_2 = frame_2 / flatframe
 
     if badpixelmask is not None:
         if callable(badpixelmask):
@@ -210,22 +214,25 @@ def find_shift(frame_1, frame_2, config,
         frame_1 = masking_frame(frame_1, badpixelmask, method='nan')
         frame_2 = masking_frame(frame_2, badpixelmask, method='nan')
 
-    crop = config['dither']['CROP']
-    upsample_factor = int(config['dither']['UPSAMPLE'])
-    crop = list(map(int, crop.split()))
-    crop_yb, crop_yt, crop_xl, crop_xr = crop
-    filt_img1 = filter_image(frame_1[crop_yb:crop_yt, crop_xl:crop_xr])
-    filt_img2 = filter_image(frame_2[crop_yb:crop_yt, crop_xl:crop_xr])
-    img1_mask = ~np.isnan(filt_img1)
-    img2_mask = ~np.isnan(filt_img2)
-    difference = registration.phase_cross_correlation(
-        reference_image=filt_img1,
-        moving_image=filt_img2,
-        upsample_factor=upsample_factor,
-        reference_mask=img1_mask,
-        moving_mask=img2_mask
-    )
-    return difference
+    yb, yt, xl, xr = map(int, config['dither']['CROP'].split())
+    up = int(config['dither']['UPSAMPLE'])
+    img1 = _prep(frame_1[yb:yt, xl:xr])
+    img2 = _prep(frame_2[yb:yt, xl:xr])
+
+    m1, m2 = np.isfinite(img1), np.isfinite(img2)  # catches NaN and inf
+    f1, f2 = np.where(m1, img1, 0.0), np.where(m2, img2, 0.0)
+
+    # Stage 1: robust integer shift, bad pixels excluded
+    coarse, _, _ = registration.phase_cross_correlation(
+        f1, f2, reference_mask=m1, moving_mask=m2, overlap_ratio=0.5)
+
+    # Stage 2: sub-pixel refinement (masks off so upsampling works)
+    fine, error, diffphase = registration.phase_cross_correlation(
+        f1, f2, upsample_factor=up, normalization=None)
+    if np.any(np.abs(fine - coarse) > 1.0):   # refinement pulled elsewhere
+        fine, error, diffphase = coarse, np.nan, np.nan
+    print(fine, error, diffphase)
+    return fine, error, diffphase
 
 # ---------------------------- #
 # Common functions for dithers #
@@ -714,7 +721,7 @@ def get_dither_shift_auto(dither_dict, opdir, config):
             shift_dict[dither] = np.array([0., 0.,])
         else:
             shifts = find_shift(ref_image, opdir / fname,
-                                config)
+                                              config)
             shift_dict[dither] = shifts[0]
     return shift_dict
 
