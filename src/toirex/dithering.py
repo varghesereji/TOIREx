@@ -685,8 +685,10 @@ def get_dithers(opdir, mode="S"):
         dithertxt_fname = "Clean_frame_group*_d*.txt"
     dither_txtfiles = list(opdir.glob(dithertxt_fname))
     groups_dithers = []
-    print(dither_txtfiles)
+
     for group in dither_txtfiles:
+        if mode == "S" and group.name.endswith("_dFull.txt"):
+            continue
         # Extract the group and dither indices from the filename.
         # For phtometry, there will be only group number.
         numbers = extract_number_from_fname(group.name)
@@ -728,7 +730,7 @@ def show_ditherpos(dither_dict, shift_dict,
     config : dict or configparser.ConfigParser
         Pipeline configuration; ``config['dither']['SHOW_DITHERPOS']``
         controls whether the editor is opened, and the configuration is
-        passed to ``open_in_
+        passed to ``open_in_editor()``.
 
     Returns
     -------
@@ -841,12 +843,13 @@ def copy_nopair_frames(dither, group, opdir,
     print("txtlines_full", txtlines_full)
     for n, line in enumerate(txtlines_full):
         scfname = line[0]
+        out = opfilename
         if len(txtlines_full) > 1:
-            opfilename = opfilename + str(n)
-        opfilename = opfilename + ".fits"
-        shutil.copy(opdir / scfname, opdir / opfilename)
+            out = out + str(n)
+        out = out + ".fits"
+        shutil.copy(opdir / scfname, opdir / out)
         txtline = line[1:]
-        txtline.insert(0, opfilename)
+        txtline.insert(0, out)
         writeto.write(" ".join(txtline) + "\n")
 
 
