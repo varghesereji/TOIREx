@@ -53,12 +53,11 @@ from .utils import text_to_dict
 from .utils import extract_number_from_fname
 from .utils import read_txt_file
 from .utils import get_filename
-from .utils import write_asciitable
+
 from .utils import open_in_editor
 
 from .image_utils import blank_wrapped_edges
 
-from .plottings import imageplot
 from .plottings import align_dithers
 
 from .wcs_corrections import wcs_correction_subrot
@@ -231,7 +230,7 @@ def find_shift(frame_1, frame_2, config,
         f1, f2, upsample_factor=up, normalization=None)
     if np.any(np.abs(fine - coarse) > 1.0):   # refinement pulled elsewhere
         fine, error, diffphase = coarse, np.nan, np.nan
-    print(fine, error, diffphase)
+
     return fine, error, diffphase
 
 # ---------------------------- #
