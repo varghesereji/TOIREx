@@ -16,6 +16,8 @@ from .utils import combine_frames
 from .plottings import imageplot
 from .instrument import instruments
 from .dithering import find_shift
+from .dithering import fixed_pattern
+from .dithering import resolve_badpixelmask
 from .utils import read_fits_data
 
 # Some helper functions
@@ -75,6 +77,9 @@ def making_title_for_frame(fname, dirname, config):
     # Escape underscores for mathtext
     title_str = title_str.replace("_", r"\_")
     return title_str
+
+
+# Inspection
 
 
 def manual_inspection_obj(config, dirname):
@@ -157,6 +162,17 @@ def manual_inspection_obj(config, dirname):
         elif config['inits']['MODE'] == 'AUTO':
             acceptall = True
             add_space = True
+
+        badpixelmask = resolve_badpixelmask(config)
+
+        flat = instruments[dictkw]['masterflat']
+        group_tol = float(config['dither'].get('GROUP_TOL', 2.0))
+        max_err = float(config['dither'].get('MAX_ERR', 0.5))
+        pattern = None
+        if config['dither']['DITHERING'] == 'Y':
+            pattern = fixed_pattern(
+                [Path(dirname) / t for t in targets_name], flat)
+
         for target in targets_name:
             target_fname = Path(dirname) / target
             if not acceptall and config['visual']['SCIENCE'] == 'Y':
@@ -185,40 +201,35 @@ def manual_inspection_obj(config, dirname):
                 print("Accepting", target)
                 logger.info(f"Accepted: {target}")
                 line_to_txt = target
+
                 if config['dither']['DITHERING'] == 'Y':
                     logger.info("Finding dithers")
                     if reference_frame is None:
                         reference_frame = target_fname
                         line_to_txt += " 0 0"
                     else:
-                        mask_cfg = config['inputs']['BADPIXMASK']
-                        if mask_cfg == 'N':
-                            badpixelmask = None
-                        elif mask_cfg == 'Y':
-                            badpixelmask = instruments[dictkw]['badpixelmask']
-                        else:
-                            # Assume a filename or Path was provided in the
-                            # config
-                            badpixelmask = mask_cfg
                         logger.info(f"{reference_frame} vs {target_fname}")
-                        img_shift = find_shift(
+
+                        shift, err, _ = find_shift(
                             reference_frame, target_fname,
                             config,
-                            instruments[dictkw]['masterflat'],
-                            badpixelmask
+                            flatframe=flat,
+                            badpixelmask=badpixelmask,
+                            fixedpattern=pattern
                         )
-                        shift = np.array(img_shift[0], dtype=np.float64)
-                        shift = np.rint(shift).astype(int)
-                        shift_err = img_shift[1]
-                        distance = np.sqrt(np.sum(shift**2))
-                        line_to_txt += " "
-                        line_to_txt += " ".join(map(str, shift))
-                        if np.isnan(shift_err):
-                            shift_err = 2
-                        if distance > 3 * shift_err:
+                        shift = np.rint(np.asarray(shift, float)).astype(int)
+                        line_to_txt += " " + " ".join(map(str, shift))
+                        moved = np.hypot(*shift) > group_tol
+                        unreliable = not np.isfinite(err) or err > max_err
+                        if unreliable:
+                            logger.warning(
+                                f"Poor match (1-NCC = {err:.2f});"
+                                "starting a new group to be safe")
+                        if moved or unreliable:
                             reference_frame = target_fname
                             Obj2Comb_txt.write("\n")
-                        logger.info(f"Shift found {shift}")
+                        logger.info(f"Shift found {shift},"
+                                    f"1-NCC = {err:.2f}")
                 Obj2Comb_txt.write(line_to_txt+"\n")
             if add_space:
                 Obj2Comb_txt.write("\n")
