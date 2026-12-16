@@ -109,6 +109,16 @@ def _nan_gauss(im, sigma):
     return out
 
 
+def _prep(img, smooth=1.0, bg_sigma=25.0):
+    """
+    NaN-safe high-pass (remove large-scale background) + light smoothing
+    """
+    valid = np.isfinite(img)
+    out = _nan_gauss(img - _nan_gauss(img, bg_sigma), smooth)
+    out[~valid] = np.nan      # Keep bad pixels masked
+    return out
+
+
 def find_shift(frame_1, frame_2, config,
                flatframe=None,
                badpixelmask=None):
