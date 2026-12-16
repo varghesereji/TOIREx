@@ -954,7 +954,9 @@ def select_reference_positions(dither_dict, opdir):
     return difference_positions
 
 
-def get_dither_shift_auto(dither_dict, opdir, config, badpixelmask=None):
+def get_dither_shift_auto(dither_dict, opdir, config,
+                          badpixelmask=None,
+                          remove_fixed=True):
     """
     Automatically determine relative shifts between dithered images.
 
@@ -982,19 +984,36 @@ def get_dither_shift_auto(dither_dict, opdir, config, badpixelmask=None):
         ``[y_shift, x_shift]`` representing the measured image shift relative
         to the reference frame.
     """
-    ref_image = opdir / config['dither']['REF_FRAME']
-    if not ref_image.is_file():
-        ref_image = None
+    frames = {d: read_fits_data(opdir / f).astype(float)
+              for d, f in dither_dict.items()}
+
+    # Low median of the unaligned frames: stars move between franes abd
+    # are rejected, so only the fixed detector pattern remains.
+    fixed = 0.0
+    if remove_fixed and len(frames) >= 3:
+        stack = np.array(list(frames.values()))
+        n = len(stack)
+        fixed = np.sort(stack, axis=0)[(n-1) // 2]
+        frames = {d: f - fixed for d, f in frames.items()}
+
+    ref_name = str(config['dither'].get('REF_FRAME', '')).strip()
+    ref_path = opdir / ref_name
+    if ref_path.is_file():
+        ref = read_fits_data(ref_path).astype(float) - fixed
+    else:
+        ref = None
+
     shift_dict = {}
-    for dither, fname in dither_dict.items():
-        print(dither, fname)
-        if ref_image is None:
-            ref_image = opdir / fname
-            shift_dict[dither] = np.array([0., 0.,])
+    for dither, frame in frames.items():
+        if ref is None:
+            ref = frame
+            shift_dict[dither] = np.array([0., 0.])
         else:
-            shifts = find_shift(ref_image, opdir / fname,
-                                config, badpixelmask=badpixelmask)
-            shift_dict[dither] = shifts[0]
+            shift, err, _ = find_shift(ref, frame,
+                                       config,
+                                       badpixelmask=badpixelmask)
+            print(dither, shift, f"1-NCC = {err:.2f}")
+            shift_dict[dither] = shift
     return shift_dict
 
 
