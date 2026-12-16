@@ -1,5 +1,17 @@
 #!/usr/bin/env python3
 
+"""
+Interactive inspection of science and calibration frames.
+
+This module lets the user inspect, accept or reject the science, flat,
+sky and lamp frames of each observing group, and writes the text files
+that tell the later pipeline stages which frames to combine.
+
+For dithered imaging, ``manual_inspection_obj`` also measures the shift
+of each accepted science frame with ``dithering.find_shift`` and uses it
+to group consecutive frames taken at the same dither position.
+"""
+
 import numpy as np
 from pathlib import Path
 from collections import defaultdict
@@ -24,7 +36,25 @@ from .dithering import resolve_badpixelmask
 
 def making_title_for_frame(fname, dirname, config):
     """
-    Function to make title for the plot
+    Build a plot title showing a frame's filename and header values.
+
+    Parameters
+    ----------
+    fname : str
+        Filename of the frame, as listed in the observation catalogue.
+    dirname : str or pathlib.Path
+        Directory whose observation catalogue is read with
+        ``read_catalog``.
+    config : dict or configparser.ConfigParser
+        Pipeline configuration; ``config['inits']['DICTKW']`` selects the
+        instrument whose ``grouping_keys`` are shown.
+
+    Returns
+    -------
+    str
+        Multi-line title with the filename, each grouping keyword and the
+        ``FLAG`` column, formatted with bold Matplotlib mathtext.
+        Underscores are escaped for mathtext.
     """
     dictkw = config['inits']['DICTKW']
     header_keys = instruments[dictkw]["grouping_keys"].copy()
@@ -208,6 +238,56 @@ def manual_inspection_obj(config, dirname):
 
 
 def manual_inspection_flats(config, dirname, framecat="FLATS"):
+    """
+    Interactively inspect and combine the flat or sky frames of each
+    science frame.
+
+    For every SCIENCE frame in the object lists, the user accepts or rejects
+    each candidate flat (or sky) frame. The accepted frames are combined
+    with a biweight estimator, using the bad-pixel mask selected by
+    ``config['inputs']['BADPIXMASK']``, and the combined frame's name is
+    written to an output list. If every candidate is rejected, the master
+    flat is used instead.
+
+    During inspection, the following commands are available:
+
+    - ``r`` : Reject the frame for the current SCIENCE frame only.
+    - ``ra`` : Reject the frame for all remaining SCIENCE frames in the
+      current group.
+    - ``a`` (or any other input): Accept the frame for the current SCIENCE
+      frame only.
+    - ``aa`` : Accept the frame for all remaining SCIENCE frames in the
+      current group.
+    - Press Enter without typing anything to accept the current frame and
+      all remaining frames in the group without further inspection.
+
+    Parameters
+    ----------
+    config : dict or configparser.ConfigParser
+        Pipeline configuration containing the input, output, instrument and
+        visualisation settings. Frames are displayed only if
+        ``config['visual']['FLAT']`` is ``'Y'``.
+    dirname : str or pathlib.Path
+        Directory containing the observation files, relative to
+        ``config['outputs']['OP_DIR']``.
+    framecat : {'FLATS', 'SKY'}, optional
+        Category of frames to inspect. ``'FLATS'`` reads
+        ``Objects_flats_group*.txt`` and writes
+        ``Objects_finalflats_group*.txt``; ``'SKY'`` reads
+        ``Objects_sky_group*.txt`` and writes
+        ``Objects_finalsky_group*.txt``. Default is ``'FLATS'``.
+
+    Raises
+    ------
+    ValueError
+        If ``framecat`` is not ``'FLATS'`` or ``'SKY'``.
+
+    Notes
+    -----
+    Each line of the output file contains the SCIENCE frame name followed by
+    the combined frame's name (prefix ``Comb_flats_`` or ``Comb_sky_``), or
+    by ``MasterFlat`` when no frame was accepted.
+    """
     logger = get_logger("inspect_flat")
     dictkw = config['inits']['DICTKW']
 
@@ -518,11 +598,23 @@ def manual_inspection_cals(config, dirname):
 
 def separate_lamps(config, dir_path, lamps_list):
     """
-    config: config file.
-    dir_path: path object.
-    lamps_list: list of lamps.
-    """
+    Group lamp frames by lamp type, using the observation catalogue.
 
+    Parameters
+    ----------
+    config : dict or configparser.ConfigParser
+        Pipeline configuration, passed to ``read_catalog``.
+    dir_path : str or pathlib.Path
+        Directory whose observation catalogue is read.
+    lamps_list : list of str
+        Filenames of the lamp frames to group.
+
+    Returns
+    -------
+    collections.defaultdict
+        Mapping from lamp type (the catalogue's ``FLAG`` value) to the list
+        of filenames of that type, in catalogue order.
+    """
     # Opening the catalogue
     # catalogue = dir_path / config['outputs']['CATALOGUE_NAME']
     catalogue_entries = read_catalog(dir_path, config, showcatname=False)
