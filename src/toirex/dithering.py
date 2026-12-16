@@ -37,6 +37,7 @@ import numpy as np
 from pathlib import Path
 from collections import defaultdict
 from scipy.ndimage import median_filter
+from scipy.optimize import minimize
 from scipy import ndimage as ndi
 from skimage import registration
 
@@ -141,6 +142,60 @@ def _nan_gauss(im, sigma):
     out[den < 1e-3] = np.nan
     return out
 
+def _flag_spikes(img, nsigma=6.0):
+    """
+    Flag isolated single-pixel outliers that are not in the bad-pixel mask.
+
+    Hot, cold, and flickering pixels missing from the supplied mask, and
+    most cosmic-ray hits, are single pixels that differ strongly from
+    their surroundings while their neighbours do not. Stars differ from
+    the local background too, but their neighbouring pixels are also
+    elevated. This function flags only the isolated kind.
+
+    Parameters
+    ----------
+    img : ndarray
+        2D image. NaN and ``inf`` pixels are treated as already invalid
+        and are never flagged again.
+    nsigma : float, optional
+        Detection threshold, in units of the robust (MAD-based) standard
+        deviation of the residual image. Default is 6.0.
+
+    Returns
+    -------
+    ndarray of bool
+        True for pixels that are valid in ``img`` but are isolated
+        outliers and should be excluded.
+
+    Notes
+    -----
+    A pixel is flagged when both hold:
+
+    1. Its residual from a 5x5 median filter exceeds ``nsigma`` robust
+       standard deviations (positive or negative).
+    2. The median residual of its 8 neighbours is below 20% of its own
+       residual, i.e. the excess is confined to that one pixel.
+
+    One-pixel-wide bad columns or rows are also caught, because at most
+    2 of the 8 neighbours lie along the defect. Defects two or more pixels
+    wide are not; put those in the bad-pixel mask. With strongly
+    undersampled stars (FWHM below about 2 pixels), star peaks can look
+    isolated and may be flagged; raise ``nsigma`` or disable the
+    auto-masking in that case.
+    """
+    valid = np.isfinite(img)
+    filled = np.where(valid, img, _nan_gauss(img, 2.0))
+    filled = np.nan_to_num(filled, nan=np.nanmedian(img))
+    resid = filled - ndi.median_filter(filled, size=5)
+    ring = np.ones((3, 3), bool)
+    ring[1, 1] = False
+    nbr = ndi.median_filter(resid, footprint=ring)
+    r = resid[valid]
+    sig = 1.4826 * np.median(np.abs(r - np.median(r)))
+    return (valid
+            & (np.abs(resid) > nsigma * sig)
+            & (np.abs(nbr) < 0.2 * np.abs(resid)))
+
 
 def _prep(img, smooth=1.0, bg_sigma=25.0):
     """
@@ -149,8 +204,8 @@ def _prep(img, smooth=1.0, bg_sigma=25.0):
     The large-scale background (sky gradients, residual sky level,
     large-scale flat-field errors) is estimated with a wide NaN-aware
     Gaussian and subtracted, leaving compact sources such as stars. The
-    result is then lightly smoothed to suppress pixel-to-pixel noise and
-    residual single-pixel defects. Invalid pixels stay flagged as NaN.
+    result is then lightly smoothed to suppress pixel-to-pixel noise.
+    Invalid pixels stay flagged as NaN.
 
     Parameters
     ----------
@@ -182,6 +237,87 @@ def _prep(img, smooth=1.0, bg_sigma=25.0):
     out = _nan_gauss(img - _nan_gauss(img, bg_sigma), smooth)
     out[~valid] = np.nan      # Keep bad pixels masked
     return out
+
+
+def _masked_integer_shift(f1, f2, m1, m2, overlap_ratio):
+    """
+    Integer-pixel shift from masked normalized cross-correlation.
+
+    Thin wrapper around ``skimage.registration.phase_cross_correlation``
+    with masks, which makes the result independent of the scikit-image
+    version.
+
+    Parameters
+    ----------
+    f1, f2 : ndarray
+        Reference and moving images, with invalid pixels set to 0.
+    m1, m2 : ndarray of bool
+        Validity masks (True = valid) for ``f1`` and ``f2``.
+    overlap_ratio : float
+        Minimum overlap fraction between the images for a shift to be
+        considered.
+
+    Returns
+    -------
+    ndarray
+        Integer shift ``(dy, dx)`` that registers ``f2`` with ``f1``.
+
+    Notes
+    -----
+    With masks, scikit-image 0.21 and earlier return only the shift array
+    (unless ``return_error="always"`` is passed in 0.21), while later
+    versions return a 3-tuple ``(shift, error, phasediff)``. Both forms
+    are accepted here.
+    """
+    res = registration.phase_cross_correlation(
+        f1, f2, reference_mask=m1, moving_mask=m2,
+        overlap_ratio=overlap_ratio)
+    shift = res[0] if isinstance(res, tuple) else res
+    return np.asarray(shift, dtype=float)
+
+
+def _masked_ncc(f1, m1, f2, m2, shift, min_pixels=50):
+    """
+    Masked normalized cross-correlation at one, possibly fractional, shift.
+
+    ``f2`` and its validity mask are shifted by ``shift`` with bilinear
+    interpolation, and the Pearson correlation coefficient with ``f1`` is
+    computed over pixels that are valid in both. Any output pixel whose
+    interpolation touched an invalid pixel is excluded, so bad pixels
+    never contribute to the result.
+
+    Parameters
+    ----------
+    f1, f2 : ndarray
+        Reference and moving images, with invalid pixels set to 0.
+    m1, m2 : ndarray of bool
+        Validity masks (True = valid) for ``f1`` and ``f2``.
+    shift : array_like
+        Shift ``(dy, dx)`` applied to ``f2``, in pixels.
+    min_pixels : int, optional
+        Minimum number of common valid pixels required. Default is 50.
+
+    Returns
+    -------
+    ncc : float
+        Correlation coefficient in [-1, 1]; 1 is a perfect match. NaN if
+        too few common valid pixels remain or either image is constant
+        over them.
+    n_used : int
+        Number of pixels used.
+    """
+    g2 = ndi.shift(f2, shift, order=1, mode='constant', cval=0.0)
+    w2 = ndi.shift(m2.astype(float), shift, order=1,
+                   mode='constant', cval=0.0)
+
+    use = m1 & (w2 > 0.999)
+    n_used = int(use.sum())
+    if n_used < min_pixels:
+        return np.nan, n_used
+    a = f1[use] - f1[use].mean()
+    b = g2[use] - g2[use].mean()
+    den = np.sqrt((a*b).sum() * (b*b).sum())
+    return ((a*b).sum / den if den > 0 else np.nan), n_used
 
 
 def find_shift(frame_1, frame_2, config,
