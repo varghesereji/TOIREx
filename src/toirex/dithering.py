@@ -1045,34 +1045,23 @@ def get_dither_shift_auto(dither_dict, opdir, config,
         ``[y_shift, x_shift]`` representing the measured image shift relative
         to the reference frame.
     """
-    frames = {d: read_fits_data(opdir / f).astype(float)
-              for d, f in dither_dict.items()}
+    fnames = [opdir / f for f in dither_dict.values()]
+    pattern = fixed_pattern(fnames) if remove_fixed else None
 
-    # Low median of the unaligned frames: stars move between franes abd
-    # are rejected, so only the fixed detector pattern remains.
-    fixed = 0.0
-    if remove_fixed and len(frames) >= 3:
-        stack = np.array(list(frames.values()))
-        n = len(stack)
-        fixed = np.sort(stack, axis=0)[(n-1) // 2]
-        frames = {d: f - fixed for d, f in frames.items()}
-
-    ref_name = str(config['dither'].get('REF_FRAME', '')).strip()
-    ref_path = opdir / ref_name
-    if ref_path.is_file():
-        ref = read_fits_data(ref_path).astype(float) - fixed
-    else:
-        ref = None
-
+    ref_image = opdir / str(config['dither'].get('REF_FRAME', '')).strip()
+    if not ref_image.is_file():
+        ref_image = None
     shift_dict = {}
-    for dither, frame in frames.items():
-        if ref is None:
-            ref = frame
+    for dither, fname in dither_dict.items():
+        if ref_image is None:
+            ref_image = opdir / fname
             shift_dict[dither] = np.array([0., 0.])
         else:
-            shift, err, _ = find_shift(ref, frame,
+            shift, err, _ = find_shift(ref_image,
+                                       opdir / fname,
                                        config,
-                                       badpixelmask=badpixelmask)
+                                       badpixelmask=badpixelmask,
+                                       fixedpattern=pattern)
             print(dither, shift, f"1-NCC = {err:.2f}")
             shift_dict[dither] = shift
     return shift_dict
