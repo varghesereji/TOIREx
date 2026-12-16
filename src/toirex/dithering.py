@@ -522,6 +522,14 @@ def find_shift(frame_1, frame_2, config,
             frame_1 = frame_1 / flatframe  # zeros in flat -> inf
             frame_2 = frame_2 / flatframe
 
+    if fixedpattern is not None:
+        if callable(fixedpattern):
+            fixedpattern = fixedpattern()
+        if isinstance(fixedpattern, (str, Path)):
+            fixedpattern = read_fits_data(fixedpattern)
+        frame_1 = frame_1 - fixedpattern
+        frame_2 = frame_2 - fixedpattern
+
     if badpixelmask is not None:
         if callable(badpixelmask):
             badpixelmask = badpixelmask()
