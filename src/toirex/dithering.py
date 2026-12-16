@@ -63,9 +63,24 @@ from .plottings import align_dithers
 
 from .wcs_corrections import wcs_correction_subrot
 
+from .instrument import instruments
+
 # ----------------#
 # Identify dither #
 # ----------------#
+
+# Helper functions
+
+
+def resolve_badpixelmask(config):
+    """Return the bad-pixel mask selected by config['inputs']['BADPIXMASK']."""
+    mask_cfg = str(config['inputs']['BADPIXMASK']).strip()
+    if mask_cfg == 'N':
+        return None
+    if mask_cfg == 'Y':
+        dictkw = config['inits']['DICTKW']
+        return instruments[dictkw]['badpixelmask']()
+    return mask_cfg   # filename or Path given in the config
 
 
 def filter_image(frame, size=(10, 10)):
@@ -1204,18 +1219,7 @@ def combine_dithers(config, datadir):
                     shift_dict = select_reference_positions(dither_dict, opdir)
 
                 else:
-                    bpm_file = str(
-                        config['dither'].get('BADPIXELMASK', '')
-                    ).strip()
-
-                    if bpm_file:
-                        badpixelmask = read_fits_data(bpm_file)
-                    else:
-                        badpixelmask = None
-                        logger.warning(
-                            "No BADPIXELMASK in config; using auto_mask only"
-                        )
-
+                    badpixelmask = resolve_badpixelmask(config)
                     shift_dict = get_dither_shift_auto(
                         dither_dict, opdir,
                         config,
