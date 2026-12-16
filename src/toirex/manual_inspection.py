@@ -413,18 +413,7 @@ def manual_inspection_flats(config, dirname, framecat="FLATS"):
             op_fname = framecat.lower()
 
             if len(flats_list) > 0:
-                if config['inputs']['BADPIXMASK'] == 'N':
-                    mask = None
-
-                elif config['inputs']['BADPIXMASK'] == 'Y':
-                    mask = instruments[dictkw]['badpixelmask']
-
-                    if mask is not None:
-                        mask = mask()
-
-                else:
-                    # if isinstance(config['inputs']['BADPIXMASK'], str):
-                    mask = config['inputs']['BADPIXMASK']
+                mask = resolve_badpixelmask(config)
                 logger.info("Combining flat frames")
                 logger.info(f"Bad Pixel Mask: {mask}")
                 comb_framename = combine_frames(
@@ -535,7 +524,7 @@ def manual_inspection_cals(config, dirname):
                 print("Inspecting cals for {}".format(object_name))
             lamps_dict = separate_lamps(config, dirname, cals_list)
             for lamp, filenames in lamps_dict.items():
-                for target in filenames:
+                for target in list(filenames):
                     if target in always_reject_list:
                         filenames.remove(target)
                         continue
