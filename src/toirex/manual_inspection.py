@@ -36,6 +36,24 @@ def _load_frame(fname, flatframe=None):
     return im - np.nanmedian(im)
 
 
+def _fixed_pattern(fnames, flatframe=None, nmax=15):
+    """
+    Estimate the detector-fixed pattern from unaligned dithered frames.
+
+    Stars move between dithered frames, while the thermal glow, residual
+    dark current and flat-field errors stay at the same detector pixels.
+    The low median of the unaligned frames therefore contains only the
+    fixed part. At most ``nmax`` frames, evenly spread, are used to limit
+    memory. Returns 0.0 when fewer than 3 frames are available.
+    """
+    if len(fnames) < 3:
+        return 0.0
+    pick = np.linspace(0, len(fnames) - 1, min(nmax, len(fnames)))
+    stack = np.array([_load_frame(fnames[int(round(i))], flatframe)
+                      for i in pick])
+    return np.sort(stack, axis=0)[(len(stack) - 1) // 2]
+
+
 def making_title_for_frame(fname, dirname, config):
     """
     Function to make title for the plot
