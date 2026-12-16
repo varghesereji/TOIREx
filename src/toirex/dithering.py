@@ -316,8 +316,8 @@ def _masked_ncc(f1, m1, f2, m2, shift, min_pixels=50):
         return np.nan, n_used
     a = f1[use] - f1[use].mean()
     b = g2[use] - g2[use].mean()
-    den = np.sqrt((a*b).sum() * (b*b).sum())
-    return ((a*b).sum / den if den > 0 else np.nan), n_used
+    den = np.sqrt((a*a).sum() * (b*b).sum())
+    return ((a*b).sum() / den if den > 0 else np.nan), n_used
 
 
 def find_shift(frame_1, frame_2, config,
@@ -337,7 +337,7 @@ def find_shift(frame_1, frame_2, config,
     fractional shifts near that integer result, again using only pixels
     valid in both images, to give a sub-pixel shift. The sub-pixel value is
     accepted only if the optimizer converges within 1 pixel of the
-    integer reslt; otherwise the integer result is returned.
+    integer result; otherwise the integer result is returned.
 
     Parameters
     ----------
@@ -406,7 +406,7 @@ def find_shift(frame_1, frame_2, config,
       outlier flagging, cropping, background removal and smoothing
       (NaN-aware, see ``_prep``), integer-pixel masked correlation, then
       masked sub-pixel refinement.
-   - Validity masks are built with ``np.isfinite``, so both NaN (masked
+    - Validity masks are built with ``np.isfinite``, so both NaN (masked
       pixels) and ``inf`` (division by zero in the flat) are excluded.
     - Bad pixels are never treated as data. In the refinement, any pixel
       whose interpolated value touched a bad pixel is excluded (see
@@ -470,8 +470,8 @@ def find_shift(frame_1, frame_2, config,
 
     yb, yt, xl, xr = map(int, config['dither']['CROP'].split())
     tol = 1.0 / int(config['dither']['UPSAMPLE'])
-    crop_1 = _prep(frame_1[yb:yt, xl:xr])
-    crop_2 = _prep(frame_2[yb:yt, xl:xr])
+    crop_1 = np.array(frame_1[yb:yt, xl:xr])
+    crop_2 = np.array(frame_2[yb:yt, xl:xr])
 
     if auto_mask:  # safety net
         crop_1[_flag_spikes(crop_1)] = np.nan
@@ -484,7 +484,7 @@ def find_shift(frame_1, frame_2, config,
     # Stage 1: robust integer shift, bad pixels excluded
     coarse = _masked_integer_shift(f1, f2, m1, m2, overlap_ratio)
 
-    # Stage 2: sub-pixel refinement (masks off so upsampling works)
+    # Stage 2: sub-pixel refinement (bad pixels still excluded).
     def cost(s):
         ncc, _ = _masked_ncc(f1, m1, f2, m2, s)
         return 1.0 if not np.isfinite(ncc) else -ncc
@@ -492,7 +492,7 @@ def find_shift(frame_1, frame_2, config,
     simplex = np.array([coarse, coarse + [0.5, 0.0], coarse + [0.0, 0.5]])
     res = minimize(cost, coarse, method='Nelder-Mead',
                    options=dict(initial_simplex=simplex,
-                                xtol=tol,
+                                xatol=tol,
                                 fatol=1e-8, maxiter=200))
 
     if not res.success or np.any(np.abs(res.x - coarse) > 1.0):
@@ -610,7 +610,7 @@ def show_ditherpos(dither_dict, shift_dict,
 
     new_shift_dict : dict
         Dictionary mapping dither position identifiers to manually specified
-        ``(x, y)`` integer shifts.
+        ``(y_shift, x_shift)`` integer shifts.
     """
 
     dither_txt = open(txtfilename, "w")
@@ -618,7 +618,8 @@ def show_ditherpos(dither_dict, shift_dict,
         # print(dpos, dfile, shift_dict[dpos])
         dither_shifts = shift_dict[dpos]
         line = f"{dpos} {dfile}"
-        line += f" {int(dither_shifts[0])} {int(dither_shifts[1])}\n"
+        line += f" {round(float(dither_shifts[0]))}"
+        line += f" {round(float(dither_shifts[1]))}\n"
         dither_txt.write(line)
     dither_txt.close()
 
@@ -629,11 +630,14 @@ def show_ditherpos(dither_dict, shift_dict,
     new_shift_dict = {}
     with open(txtfilename, "r") as dithers:
         for line in dithers:
-            line_items = line.strip().split(" ")
+            line_items = line.split()
+            if not line_items:
+                continue
 
             new_dither_dict[line_items[0]] = line_items[1]
 
-            pos = [int(line_items[2]), int(line_items[3])]
+            pos = [round(float(line_items[2])),
+                   round(float(line_items[3]))]
 
             new_shift_dict[line_items[0]] = pos
     return new_dither_dict, new_shift_dict
@@ -950,7 +954,7 @@ def select_reference_positions(dither_dict, opdir):
     return difference_positions
 
 
-def get_dither_shift_auto(dither_dict, opdir, config):
+def get_dither_shift_auto(dither_dict, opdir, config, badpixelmask=None):
     """
     Automatically determine relative shifts between dithered images.
 
@@ -967,6 +971,9 @@ def get_dither_shift_auto(dither_dict, opdir, config):
     config : dict
         Pipeline configuration dictionary. The reference image may be
         specified by ``config['dither']['REF_FRAME']``.
+    badpixelmask : str, pathlib.Path, ndarray, callable, or None, optional
+        Detector bad-pixel mask passed on to ``find_shift``.
+        Default is None.
 
     Returns
     -------
@@ -976,7 +983,7 @@ def get_dither_shift_auto(dither_dict, opdir, config):
         to the reference frame.
     """
     ref_image = opdir / config['dither']['REF_FRAME']
-    if not ref_image.exists():
+    if not ref_image.is_file():
         ref_image = None
     shift_dict = {}
     for dither, fname in dither_dict.items():
@@ -986,7 +993,7 @@ def get_dither_shift_auto(dither_dict, opdir, config):
             shift_dict[dither] = np.array([0., 0.,])
         else:
             shifts = find_shift(ref_image, opdir / fname,
-                                config)
+                                config, badpixelmask=badpixelmask)
             shift_dict[dither] = shifts[0]
     return shift_dict
 
@@ -1120,12 +1127,26 @@ def combine_dithers(config, datadir):
                     shift_dict = select_reference_positions(dither_dict, opdir)
 
                 else:
-                    shift_dict = get_dither_shift_auto(dither_dict, opdir,
-                                                       config)
+                    bpm_file = str(
+                        config['dither'].get('BADPIXELMASK', '')
+                    ).strip()
+
+                    if bpm_file:
+                        badpixelmask = read_fits_data(bpm_file)
+                    else:
+                        badpixelmask = None
+                        logger.warning(
+                            "No BADPIXELMASK in config; using auto_mask only"
+                        )
+
+                    shift_dict = get_dither_shift_auto(
+                        dither_dict, opdir,
+                        config,
+                        badpixelmask=badpixelmask)
 
                 dither_txtfname = opdir / f"ditherpos_group{groups}.txt"
 
-                dtiher_dict, shift_dict = show_ditherpos(
+                dither_dict, shift_dict = show_ditherpos(
                     dither_dict,
                     shift_dict,
                     dither_txtfname,
