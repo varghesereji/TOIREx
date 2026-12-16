@@ -18,43 +18,9 @@ from .instrument import instruments
 from .dithering import find_shift
 from .dithering import fixed_pattern
 from .dithering import resolve_badpixelmask
-from .utils import read_fits_data
+
 
 # Some helper functions
-
-
-def _load_frame(fname, flatframe=None):
-    """
-    Read a frame, divided by the flat, and subtract its median level.
-    """
-    im = np.array(read_fits_data(fname), dtype=float)
-    if callable(flatframe):
-        flatframe = flatframe(fname)
-    if isinstance(flatframe, (str, Path)):
-        flatframe = read_fits_data(flatframe)
-    if flatframe is not None:
-        with np.errstate(divide='ignore', invalid='ignore'):
-            im = im / flatframe
-    return im - np.nanmedian(im)
-
-
-def _fixed_pattern(fnames, flatframe=None, nmax=15):
-    """
-    Estimate the detector-fixed pattern from unaligned dithered frames.
-
-    Stars move between dithered frames, while the thermal glow, residual
-    dark current and flat-field errors stay at the same detector pixels.
-    The low median of the unaligned frames therefore contains only the
-    fixed part. At most ``nmax`` frames, evenly spread, are used to limit
-    memory. Returns 0.0 when fewer than 3 frames are available.
-    """
-    if len(fnames) < 3:
-        return 0.0
-    pick = np.linspace(0, len(fnames) - 1, min(nmax, len(fnames)))
-    stack = np.array([_load_frame(fnames[int(round(i))], flatframe)
-                      for i in pick])
-    return np.sort(stack, axis=0)[(len(stack) - 1) // 2]
-
 
 def making_title_for_frame(fname, dirname, config):
     """
@@ -223,12 +189,12 @@ def manual_inspection_obj(config, dirname):
                         unreliable = not np.isfinite(err) or err > max_err
                         if unreliable:
                             logger.warning(
-                                f"Poor match (1-NCC = {err:.2f});"
+                                f"Poor match (1-NCC = {err:.2f}); "
                                 "starting a new group to be safe")
                         if moved or unreliable:
                             reference_frame = target_fname
                             Obj2Comb_txt.write("\n")
-                        logger.info(f"Shift found {shift},"
+                        logger.info(f"Shift found {shift}, "
                                     f"1-NCC = {err:.2f}")
                 Obj2Comb_txt.write(line_to_txt+"\n")
             if add_space:

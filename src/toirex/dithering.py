@@ -386,9 +386,8 @@ def fixed_pattern(fnames, flatframe=None, nmax=15):
         stack.append(im - np.nanmedian(im))
     stack = np.array(stack)
     return np.sort(stack, axis=0)[(len(stack) - 1) // 4]
-
-
 # Finding shift
+
 
 def find_shift(frame_1, frame_2, config,
                flatframe=None,
@@ -448,7 +447,7 @@ def find_shift(frame_1, frame_2, config,
         Minimum fraction of overlap between the images for a shift to be
         considered in the integer-pixel stage. Higher values reduce
         spurious matches at large shifts. Default is 0.5.
-        fixedpattern : str, pathlib.Path, ndarray, callable, or None, optional
+    fixedpattern : str, pathlib.Path, ndarray, callable, or None, optional
         Detector-fixed pattern (thermal glow, residual dark, flat-field
         errors) subtracted from both frames after flat-fielding, e.g. from
         ``fixed_pattern()``. If a callable is supplied, it must return the
