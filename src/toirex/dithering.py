@@ -488,10 +488,10 @@ def find_shift(frame_1, frame_2, config,
 
     Notes
     -----
-    - Processing order: flat-field division, bad-pixel masking, automatic
-      outlier flagging, cropping, background removal and smoothing
-      (NaN-aware, see ``_prep``), integer-pixel masked correlation, then
-      masked sub-pixel refinement.
+    - Processing order: flat-field division, fixed-pattern subtraction,
+      bad-pixel masking, cropping, automatic outlier flagging, background
+      removal and smoothing (NaN-aware, see ``_prep``), integer-pixel masked
+      correlation, then masked sub-pixel refinement.
     - Validity masks are built with ``np.isfinite``, so both NaN (masked
       pixels) and ``inf`` (division by zero in the flat) are excluded.
     - Bad pixels are never treated as data. In the refinement, any pixel
@@ -505,6 +505,8 @@ def find_shift(frame_1, frame_2, config,
       masked return forms.
     - The same crop is applied to both frames, so it does not change the
       measured shift.
+    - Pass ``flatframe``, ``badpixelmask`` and ``fixedpattern`` by keyword.
+      Passed by position, a mask can end up in the ``flatframe`` slot.
 
     References
     ----------
@@ -600,24 +602,23 @@ def find_shift(frame_1, frame_2, config,
 
 def dithers_and_groups(groups_dithers_list):
     """
-    Organize a list of [group, dither] pairs into a dictionary mapping groups
-    to dithers.
+    Organize ``[group, dither]`` pairs into a mapping from group to dithers.
 
-    Takes a list of two-element lists or tuples where the first element is a
-    group identifier and the second element is a dither number.
-    Returns a defaultdict where each key is a group and the value is a list
-    of dithers belonging to that group.
+    Parameters
+    ----------
+    groups_dithers_list : list of sequence
+        Two-element lists or tuples ``[group, dither]``.
 
-    Args:
-        groups_dithers_list (list): List of [group, dither] pairs.
+    Returns
+    -------
+    collections.defaultdict
+        Mapping from each group identifier to the list of its dither
+        numbers, in input order.
 
-    Returns:
-        defaultdict: Dictionary mapping group identifiers to lists of dither
-             numbers.
-
-    Example:
-        >>> dithers_and_groups([[1, 0], [1, 1], [2, 0]])
-        defaultdict(<class 'list'>, {1: [0, 1], 2: [0]})
+    Examples
+    --------
+    >>> dithers_and_groups([[1, 0], [1, 1], [2, 0]])
+    defaultdict(<class 'list'>, {1: [0, 1], 2: [0]})
     """
     groups_dithers_dict = defaultdict(list)
     for sublist in groups_dithers_list:
@@ -812,7 +813,7 @@ def copy_nopair_frames(dither, group, opdir,
     txtlines_full = read_dither_txtfile(dither,
                                         group,
                                         opdir)
-    print("txtlines_full", txtlines_full)
+
     for n, line in enumerate(txtlines_full):
         scfname = line[0]
         out = opfilename
@@ -865,7 +866,7 @@ def pairsubtraction(pair, group,
     second_dithers = read_dither_txtfile(pair[1],
                                          group,
                                          opdir)
-    # filename = opf_prefix
+
     # If there is more than one line
     # in each dither txtfile,
     # it should go through each combination
@@ -1054,31 +1055,48 @@ def get_dither_shift_auto(dither_dict, opdir, config,
                           badpixelmask=None,
                           remove_fixed=True):
     """
-    Automatically determine relative shifts between dithered images.
+    Automatically measure the shift of each dithered frame from a reference.
 
-    The first image (or the image specified by ``REF_FRAME`` in the
-    configuration) is used as the reference. The remaining images are aligned
-    to the reference using phase cross-correlation.
+    The reference is the file named by ``config['dither']['REF_FRAME']`` in
+    ``opdir`` if it exists; otherwise it is the first frame in
+    ``dither_dict``, which then gets a shift of ``[0, 0]``. Every other
+    frame is registered to the reference with ``find_shift()``. When
+    ``remove_fixed`` is True, the detector-fixed pattern is estimated once
+    from all frames with ``fixed_pattern()`` and subtracted before each
+    registration.
 
     Parameters
     ----------
     dither_dict : dict
-        Dictionary mapping dither identifiers to image filenames.
-    opdir : str or pathlib.Path
+        Mapping from dither identifier to image filename, relative to
+        ``opdir``.
+    opdir : pathlib.Path
         Directory containing the image files.
-    config : dict
-        Pipeline configuration dictionary. The reference image may be
-        specified by ``config['dither']['REF_FRAME']``.
+    config : dict or configparser.ConfigParser
+        Pipeline configuration, passed on to ``find_shift``. A blank or
+        missing ``config['dither']['REF_FRAME']`` selects the first frame as
+        the reference.
     badpixelmask : str, pathlib.Path, ndarray, callable, or None, optional
-        Detector bad-pixel mask passed on to ``find_shift``.
-        Default is None.
+        Detector bad-pixel mask passed on to ``find_shift``, e.g. from
+        ``resolve_badpixelmask()``. Default is None.
+    remove_fixed : bool, optional
+        If True (default), subtract the detector-fixed pattern before
+        registration. It needs at least 3 frames; with fewer, nothing is
+        subtracted.
 
     Returns
     -------
     dict
-        Dictionary mapping each dither identifier to a NumPy array
-        ``[y_shift, x_shift]`` representing the measured image shift relative
-        to the reference frame.
+        Mapping from dither identifier to the shift ``[y_shift, x_shift]``
+        in pixels that aligns that frame with the reference (see
+        ``find_shift``).
+
+    Notes
+    -----
+    The frames are expected to be flat-fielded and sky-subtracted already,
+    so no flat is applied here. The shift and match quality (``1 - NCC``)
+    are printed for each frame; values of ``1 - NCC`` above about 0.5
+    indicate an unreliable shift.
     """
     fnames = [opdir / f for f in dither_dict.values()]
     pattern = fixed_pattern(fnames) if remove_fixed else None
@@ -1104,30 +1122,32 @@ def get_dither_shift_auto(dither_dict, opdir, config,
 
 def align_frames(dither_dict, shift_dict, opdir, config):
     """
-    Apply measured shifts to a set of dithered images.
+    Apply the measured shifts to a set of dithered images.
 
-    Each image is shifted according to the corresponding value in
-    ``shift_dict`` and written to a new FITS file prefixed with
-    ``"Shifted_"``.
+    Each image is shifted by its value in ``shift_dict`` with
+    ``shifting_frame`` and written to a new FITS file named
+    ``"Shifted_" + filename`` in ``opdir``. The edges that wrapped around
+    during the shift are then blanked with ``blank_wrapped_edges``.
 
     Parameters
     ----------
     dither_dict : dict
-        Dictionary mapping dither identifiers to image filenames.
+        Mapping from dither identifier to image filename.
     shift_dict : dict
-        Dictionary mapping dither identifiers to image shifts as
-        ``[y_shift, x_shift]``.
-    opdir : str or pathlib.Path
-        Directory containing the input images and where the shifted images
-        will be written.
-    config : dict
-        Pipeline configuration containing the flux and variance FITS
-        extensions.
+        Mapping from dither identifier to the shift ``[y_shift, x_shift]``
+        to apply, in pixels (integers as returned by ``show_ditherpos``).
+    opdir : pathlib.Path
+        Directory containing the input images; the shifted images are
+        written there too.
+    config : dict or configparser.ConfigParser
+        Pipeline configuration giving the flux and variance FITS extensions
+        in ``config['inputs']['FLUXEXT']`` and
+        ``config['inputs']['VAREXT']``.
 
     Returns
     -------
     list of pathlib.Path
-        Paths to the shifted FITS images generated by this function.
+        Paths of the shifted FITS images, in the order of ``dither_dict``.
     """
     alighed_fnames = []
     logger = get_logger("dither")
@@ -1157,42 +1177,39 @@ def align_frames(dither_dict, shift_dict, opdir, config):
 
 def combine_dithers(config, datadir):
     """
-    Combine dithered frames into a single science image and prepare it for
-    spectral extraction.
+    Align and combine the dithered frames of each group into a single image,
+    then run the interactive WCS correction.
 
-    This function groups science frames according to their dither pattern.
-    Groups containing multiple frames are aligned using either manually
-    selected or automatically determined shifts before being combined into a
-    single image. Groups containing only one frame are used directly without
-    further processing.
+    For each observing group, the frames listed in
+    ``Clean_frame_group<group>_dFull.txt`` are aligned and mean-combined into
+    ``<prefix>.fits``. A group with a single frame is used directly. If the
+    combined image already exists, the user may skip the group or go on to
+    the WCS correction without combining again.
 
-    After the combined image is created, an interactive World Coordinate
-    System (WCS) correction is performed. If a previously created list of
-    target centroids and sky coordinates is available, it is reused;
-    otherwise, the user is prompted to identify the targets, and a new list is
-    generated. The user may edit this list before the WCS solution is applied.
-    Finally, the filename of the processed image is written to a text file for
-    use during spectral extraction.
+    The shifts are found interactively with ``select_reference_positions``
+    when ``config['dither']['AUTODITHER']`` is ``'N'``, and automatically
+    with ``get_dither_shift_auto`` otherwise, using the bad-pixel mask
+    selected by ``config['inputs']['BADPIXMASK']`` (see
+    ``resolve_badpixelmask``). The shifts are then shown for editing with
+    ``show_ditherpos`` before the frames are shifted and combined.
 
     Parameters
     ----------
-    config : configparser.ConfigParser
+    config : dict or configparser.ConfigParser
         Pipeline configuration containing the input/output directories,
-        dither-combination parameters, and FITS extension information.
+        dither-combination settings, and FITS extension information.
     datadir : str or pathlib.Path
-        Relative path of the observation directory within the configured
-        output directory.
+        Subdirectory of the output directory containing the data.
 
     Notes
     -----
-    - Frames are combined only when more than one dither position is present.
-    - The frame alignment method is determined by the ``AUTODITHER``
-      configuration option.
-    - The WCS correction step is interactive and allows the user to review
-      and modify the target list before applying the solution.
     - The final image filename is recorded in
-      ``Readytoextract_group<group>.txt`` for use by the spectral extraction
-      stage.
+      ``Readytoextract_group<group>.txt`` for use by the extraction stage.
+    - The edited dither positions and shifts are kept in
+      ``ditherpos_group<group>.txt``.
+    - The WCS correction (``wcs_correction_subrot``) is interactive and lets
+      the user review and modify the target list before the solution is
+      applied.
     """
     logger = get_logger("dither")
     opdir = Path(config['outputs']['OP_DIR']) / datadir

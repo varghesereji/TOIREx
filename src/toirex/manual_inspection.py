@@ -81,43 +81,67 @@ def making_title_for_frame(fname, dirname, config):
 def manual_inspection_obj(config, dirname):
     """
     Interactively inspect science frames, select frames for combination,
-    and generate grouping files for subsequent spectral extraction.
+    and generate grouping files for the later combination steps.
 
-    This function reads object lists (``Objects_flats_group*.txt``) from the
-    specified output directory and creates corresponding
-    ``ObjectsToCombine_group*.txt`` files. Science frames may be inspected
-    interactively and accepted or rejected individually, all remaining
-    frames may be accepted using the ``acceptall`` command, or frames may be
-    accepted automatically when the pipeline is run in AUTO or time-series
-    mode.
+    This function reads the object lists (``Objects_flats_group*.txt``) in
+    the output directory and writes a matching
+    ``ObjectsToCombine_group*.txt`` file for each. Science frames may be
+    inspected interactively and accepted or rejected individually, all
+    remaining frames may be accepted with the ``acceptall`` command, or all
+    frames are accepted automatically in AUTO or time-series mode.
 
-    When dithering is enabled, image shifts are computed relative to a
-    reference frame using ``find_shift()``. The calculated integer pixel
-    shifts are written alongside each filename. If the magnitude of the
-    measured shift exceeds three times the estimated registration
-    uncertainty, a blank line is inserted into the output file to indicate
-    the start of a new combination group, and the current frame becomes the
-    new reference frame.
+    When dithering is enabled (``config['dither']['DITHERING'] == 'Y'``),
+    the shift of each accepted frame from the current reference frame is
+    measured with ``find_shift()``, and consecutive frames at the same
+    dither position are grouped. A new group (a blank line in the output
+    file) is started, with the current frame as the new reference, when
+    either:
 
-    After the initial grouping file is created, it is opened in the user's
-    preferred editor for manual modification. Blank lines separate groups of
-    frames that should **not** be combined.
+    - the shift is larger than ``config['dither']['GROUP_TOL']`` pixels
+      (default 2), i.e. the telescope has moved to a new dither position,
+      or
+    - the match is unreliable: ``1 - NCC`` from ``find_shift`` is above
+      ``config['dither']['MAX_ERR']`` (default 0.5) or not finite. Such a
+      frame starts a new group rather than risk being combined with frames
+      from another position, and a warning is logged.
+
+    Before the shifts are measured, the detector-fixed pattern (thermal
+    glow, residual dark current, flat-field errors) of the group is
+    estimated once with ``fixed_pattern()`` and subtracted from every frame
+    inside ``find_shift``. The frames at this stage are only flat-fielded,
+    not sky-subtracted, so without this step the fixed pattern, which is
+    strong in the K band, would pull the measured shifts toward zero.
+
+    After the grouping file is written, it is opened in the user's editor
+    for manual changes. Blank lines separate groups of frames that should
+    **not** be combined.
 
     Parameters
     ----------
-    config : dict
-        Pipeline configuration dictionary containing initialization,
-        visualization, dithering, input, and output settings.
+    config : dict or configparser.ConfigParser
+        Pipeline configuration containing the initialization,
+        visualization, dithering, input and output settings.
     dirname : str or pathlib.Path
-        Name of the directory containing the grouped object lists relative
+        Name of the directory containing the grouped object lists, relative
         to ``config['outputs']['OP_DIR']``.
 
     Notes
     -----
-    - Input files must follow the naming convention
-      ``Objects_flats_group*.txt``.
-    - Output files are written as
-      ``ObjectsToCombine_group<group_number>.txt``.
+    - Configuration keys used for dithering:
+
+      - ``config['dither']['DITHERING']``: ``'Y'`` to measure shifts.
+      - ``config['dither']['GROUP_TOL']``: shift, in pixels, above which a
+        new group starts. Optional; default 2. Set it below the smallest
+        dither step.
+      - ``config['dither']['MAX_ERR']``: largest ``1 - NCC`` accepted as a
+        reliable match. Optional; default 0.5.
+      - ``config['inputs']['BADPIXMASK']``: bad-pixel mask, see
+        ``resolve_badpixelmask``.
+      - ``config['dither']['CROP']`` and ``['UPSAMPLE']``: see
+        ``find_shift``.
+
+    - The instrument's master flat, ``instruments[DICTKW]['masterflat']``,
+      is used both for the fixed pattern and in ``find_shift``.
     - During interactive inspection, entering ``acceptall`` accepts the
       current frame and all remaining frames in the current object list.
     - In time-series mode (``config['inits']['TIMESERIES'] == 'Y'``), all
@@ -129,7 +153,8 @@ def manual_inspection_obj(config, dirname):
 
           filename y_shift x_shift
 
-      where the shifts are rounded to the nearest integer pixel.
+      where the shifts, relative to the group's reference frame, are
+      rounded to the nearest integer pixel.
     """
     logger = get_logger("inspect_obj")
     dictkw = config['inits']['DICTKW']
@@ -150,10 +175,11 @@ def manual_inspection_obj(config, dirname):
         acceptall = False
         add_space = False
         reference_frame = None
+        dithering = config['dither']['DITHERING'] == 'Y'
         if (config['inits']['TIMESERIES'] == 'Y'):
             acceptall = True
             add_space = True
-            config['dither']['DITHERING'] = 'N'
+            dithering = False
             print("Making dithering = N since timeseries data")
         elif config['inits']['MODE'] == 'AUTO':
             acceptall = True
@@ -165,7 +191,7 @@ def manual_inspection_obj(config, dirname):
         group_tol = float(config['dither'].get('GROUP_TOL', 2.0))
         max_err = float(config['dither'].get('MAX_ERR', 0.5))
         pattern = None
-        if config['dither']['DITHERING'] == 'Y':
+        if dithering:
             pattern = fixed_pattern(
                 [Path(dirname) / t for t in targets_name], flat)
 
@@ -442,53 +468,37 @@ def manual_inspection_flats(config, dirname, framecat="FLATS"):
 
 def manual_inspection_cals(config, dirname):
     """
-    Interactively inspect and combine calibration frames.
+    Interactively inspect and combine the lamp calibration frames of each
+    science frame.
 
-    This function allows the user to manually inspect and accept or reject
-    flat-field or sky frames associated with each SCIENCE frame. Accepted
-    frames are combined using a biweight statistic to produce a calibration
-    frame for each SCIENCE target. The resulting calibration frame names are
-    written to an output text file for subsequent pipeline stages.
+    For every SCIENCE frame in the lamp lists (``Objects_lamps_group*.txt``),
+    the candidate lamp frames are split by lamp type with
+    ``separate_lamps``. The user accepts or rejects each frame, and the
+    accepted frames of each lamp type are combined with a biweight estimator
+    into ``Comb_lamp_<lamp>_*`` files. The SCIENCE frame name and the
+    combined lamp frame names are written to
+    ``Objects_finalcals_group*.txt``.
 
     During inspection, the following commands are available:
 
     - ``r`` : Reject the frame for the current SCIENCE frame only.
-    - ``ra`` : Reject the frame from all subsequent SCIENCE frames in the
+    - ``ra`` : Reject the frame for all remaining SCIENCE frames in the
       current group.
-    - ``a`` : Accept the frame for the current SCIENCE frame only.
-    - ``aa`` : Accept the frame for all subsequent SCIENCE frames in the
+    - ``aa`` : Accept the frame for all remaining SCIENCE frames in the
       current group.
-    - Press Enter without typing anything to accept the current frame and all
-      remaining frames in the group without further inspection.
-
-    If all candidate calibration frames for a SCIENCE frame are rejected, the
-    pipeline falls back to using the master calibration frame.
+    - Any other input: accept the frame for the current SCIENCE frame only.
+    - Press Enter without typing anything to accept the current frame and
+      all remaining frames in the group without further inspection.
 
     Parameters
     ----------
-    config : configparser.ConfigParser
-        Pipeline configuration containing the input, output, instrument, and
-        visualisation settings.
+    config : dict or configparser.ConfigParser
+        Pipeline configuration containing the input, output, instrument and
+        visualisation settings. Frames are displayed only if
+        ``config['visual']['LAMP']`` is ``'Y'``.
     dirname : str or pathlib.Path
-        Directory containing the observation files. This directory is
-        interpreted relative to the pipeline output directory.
-    framecat : {'FLATS', 'SKY'}, optional
-        Calibration frame category to inspect. ``'FLATS'`` inspects flat-field
-        frames, while ``'SKY'`` inspects sky frames. Default is ``'FLATS'``.
-
-    Raises
-    ------
-    ValueError
-        If ``framecat`` is not one of ``'FLATS'`` or ``'SKY'``.
-
-    Notes
-    -----
-    Accepted calibration frames are combined using the biweight estimator via
-    ``combine_frames()``. If a bad-pixel mask is specified in the
-    configuration, it is applied during frame combination.
-
-    This function is interactive and requires user input unless automatic
-    acceptance of the remaining frames is selected.
+        Directory containing the observation files, relative to
+        ``config['outputs']['OP_DIR']``.
     """
 
     logger = get_logger("inspect_cal")
