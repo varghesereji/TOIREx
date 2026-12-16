@@ -142,6 +142,7 @@ def _nan_gauss(im, sigma):
     out[den < 1e-3] = np.nan
     return out
 
+
 def _flag_spikes(img, nsigma=6.0):
     """
     Flag isolated single-pixel outliers that are not in the bad-pixel mask.
@@ -319,6 +320,60 @@ def _masked_ncc(f1, m1, f2, m2, shift, min_pixels=50):
     den = np.sqrt((a*a).sum() * (b*b).sum())
     return ((a*b).sum() / den if den > 0 else np.nan), n_used
 
+
+def fixed_pattern(fnames, flatframe=None, nmax=15):
+    """
+    Estimate the detector-fixed pattern from unaligned dithered frames.
+
+    Stars move between dithered frames, while thermal glow, residual dark
+    current and flat-field errors stay at the same detector pixels. The
+    low median of the unaligned frames therefore contains only the fixed
+    part, which can be passed to ``find_shift`` as ``fixedpattern``.
+
+    Parameters
+    ----------
+    fnames : list of str or pathlib.Path
+        FITS files of the dithered frames, in any order.
+    flatframe : str, pathlib.Path, ndarray, callable, or None, optional
+        Flat-field image, handled as in ``find_shift``. It must be the
+        same flat that is later passed to ``find_shift``. If a callable
+        is supplied, it is called with each filename.
+    nmax : int, optional
+        Maximum number of frames used, spread evenly through ``fnames``,
+        to limit memory use. Default is 15.
+
+    Returns
+    -------
+    ndarray or None
+        Fixed pattern, in the same units as the flat-fielded frames, or
+        None if fewer than 3 frames are given.
+
+    Notes
+    -----
+    Each frame's median level is removed before combining, so changes in
+    sky level between frames do not leak into the pattern. Stars are
+    rejected only if each pixel is free of stars in more than half of the
+    selected frames, i.e. the dither steps must be larger than a star.
+    """
+    if len(fnames) < 3:
+        return None
+    pick = np.linspace(0, len(fnames) - 1, min(nmax, len(fnames)))
+    stack = []
+    for i in pick:
+        fname = fnames[int(round(i))]
+        im = np.array(read_fits_data(fname), dtype=float)
+        flat = flatframe(fname) if callable(flatframe) else flatframe
+        if isinstance(flat, (str, Path)):
+            flat = read_fits_data(flat)
+        if flat is not None:
+            with np.errstate(divide='ignore', invalid='ignore'):
+                im = im / flat
+        stack.append(im - np.nanmedian(im))
+    stack = np.array(stack)
+    return np.sort(stack, axis=0)[(len(stack) - 1) // 2]
+
+                       
+# Finding shift
 
 def find_shift(frame_1, frame_2, config,
                flatframe=None,
