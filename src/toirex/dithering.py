@@ -97,7 +97,41 @@ def filter_image(frame, size=(10, 10)):
 
 def _nan_gauss(im, sigma):
     """
-    Gaussian smoothing that ignores NaN/inf instead of spreading
+    Gaussian-smooth an image while ignoring NaN and infinite pixels.
+
+    Ordinary convolution propagates a single NaN to every output pixel
+    within the kernel footprint, so a few bad pixels can turn the whole
+    image into NaN. This function uses normalized convolution instead:
+    invalid pixels are given zero weight, and each output pixel is the
+    Gaussian-weighted mean of only the valid pixels around it.
+
+    Parameters
+    ----------
+    im : ndarray
+        2D input image. NaN and ``inf`` values are treated as invalid.
+    sigma : float
+        Standard deviation of the Gaussian kernel, in pixels.
+
+    Returns
+    -------
+    ndarray
+        Smoothed image of the same shape as ``im``. Pixels whose
+        neighbourhood contains almost no valid data (total valid weight
+        below ``1e-3``) are set to NaN. Invalid input pixels that do have
+        enough valid neighbours receive an interpolated value; callers
+        that must keep them flagged should re-apply the mask.
+
+    Notes
+    -----
+    The result is computed as::
+
+        num = G * (im with invalid pixels set to 0)
+        den = G * (validity map, 1 = valid, 0 = invalid)
+        out = num / den
+
+    where ``G *`` denotes convolution with the Gaussian kernel. ``den`` is
+    the fraction of kernel weight that falls on valid pixels, so the ratio
+    is a correctly normalized local mean even near bad pixels and edges.
     """
     valid = np.isfinite(im)
     num = ndi.gaussian_filter(np.where(valid, im, 0.0), sigma)
@@ -110,7 +144,39 @@ def _nan_gauss(im, sigma):
 
 def _prep(img, smooth=1.0, bg_sigma=25.0):
     """
-    NaN-safe high-pass (remove large-scale background) + light smoothing
+    Prepare an image for cross-correlation: remove background, then smooth.
+
+    The large-scale background (sky gradients, residual sky level,
+    large-scale flat-field errors) is estimated with a wide NaN-aware
+    Gaussian and subtracted, leaving compact sources such as stars. The
+    result is then lightly smoothed to suppress pixel-to-pixel noise and
+    residual single-pixel defects. Invalid pixels stay flagged as NaN.
+
+    Parameters
+    ----------
+    img : ndarray
+        2D input image. NaN and ``inf`` values mark bad pixels.
+    smooth : float, optional
+        Sigma, in pixels, of the light smoothing applied after background
+        removal. Should be small compared with the stellar FWHM.
+        Default is 1.0.
+    bg_sigma : float, optional
+        Sigma, in pixels, of the Gaussian used to estimate the background.
+        Should be several times larger than the stellar FWHM so that stars
+        are not removed with the background. Default is 25.0.
+
+    Returns
+    -------
+    ndarray
+        High-pass filtered, smoothed image of the same shape as ``img``.
+        Every pixel that was invalid in ``img`` is NaN in the output, and
+        pixels with too few valid neighbours may also be NaN.
+
+    Notes
+    -----
+    Background that does not move with the dither (gradients, fixed
+    large-scale patterns) would otherwise dominate the correlation and bias
+    the measured shift toward zero.
     """
     valid = np.isfinite(img)
     out = _nan_gauss(img - _nan_gauss(img, bg_sigma), smooth)
@@ -122,13 +188,16 @@ def find_shift(frame_1, frame_2, config,
                flatframe=None,
                badpixelmask=None):
     """
-    Compute the relative shift between two FITS images.
+    Compute the relative shift between two dithered images.
 
-    This function determines the translational offset required to align one
-    image with another using phase cross-correlation. Input images may be
-    supplied either as FITS filenames or as already loaded arrays. Optional
-    flat-field correction and bad-pixel masking are applied before the
-    images are cropped, filtered, and registered.
+    The shift is measured in two stages. First, masked normalized
+    cross-correlation (Padfield 2012) finds an integer-pixel shift using
+    only pixels that are valid in both images, so bad pixels cannot create
+    a spurious peak at zero shift. Second, an unmasked, upsampled
+    cross-correlation (Guizar-Sicairos et al. 2008) refines the shift to
+    sub-pixel precision. The refined value is accepted only if it lies
+    within 1 pixel of the integer-pixel result; otherwise the integer
+    result is returned.
 
     Parameters
     ----------
@@ -138,41 +207,72 @@ def find_shift(frame_1, frame_2, config,
         Moving image or path to the FITS file to be aligned with
         ``frame_1``.
     config : dict
-        Pipeline configuration dictionary. The image crop region is read
-        from ``config['dither']['CROP']`` and the phase cross-correlation
-        upsampling factor from ``config['dither']['UPSAMPLE']``.
+        Pipeline configuration dictionary. The crop region is read from
+        ``config['dither']['CROP']`` as a string ``"y_bottom y_top x_left
+        x_right"`` (pixel indices, Python slice convention), and the
+        sub-pixel upsampling factor from ``config['dither']['UPSAMPLE']``.
+        The precision of the refined shift is ``1 / UPSAMPLE`` pixel.
     flatframe : str, pathlib.Path, ndarray, callable, or None, optional
-        Flat-field image used to normalize both input frames before
-        registration. If a callable is supplied, it must return the flat
-        frame corresponding to ``frame_1``. If a filename is supplied, the
-        FITS file is read automatically. If ``None`` (default), no
-        flat-field correction is applied.
+        Flat-field image used to normalize both input frames. If a
+        callable is supplied, it must return the flat frame corresponding
+        to ``frame_1``. If a filename is supplied, the FITS file is read
+        automatically. Zero-valued flat pixels produce ``inf`` or NaN and
+        are excluded automatically. If ``None`` (default), no flat-field
+        correction is applied. Do not supply a flat if the frames are
+        already flat-fielded.
     badpixelmask : str, pathlib.Path, ndarray, callable, or None, optional
-        Bad-pixel mask applied to both images before registration. If a
-        callable is supplied, it must return the mask. If ``None``
-        (default), no bad-pixel masking is performed.
+        Bad-pixel mask applied to both images. Masked pixels are set to
+        NaN and excluded from the correlation. If a callable is supplied,
+        it must return the mask. If ``None`` (default), only non-finite
+        pixels (for example from flat-field division) are excluded.
 
     Returns
     -------
-    tuple
-        Output returned by
-        ``skimage.registration.phase_cross_correlation()`` consisting of:
-
-        shift : ndarray
-            Estimated translational shift ``(y_shift, x_shift)`` required
-            to align ``frame_2`` with ``frame_1``.
-        error : float
-            Translation-invariant normalized root-mean-square error.
-        diffphase : float
-            Global phase difference between the two images, in radians.
+    shift : ndarray
+        Shift ``(dy, dx)`` in pixels that must be applied to ``frame_2``
+        to align it with ``frame_1``; for example,
+        ``scipy.ndimage.shift(frame_2, shift)`` registers ``frame_2`` onto
+        ``frame_1``. Equivalently, a star at ``(y2, x2)`` in ``frame_2`` is
+        at ``(y2 + dy, x2 + dx)`` in ``frame_1``, so the stars in
+        ``frame_2`` have moved by ``-shift`` relative to ``frame_1``.
+        Values are sub-pixel when the refinement is accepted and integers
+        when it falls back to the masked result.
+    error : float
+        Translation-invariant normalized RMS error from the refinement
+        stage; lower means a better match. NaN if the refinement was
+        rejected.
+    diffphase : float
+        Global phase difference between the two images, in radians. Not
+        needed for dither measurement. NaN if the refinement was rejected.
 
     Notes
     -----
-    - Flat-field correction is applied before bad-pixel masking.
-    - Image registration is performed only on the cropped region specified
-      by ``config['dither']['CROP']``.
-    - NaN values introduced by bad-pixel masking are excluded from the
-      phase cross-correlation using validity masks.
+    - Processing order: flat-field division, bad-pixel masking, cropping,
+      background removal and smoothing (NaN-aware, see ``_prep``), then the
+      two correlation stages.
+    - Validity masks are built with ``np.isfinite``, so both NaN (masked
+      pixels) and ``inf`` (division by zero in the flat) are excluded.
+    - ``skimage.registration.phase_cross_correlation`` ignores
+      ``upsample_factor`` when masks are given, which is why sub-pixel
+      refinement needs a separate, unmasked call.
+    - In the masked stage, ``overlap_ratio=0.5`` rejects shifts at which
+      less than half of the images overlap, guarding against spurious
+      matches from small overlaps.
+    - In the refinement stage, invalid pixels are set to 0, which matches
+      the background level after ``_prep``, and ``normalization=None`` is
+      used because plain cross-correlation is more robust to noise and
+      residual single-pixel defects than phase correlation.
+    - The same crop is applied to both frames, so it does not change the
+      measured shift.
+
+    References
+    ----------
+    .. [1] D. Padfield, "Masked object registration in the Fourier
+           domain," IEEE Transactions on Image Processing 21(5), 2706-2718
+           (2012). :DOI:`10.1109/TIP.2011.2181402`
+    .. [2] M. Guizar-Sicairos, S. T. Thurman, and J. R. Fienup,
+           "Efficient subpixel image registration algorithms," Optics
+           Letters 33(2), 156-158 (2008). :DOI:`10.1364/OL.33.000156`
 
     Examples
     --------
@@ -185,8 +285,10 @@ def find_shift(frame_1, frame_2, config,
     >>> shift, error, diffphase = find_shift(
     ...     "image1.fits",
     ...     "image2.fits",
-    ...     config
+    ...     config,
+    ...     badpixelmask=bpm
     ... )
+    >>> dy, dx = shift
     """
     if flatframe is not None:
         if callable(flatframe):
