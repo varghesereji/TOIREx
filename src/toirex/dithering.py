@@ -893,7 +893,7 @@ def pairsubtraction(pair, group,
     second_dithers = read_dither_txtfile(pair[1],
                                          group,
                                          opdir)
-    filename = opf_prefix
+    # filename = opf_prefix
     # If there is more than one line
     # in each dither txtfile,
     # it should go through each combination
@@ -901,21 +901,19 @@ def pairsubtraction(pair, group,
     # In readytoreduce, the lamps
     # of only first one will be written.
     for n, line_first in enumerate(first_dithers):
-        frame_1 = line_first[0]
-        filename = filename + "_" + pair[0]
+        name_1 = "_" + pair[0]
         if len(first_dithers) > 1:
-            filename += str(n)
+            name_1 += str(n)
         for m, line_second in enumerate(second_dithers):
-            frame_2 = line_second[0]
-            filename = filename + "-" + pair[1]
+            name_2 = "-" + pair[1]
             if len(second_dithers) > 1:
-                filename += str(m)
-            filename += ".fits"
+                name_2 += str(m)
+            filename = opf_prefix + name_1 + name_2 + ".fits"
             txtline = line_first[1:]
             txtline.insert(0, filename)
             writeto.write(" ".join(txtline) + "\n")
-            frame_1 = opdir / frame_1
-            frame_2 = opdir / frame_2
+            frame_1 = opdir / line_first[0]
+            frame_2 = opdir / line_second[0]
             op_fname = opdir / filename
             logger.info("Dither subtraction")
             operate_process(frame_1, frame_2,
