@@ -197,7 +197,7 @@ def manual_inspection_obj(config, dirname):
                 [txt_path / t for t in targets_name], flat)
 
         for target in targets_name:
-            target_fname = Path(dirname) / target
+            target_fname = txt_path / target
             if not acceptall and config['visual']['SCIENCE'] == 'Y':
                 print("Displaying ", target)
                 title = making_title_for_frame(target,
