@@ -187,13 +187,14 @@ def manual_inspection_obj(config, dirname):
 
         badpixelmask = resolve_badpixelmask(config)
 
-        flat = instruments[dictkw]['masterflat']
+        # Read-only flat provider (never the flat-building function)
+        flat = instruments[dictkw]['shift_flat']
         group_tol = float(config['dither'].get('GROUP_TOL', 2.0))
         max_err = float(config['dither'].get('MAX_ERR', 0.5))
         pattern = None
         if dithering:
             pattern = fixed_pattern(
-                [Path(dirname) / t for t in targets_name], flat)
+                [txt_path / t for t in targets_name], flat)
 
         for target in targets_name:
             target_fname = Path(dirname) / target
