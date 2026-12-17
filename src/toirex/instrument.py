@@ -408,7 +408,7 @@ instruments = {
      'frame_select': frame_select_tirspec,
      'catalog_flag': catalog_flag_tirspec,
      'masterflat': call_masterflat_tirspec,
-     'shift_flat': None,
+     'shift_flat': call_masterflat_tirspec,
      'select_trace': select_trace_tirspec,
      'pixel_offset': None,
      'get_stdsky': None,
