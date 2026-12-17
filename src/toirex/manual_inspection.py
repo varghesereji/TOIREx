@@ -247,7 +247,7 @@ def manual_inspection_obj(config, dirname):
                         )
                         shift = np.asarray(shift, dtype=float)
                         moved = np.hypot(*shift) > group_tol
-                        shift_int = np.ring(shift).astype(int)
+                        shift_int = np.rint(shift).astype(int)
                         line_to_txt += " " + " ".join(map(str, shift_int))
 
                         unreliable = not np.isfinite(err) or err > max_err
