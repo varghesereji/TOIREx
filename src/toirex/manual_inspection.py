@@ -108,9 +108,9 @@ def manual_inspection_obj(config, dirname):
     Before the shifts are measured, the detector-fixed pattern (thermal
     glow, residual dark current, flat-field errors) of the group is
     estimated once with ``fixed_pattern()`` and subtracted from every frame
-    inside ``find_shift``. The frames at this stage are only flat-fielded,
-    not sky-subtracted, so without this step the fixed pattern, which is
-    strong in the K band, would pull the measured shifts toward zero.
+    inside ``find_shift``. The frames at this stage are not sky-subtracted,
+    so without this step the fixed pattern, which is strong in the K band,
+    would pull the measured shifts toward zero.
 
     After the grouping file is written, it is opened in the user's editor
     for manual changes. Blank lines separate groups of frames that should
@@ -140,8 +140,13 @@ def manual_inspection_obj(config, dirname):
       - ``config['dither']['CROP']`` and ``['UPSAMPLE']``: see
         ``find_shift``.
 
-    - The instrument's master flat, ``instruments[DICTKW]['masterflat']``,
-      is used both for the fixed pattern and in ``find_shift``.
+    - The flat used for the shift measurement is
+      ``instruments[DICTKW]['shift_flat']``: a read-only function that
+      returns the master flat for a frame. Instruments whose
+      ``masterflat`` builds or modifies files (e.g. SpecTANSPEC) set it
+      to None, and their frames are registered without a flat.
+    - All frame paths are resolved against
+      ``config['outputs']['OP_DIR'] / dirname``
     - During interactive inspection, entering ``acceptall`` accepts the
       current frame and all remaining frames in the current object list.
     - In time-series mode (``config['inits']['TIMESERIES'] == 'Y'``), all
@@ -240,9 +245,11 @@ def manual_inspection_obj(config, dirname):
                             badpixelmask=badpixelmask,
                             fixedpattern=pattern
                         )
-                        shift = np.rint(np.asarray(shift, float)).astype(int)
-                        line_to_txt += " " + " ".join(map(str, shift))
+                        shift = np.asarray(shift, dtype=float)
                         moved = np.hypot(*shift) > group_tol
+                        shift_int = np.ring(shift).astype(int)
+                        line_to_txt += " " + " ".join(map(str, shift_int))
+
                         unreliable = not np.isfinite(err) or err > max_err
                         if unreliable:
                             logger.warning(
