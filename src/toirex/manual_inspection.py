@@ -122,8 +122,9 @@ def manual_inspection_obj(config, dirname):
         Pipeline configuration containing the initialization,
         visualization, dithering, input and output settings.
     dirname : str or pathlib.Path
-        Name of the directory containing the grouped object lists, relative
-        to ``config['outputs']['OP_DIR']``.
+        Data directory containing the science frames, which are read from
+        ``dirname / <filename>``. The object lists and the grouping files
+        written here are in ``config['outputs']['OP_DIR'] / dirname``.
 
     Notes
     -----
@@ -145,8 +146,6 @@ def manual_inspection_obj(config, dirname):
       returns the master flat for a frame. Instruments whose
       ``masterflat`` builds or modifies files (e.g. SpecTANSPEC) set it
       to None, and their frames are registered without a flat.
-    - All frame paths are resolved against
-      ``config['outputs']['OP_DIR'] / dirname``
     - During interactive inspection, entering ``acceptall`` accepts the
       current frame and all remaining frames in the current object list.
     - In time-series mode (``config['inits']['TIMESERIES'] == 'Y'``), all
@@ -199,10 +198,10 @@ def manual_inspection_obj(config, dirname):
         pattern = None
         if dithering:
             pattern = fixed_pattern(
-                [txt_path / t for t in targets_name], flat)
+                [Path(dirname) / t for t in targets_name], flat)
 
         for target in targets_name:
-            target_fname = txt_path / target
+            target_fname = Path(dirname) / target
             if not acceptall and config['visual']['SCIENCE'] == 'Y':
                 print("Displaying ", target)
                 title = making_title_for_frame(target,
