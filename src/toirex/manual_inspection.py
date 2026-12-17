@@ -225,7 +225,7 @@ def manual_inspection_obj(config, dirname):
                 logger.info(f"Accepted: {target}")
                 line_to_txt = target
 
-                if config['dither']['DITHERING'] == 'Y':
+                if dithering:
                     logger.info("Finding dithers")
                     if reference_frame is None:
                         reference_frame = target_fname
