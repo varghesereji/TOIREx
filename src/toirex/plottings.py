@@ -185,7 +185,7 @@ def imageplot(fname, ext=0, title=None, line_profile='drawline',
         FITS extension containing the image data. Default is 0.
     title : str or pathlib.Path, or list of these, optional
         Title displayed above the image, or one title per file. If a
-       `Path` object is supplied, only its filename is displayed.
+        `Path` object is supplied, only its filename is displayed.
     line_profile : {'drawline', 'aperture'}, optional
         Interactive mode to enable. ``'drawline'`` enables interactive
         line-profile measurements, while ``'aperture'`` enables
@@ -206,7 +206,7 @@ def imageplot(fname, ext=0, title=None, line_profile='drawline',
         Filename to save the displayed figure. If `None`, the figure is
         not saved. Default is `None`.
     show_plot : bool, optional
-        If `True`, display the detected sources overlaid on the image.
+        If `True`, display the winow sources overlaid on the image.
         Default is `True`.
 
     **kwargs
@@ -263,10 +263,11 @@ def imageplot(fname, ext=0, title=None, line_profile='drawline',
         return t
 
     first_data = read_fits_data(fnames[0], ext=ext)
-    if "vmin" not in kwargs:
-        kwargs["vmin"] = np.nanmean(first_data) - 2.0 * (np.nanstd(first_data))
-    if "vmax" not in kwargs:
-        kwargs["vmax"] = np.nanmean(first_data) + 2.0 * (np.nanstd(first_data))
+    # Starting limits from ZScale (as in ds9/IRAF); a vmin/vmax passed
+    # in by the caller still takes priority
+    z_lo, z_hi = ZScaleInterval().get_limits(first_data)
+    kwargs.setdefault("vmin", z_lo)
+    kwargs.setdefault("vmax", z_hi)
     if "origin" not in kwargs:
         kwargs["origin"] = "lower"
     if "cmap" not in kwargs:
@@ -859,7 +860,7 @@ def specplot(fname, ext=0, wlext=1, title=None, **kwargs):
         t = f"[{i + 1} / {n_files}] {pick_title(i) or Path(fnames[i]).name}"
         plot_arrays(wl, flux, title=t, fig_axs=(fig, axs), show=False,
                     **kwargs)
-        # fig.clf() removed the help line,,so draw it again and leave
+        # fig.clf() removed the help line, so draw it again and leave
         # room for it below the plots
         fig.text(0.5, 0.01, "n = next | b = back", ha="center", fontsize=9)
         fig.tight_layout(rect=[0, 0.03, 1, 1])
@@ -901,7 +902,7 @@ def plot_arrays(wl_array, flux_array, title=None,
 def connect_navigation(fig, n_files, load):
     """
     Make 'n'/'b' on ``fig`` call ``load(i)`` to draw the next / previous
-    file in the same window. The list wraps around: 'n' to the last file
+    file in the same window. The list wraps around: 'n' on the last file
     goes to the first, 'b' on the first goes to the last. Does nothing
     when there is only one file. ``load(0)`` must already have been
     called.
@@ -929,7 +930,7 @@ def plot_main():
         description="Plotting the fits frame(s). With several files, "
         "press 'n' for the next file and 'b' to go back.")
     parser.add_argument("fnames", type=str, nargs="+", metavar="fname",
-                        help="Filename to display")
+                        help="Filename(s) to display")
     parser.add_argument("--ext", type=int, help="Extension to display",
                         default=0)
     parser.add_argument("--xext",
@@ -939,7 +940,7 @@ def plot_main():
                         default=None)
     parser.add_argument("--aperture",
                         type=str,
-                        help="Draw line and fit gaussian or select sircular \
+                        help="Draw line and fit gaussian or select circular \
                         aperture (drawline, aperture)",
                         default='drawline')
     args = parser.parse_args()
