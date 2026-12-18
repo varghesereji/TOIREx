@@ -1186,7 +1186,7 @@ def build_aligner(frames,
     except BaseException:
         restore_keymaps(state["old_keymaps"])
 
-        if state["fig"] is not None:
+        if state.get("fig") is not None:
             plt.close(state["fig"])
 
         raise
