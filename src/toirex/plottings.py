@@ -862,7 +862,7 @@ def specplot(fname, ext=0, wlext=1, title=None, **kwargs):
         # fig.clf() removed the help line,,so draw it again and leave
         # room for it below the plots
         fig.text(0.5, 0.01, "n = next | b = back", ha="center", fontsize=9)
-        fig.tiglt_layout(rect=[0, 0.03, 1, 1])
+        fig.tight_layout(rect=[0, 0.03, 1, 1])
     load(0)
     connect_navigation(fig, n_files, load)
     plt.show()
