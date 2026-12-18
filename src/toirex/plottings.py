@@ -586,7 +586,8 @@ def select_aperture(fig,
                     radius=10,
                     bkgs=(15, 20),
                     get_target=False,
-                    centroids_list=None):
+                    centroids_list=None,
+                    cids=None):
     """
     Interactively select source apertures on an image.
 
@@ -618,6 +619,9 @@ def select_aperture(fig,
         Initial list of source centroids. Each element must contain at
         least the source coordinates as ``[y, x]``. If `None`, an empty
         list is created.
+    cids: list, optional
+        If given, the ids of the event connections made here are appended
+        to it, so the caller can disconnect them later.
 
     Returns
     -------
@@ -842,8 +846,10 @@ def select_aperture(fig,
         if event.key.lower() == "r":
             show_profile()
 
-    fig.canvas.mpl_connect("button_press_event", onclick)
-    fig.canvas.mpl_connect("key_press_event", onkeypress)
+    cid_click = fig.canvas.mpl_connect("button_press_event", onclick)
+    cid_key = fig.canvas.mpl_connect("key_press_event", onkeypress)
+    if cids is not None:
+        cids.extend([cid_click, cid_key])
 
     return centroids_list
 
