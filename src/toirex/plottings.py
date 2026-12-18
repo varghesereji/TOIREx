@@ -260,13 +260,6 @@ def imageplot(fname, ext=0, title=None, line_profile='drawline',
             t = t.name
         if n_files > 1:
             t = f"[{i + 1} / {n_files}] {t or Path(fnames[i]).name}"
-            t += "    (n = next, b = back)"
-        if line_profile == "aperture":
-            t = "" if t is None else t
-            t += "\n Press Ctrl and click on apertures to select them"
-            t += "\n Press Shift and click to remove selected apertures"
-            t += "\n Press 'r' to view the radial profile of the"
-            t += " last selected source."
         return t
 
     first_data = read_fits_data(fnames[0], ext=ext)
@@ -308,6 +301,17 @@ def imageplot(fname, ext=0, title=None, line_profile='drawline',
     # --- Radio buttons for colormap ---
     ax_cmap = fig.add_axes([0.005, 0.25, 0.12, 0.25])
     cmap_buttons = RadioButtons(ax_cmap, ('gray', 'viridis', 'inferno'))
+
+    # --- Controls help at the bottom, like the dither aligner ---
+    controls = []
+    if line_profile == 'aperture':
+        controls += ["Ctrl + Click = select aperture",
+                     "Shift + Click = remove aperture",
+                     "r = radial profile of last source"]
+    if n_files > 1:
+        controls += ["n = next", "b = back"]
+    if controls:
+        fig.text(0.5, 0.01, " | ".join(controls), ha="center", fontsize9)
 
     # What is shown right now; replaced by load() on 'n' / 'b'
     current = {"data": None,
