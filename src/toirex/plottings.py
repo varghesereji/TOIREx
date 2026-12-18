@@ -249,7 +249,10 @@ def imageplot(fname, ext=0, title=None, line_profile='drawline',
             raise ValueError(
                 "Expected source_radius < bkg_inner < bkg_outer."
                 )
-    
+    # One list of selected apertures per file, kept while browsing
+    centroids = [[] for _ in fnames]
+    if centroid_list is not None:
+        centroids[0] = centroid_list
 
     data = read_fits_data(fname, ext=ext)
 
