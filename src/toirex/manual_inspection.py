@@ -75,6 +75,98 @@ def making_title_for_frame(fname, dirname, config):
     return title_str
 
 
+def inspect_frames(fnames, titles, logger, task3=False):
+    """
+    Show frames one at a time in one window and let the user mark them.
+
+    The user moves between frames with 'n' / 'b' and marks frames with
+    the keys below; pressing the same key again removes the mark. A
+    marked frame shows its mark as a label on the image. Unmarked frames
+    are accepted; with ``task3`` they are accepted for all the remaining
+    science frames of the group (``aa``) and are not shown again. A
+    summary of the marks is printed and logged when the window is closed.
+
+    Keys:
+
+    - ``u`` : reject the frame (with ``task3``: for this science frame
+      only, ``r``).
+    - ``U`` (Shift+u, ``task3`` only) : reject the frame for all the
+      remaining science frames of the group (``ra``).
+    - ``T`` (Shift+t, ``task3`` only) : close the window and accept every
+      frame of the remaining science frames of the group (``acceptall``).
+
+    Parameters
+    ----------
+    fnames : list of str or pathlib.Path
+        FITS files to inspect.
+    titles : list of str
+        Plot title of each file.
+    logger : logging.Logger
+        Logger that receives the summary.
+    task3 : bool, optional
+        If True, enable the Task 3 keys ``U`` and ``T``.
+        Default is False.
+
+    Returns
+    -------
+    marks : list of str or None
+        One entry per file: None (unmarked, i.e. accepted) or ``"reject"``,
+        and with ``task3`` also ``"reject_all"``.
+    accept_rest : bool
+        True if the user pressed 'T'.
+    """
+    keys = {"u": "reject"}
+    controls = ["u = reject"]
+    if task3:
+        keys.update({"U": "reject_all"})
+        controls = ["u = reject", "U = reject for all",
+                    "T = accept all remaining"]
+    labels = {"reject": ("REJECTED", "red"),
+              "reject_all": ("REJECTED FOR ALL", "red")}
+
+    marks = [None] * len(fnames)
+    state = {"accept_rest": False}
+
+    def key_actions(key, i):
+        if key in keys:
+            marks[i] = None if marks[i] == keys[key] else keys[key]
+            return "refresh"
+        if task3 and key == "T":
+            state["accept_rest"] = True
+            return "close"
+        return None
+
+    def frame_status(i):
+        return labels.get(marks[i])
+
+    print("Keys:", " | ".join(controls), "| n = next | b = back")
+    unmarked = ("accepted for all science frames" if task3
+                else "accepted")
+    print(f"Press a key again to undo it. Unmarked frames are {unmarked}.")
+    print("Close the window when you are done.")
+    imageplot(fnames, title=titles,
+              key_actions=key_actions,
+              frame_status=frame_status,
+              extra_controls=controls)
+
+    names = [Path(f).name for f in fnames]
+    for mark, (label, _) in labels.items():
+        chosen = [n for n, m in zip(names, marks) if m == mark]
+        if chosen:
+            msg = f"{label.capitalize()} ({len(chosen)}): {', '.join(chosen)}"
+            print(msg)
+            logger.info(msg)
+    msg = (f"{marks.count(None)} of {len(marks)} frames unmarked,"
+           f"so {unmarked}")
+    print(msg)
+    logger.info(msg)
+    if state["accept_rest"]:
+        msg = "User pressed 'T': accepting all remaining frames."
+        print(msg)
+        logger.info(msg)
+    return marks, state["accept_rest"]
+
+
 # Inspection
 
 
@@ -200,15 +292,21 @@ def manual_inspection_obj(config, dirname):
             pattern = fixed_pattern(
                 [Path(dirname) / t for t in targets_name], flat)
 
+        # Browse all science frames of the group in one window
+        browse = not acceptall and config['visual']['SCIENCE'] == 'Y'
+        rejected = set()
+        if browse:
+            titles = [making_title_for_frame(t, dirname, config)
+                      for t in targets_name]
+            marks, _ = inspect_frames(
+                [Path(dirname) / t for t in targets_name], titles, logger)
+            rejected = {t for t, m in zip(targets_name, marks) if m}
+
         for target in targets_name:
             target_fname = Path(dirname) / target
-            if not acceptall and config['visual']['SCIENCE'] == 'Y':
-                print("Displaying ", target)
-                title = making_title_for_frame(target,
-                                               dirname,
-                                               config)
-                imageplot(target_fname, title=title)
-            if acceptall:
+            if browse:
+                UserInput = 'r' if target in rejected else 'aa'
+            elif acceptall:
                 UserInput = 'aa'
             else:
                 UserInput = input(
@@ -375,6 +473,29 @@ def manual_inspection_flats(config, dirname, framecat="FLATS"):
 
             selected_flats = []
 
+            # Browse this science frame's flats in one window.
+            # Flats already accepted or rejected for all are not shown again.
+            browse = not acceptall and config['visual']['FLAT'] == 'Y'
+            rejected = set()
+            to_show = [t for t in flats_list
+                       if t not in always_reject_list
+                       and t not in always_accept_list]
+            if browse and to_show:
+                titles = [making_title_for_frame(t, dirname, config)
+                          for t in to_show]
+                marks, accept_rest = inspect_frames(
+                    [Path(dirname) / t for t in to_show], titles, logger,
+                    task3=True)
+                for t, m in zip(to_show, marks):
+                    if m == "reject":
+                        rejected.add(t)
+                    elif m == "reject_all":
+                        always_reject_list.append(t)
+                    else:   # unmarked: accepted for all science frames
+                        always_accept_list.append(t)
+                if accept_rest:
+                    acceptall = True
+
             for target in flats_list:
 
                 # Permanently rejected
@@ -387,18 +508,10 @@ def manual_inspection_flats(config, dirname, framecat="FLATS"):
                     # print(target, "Is always accepted")
                     selected_flats.append(target)
                     continue
-                if (
-                        not acceptall
-                        and config['visual']['FLAT'] == 'Y'
-                ):
-                    target_fname = Path(dirname) / target
-                    print("Displaying ", target)
-
-                    title = making_title_for_frame(target,
-                                                   dirname,
-                                                   config)
-
-                    imageplot(target_fname, title=title)
+                if browse:
+                    if target not in rejected:
+                        selected_flats.append(target)
+                    continue
                 if acceptall:
                     selected_flats.append(target)
                     continue
@@ -540,6 +653,31 @@ def manual_inspection_cals(config, dirname):
                 print("*" * 30)
                 print("Inspecting cals for {}".format(object_name))
             lamps_dict = separate_lamps(config, dirname, cals_list)
+
+            # Browse all lamp frames of this science frame (every lamp
+            # type) in one window. The lamp type is the FLAG in the title.
+            browse = not acceptall and config['visual']['LAMP'] == 'Y'
+            rejected = set()
+            to_show = [t for filenames in lamps_dict.values()
+                       for t in filenames
+                       if t not in always_reject_list
+                       and t not in always_accept_list]
+            if browse and to_show:
+                titles = [making_title_for_frame(t, dirname, config)
+                          for t in to_show]
+                marks, accept_rest = inspect_frames(
+                    [Path(dirname) / t for t in to_show], titles, logger,
+                    task3=True)
+                for t, m in zip(to_show, marks):
+                    if m == "reject":
+                        rejected.add(t)
+                    elif m == "reject_all":
+                        always_reject_list.append(t)
+                    else:   # unmarked: accepted for all science frames
+                        always_accept_list.append(t)
+                if accept_rest:
+                    acceptall = True
+
             for lamp, filenames in lamps_dict.items():
                 for target in list(filenames):
                     if target in always_reject_list:
@@ -548,13 +686,11 @@ def manual_inspection_cals(config, dirname):
                     if target in always_accept_list:
                         # print(target, "Is always accepted")
                         continue
-                    if not acceptall and config['visual']['LAMP'] == 'Y':
-                        target_fname = Path(dirname) / target
-                        print("Displaying", target)
-                        title = making_title_for_frame(target,
-                                                       dirname,
-                                                       config)
-                        imageplot(target_fname, title=title)
+                    if browse:
+                        if target in rejected:
+                            filenames.remove(target)
+                            logger.info(f"Removed: {target}")
+                        continue
 
                     if acceptall:
                         UserInput = 'aa'

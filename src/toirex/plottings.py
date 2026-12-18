@@ -162,6 +162,9 @@ def imageplot(fname, ext=0, title=None, line_profile='drawline',
               aperture_radii=(10, 15, 20),
               save_plot=None,
               show_plot=True,
+              key_actions=None,
+              frame_status=None,
+              extra_controls=None,
               **kwargs):
     """
     Display one or more FITS image with interactive visualization tools.
@@ -208,6 +211,18 @@ def imageplot(fname, ext=0, title=None, line_profile='drawline',
     show_plot : bool, optional
         If `True`, display the winow sources overlaid on the image.
         Default is `True`.
+    key_actions : callable, optional
+        ``key_actions(key, i)`` is called for every key press, with the
+        key name and the index of the file on screen. Return ``"close"``
+        to close the window, any other true value to redraw the status
+        label (see ``frame_status``), or None to do nothing. Default is
+        None.
+    frame_status : callable, optional
+        ``frame_status(i)`` returns ``(text, color)`` to show as a label
+        on file ``i``, or None for no label. Default is None.
+    extra_controls : list of str, optional
+        Extra entries for the controls help line at the bottom of the
+        window, e.g. ``["u = reject"]``. Default is None.
 
     **kwargs
         Additional keyword arguments passed to
@@ -311,6 +326,8 @@ def imageplot(fname, ext=0, title=None, line_profile='drawline',
         controls += ["Ctrl + Click = select aperture",
                      "Shift + Click = remove aperture",
                      "a = radial profile of last source"]
+
+    controls += list(extra_controls or [])
     if n_files > 1:
         controls += ["n = next", "b = back"]
     if controls:
@@ -321,7 +338,27 @@ def imageplot(fname, ext=0, title=None, line_profile='drawline',
                "ax": None,
                "im": None,
                "cax": None,
-               "cids": []}
+               "cids": [],
+               "index": 0,
+               "status": None}
+
+    def show_status():
+        """
+        Draw the label from ``frame_status`` on the image.
+        """
+        if frame_status is None:
+            return
+        if current["status"] is not None:
+            current["status"].remove()
+            current["status"] = None
+        status = frame_status(current["index"])
+        if status:
+            text, color = status
+            current["status"] = current["ax"].text(
+                0.02, 0.98, text, transform=current["ax"].transAxes,
+                color=color, fontsize=16, fontweight="bold",
+                ha="left", va="top",
+                bbox=dict(facecolor="white", alpha=0.8, edgecolor=color))
 
     def apply_norm():
         stretch = {
@@ -350,6 +387,7 @@ def imageplot(fname, ext=0, title=None, line_profile='drawline',
         """
         Draw file ``i`` in the image panel of the same window.
         """
+        current["index"] = i
         data = first_data if i == 0 else read_fits_data(fnames[i], ext=ext)
         wcs = WCS(read_fits_header(fnames[i], ext=ext))
         old_ax, old_im = current["ax"], current["im"]
@@ -397,6 +435,10 @@ def imageplot(fname, ext=0, title=None, line_profile='drawline',
         if t is not None:
             ax.set_title(t, loc="left")
 
+        # The old label went away with the old axes
+        current["status"] = None
+        show_status()
+
         if line_profile == 'drawline':
             current["cids"] = [enable_line_profile(fig, ax, data)]
         elif line_profile == 'aperture':
@@ -418,6 +460,19 @@ def imageplot(fname, ext=0, title=None, line_profile='drawline',
     plt.tight_layout()
 
     connect_navigation(fig, n_files, load)
+
+    if key_actions is not None:
+        def on_action_key(event):
+            if event.key is None:
+                return
+            result = key_actions(event.key, current["index"])
+            if result == "close":
+                plt.close(fig)
+            elif result:
+                show_status()
+                fig.canvas.draw_idle()
+
+        fig.canvas.mpl_connect("key_press_event", on_action_key)
 
     if show_plot:
         plt.show()
