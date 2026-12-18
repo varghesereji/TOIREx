@@ -947,7 +947,8 @@ def plot_main():
     if args.xext is not None:
         specplot(args.fnames, args.ext, args.xext, title=titles)
     else:
-        imageplot(args.fnames, title=titles, line_profile=args.aperture)
+        imageplot(args.fnames, ext=args.ext,
+                  title=titles, line_profile=args.aperture)
 
 
 # ======== Manually shifting dithered frames ================= #
