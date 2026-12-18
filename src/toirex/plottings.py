@@ -509,7 +509,8 @@ def enable_line_profile(fig, ax, image):
 
             line_coords = []  # Reset for next line
 
-    fig.canvas.mpl_connect("button_press_event", onclick)
+    # Return the connectioin id so the caller can disconnect it
+    return fig.canvas.mpl_connect("button_press_event", onclick)
 
 
 def mark_source(ax, center,
