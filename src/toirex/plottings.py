@@ -162,6 +162,9 @@ def imageplot(fname, ext=0, title=None, line_profile='drawline',
               aperture_radii=(10, 15, 20),
               save_plot=None,
               show_plot=True,
+              key_actions=None,
+              frame_status=None,
+              extra_controls=None,
               **kwargs):
     """
     Display one or more FITS image with interactive visualization tools.
@@ -208,6 +211,18 @@ def imageplot(fname, ext=0, title=None, line_profile='drawline',
     show_plot : bool, optional
         If `True`, display the winow sources overlaid on the image.
         Default is `True`.
+    key_actions : callable, optional
+        ``key_actions(key, i)`` is called for every key press, with the
+        key name and the index of the file on screen. Return ``"close"``
+        to close the window, any other true value to redraw the status
+        label (see ``frame_status``), or None to do nothing. Default is
+        None.
+    frame_status : callable, optional
+        ``frame_status(i)`` returns ``(text, color)`` to show as a label
+        on file ``i``, or None for no label. Default is None.
+    extra_controls : list of str, optional
+        Extra entries for the controls help line at the bottom of the
+        window, e.g. ``["u = reject"]``. Default is None.
 
     **kwargs
         Additional keyword arguments passed to
