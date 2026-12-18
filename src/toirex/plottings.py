@@ -311,7 +311,7 @@ def imageplot(fname, ext=0, title=None, line_profile='drawline',
     if n_files > 1:
         controls += ["n = next", "b = back"]
     if controls:
-        fig.text(0.5, 0.01, " | ".join(controls), ha="center", fontsize9)
+        fig.text(0.5, 0.01, " | ".join(controls), ha="center", fontsize=9)
 
     # What is shown right now; replaced by load() on 'n' / 'b'
     current = {"data": None,
@@ -838,7 +838,7 @@ def specplot(fname, ext=0, wlext=1, title=None, **kwargs):
     if n_files == 1:
         flux = read_fits_data(fnames[0], ext=ext)
         wl = read_fits_data(fnames[0], ext=wlext)
-        plot_arrays(wl, flux, title=pick_title[0], **kwargs)
+        plot_arrays(wl, flux, title=pick_title(0), **kwargs)
         return
 
     fig = plt.figure()
@@ -856,10 +856,13 @@ def specplot(fname, ext=0, wlext=1, title=None, **kwargs):
             fig.set_size_inches(6 * ncols, 3 * nrows)
         fig.clf()
         axs = np.atleast_1d(fig.subplots(nrows, ncols)).ravel()
-        t = (f"[{i + 1} / {n_files}] {pick_title(i) or Path(fnames[i]).name}"
-             "     (n = next, b = back)")
+        t = f"[{i + 1} / {n_files}] {pick_title(i) or Path(fnames[i]).name}"
         plot_arrays(wl, flux, title=t, fig_axs=(fig, axs), show=False,
                     **kwargs)
+        # fig.clf() removed the help line,,so draw it again and leave
+        # room for it below the plots
+        fig.text(0.5, 0.01, "n = next | b = back", ha="center", fontsize=9)
+        fig.tiglt_layout(rect=[0, 0.03, 1, 1])
     load(0)
     connect_navigation(fig, n_files, load)
     plt.show()
