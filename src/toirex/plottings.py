@@ -387,6 +387,7 @@ def imageplot(fname, ext=0, title=None, line_profile='drawline',
         """
         Draw file ``i`` in the image panel of the same window.
         """
+        current["index"] = i
         data = first_data if i == 0 else read_fits_data(fnames[i], ext=ext)
         wcs = WCS(read_fits_header(fnames[i], ext=ext))
         old_ax, old_im = current["ax"], current["im"]
