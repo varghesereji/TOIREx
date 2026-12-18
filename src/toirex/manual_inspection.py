@@ -471,6 +471,29 @@ def manual_inspection_flats(config, dirname, framecat="FLATS"):
 
             selected_flats = []
 
+            # Browse this science frame's flats in one window.
+            # Flats already accepted or rejected for all are now shown again.
+            browse = not acceptall and config['visual']['FLAT'] == 'Y'
+            rejected = set()
+            to_show = [t for t in flats_list
+                       if t not in always_reject_list
+                       and t not in always_accept_list]
+            if browse and to_show:
+                titles = [making_title_for_frame(t, dirname, config)
+                          for t in to_show]
+                marks, accept_rest = inspect_frames(
+                    [Path(dirname) / t for t in to_show], titles, logger,
+                    task3=True)
+                for t, m in zip(to_show, marks):
+                    if m == "reject":
+                        rejected.add(t)
+                    elif m == "reject_all":
+                        always_reject_list.append(t)
+                    elif m == "always":
+                        always_accept_list.append(t)
+                if accept_rest:
+                    acceptall = True
+
             for target in flats_list:
 
                 # Permanently rejected
@@ -483,18 +506,10 @@ def manual_inspection_flats(config, dirname, framecat="FLATS"):
                     # print(target, "Is always accepted")
                     selected_flats.append(target)
                     continue
-                if (
-                        not acceptall
-                        and config['visual']['FLAT'] == 'Y'
-                ):
-                    target_fname = Path(dirname) / target
-                    print("Displaying ", target)
-
-                    title = making_title_for_frame(target,
-                                                   dirname,
-                                                   config)
-
-                    imageplot(target_fname, title=title)
+                if browse:
+                    if target not in rejected:
+                        selected_flats.append(target)
+                    continue
                 if acceptall:
                     selected_flats.append(target)
                     continue
