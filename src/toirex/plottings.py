@@ -949,8 +949,10 @@ def connect_navigation(fig, n_files, load):
 
 def plot_main():
     parser = argparse.ArgumentParser(
-        description="Plotting the fits frame")
-    parser.add_argument("fname", type=str, help="Filename to display")
+        description="Plotting the fits frame(s). With several files, "
+        "press 'n' for the next file and 'b' to go back.")
+    parser.add_argument("fnames", type=str, nargs="+", metavar="fname",
+                        help="Filename to display")
     parser.add_argument("--ext", type=int, help="Extension to display",
                         default=0)
     parser.add_argument("--xext",
