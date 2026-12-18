@@ -356,7 +356,7 @@ def imageplot(fname, ext=0, title=None, line_profile='drawline',
             text, color = status
             current["status"] = current["ax"].text(
                 0.02, 0.98, text, transform=current["ax"].transAxes,
-                color=color, fontsize=16, fontweight="bols",
+                color=color, fontsize=16, fontweight="bold",
                 ha="left", va="top",
                 bbox=dict(facecolor="white", alpha=0.8, edgecolor=color))
 

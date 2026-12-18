@@ -140,11 +140,11 @@ def inspect_frames(fnames, titles, logger, task3=False):
         return labels.get(marks[i])
 
     print("Keys:", " | ".join(controls), "| n = next | b = back")
-    unmarked = ("accepted for all science frames" if task 3
+    unmarked = ("accepted for all science frames" if task3
                 else "accepted")
     print(f"Press a key again to undo it. Unmarked frames are {unmarked}.")
     print("Close the window when you are done.")
-    imageplot(fnames, titles=titles,
+    imageplot(fnames, title=titles,
               key_actions=key_actions,
               frame_status=frame_status,
               extra_controls=controls)
@@ -491,7 +491,7 @@ def manual_inspection_flats(config, dirname, framecat="FLATS"):
                         rejected.add(t)
                     elif m == "reject_all":
                         always_reject_list.append(t)
-                    elif m == "always":
+                    else:   # unmarked: accepted for all science frames
                         always_accept_list.append(t)
                 if accept_rest:
                     acceptall = True
@@ -673,7 +673,7 @@ def manual_inspection_cals(config, dirname):
                         rejected.add(t)
                     elif m == "reject_all":
                         always_reject_list.append(t)
-                    elif m == "always":
+                    else:   # unmarked: accepted for all science frames
                         always_accept_list.append(t)
                 if accept_rest:
                     acceptall = True
@@ -690,7 +690,7 @@ def manual_inspection_cals(config, dirname):
                         if target in rejected:
                             filenames.remove(target)
                             logger.info(f"Removed: {target}")
-                            continue
+                        continue
 
                     if acceptall:
                         UserInput = 'aa'
