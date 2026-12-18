@@ -428,9 +428,16 @@ def imageplot(fname, ext=0, title=None, line_profile='drawline',
     if not show_plot:
         plt.close(fig)
 
+    def to_array(rows):
+        # Coordinate-only rows: let NumPy infer the numeric dtype, as before,
+        # so callers like targetfind_manual can pass them to photutils.
+        # Rows with SIMBAD metadata mix strings and numbers: keep as objects.
+        has_meta = any(len(row) > 2 for row in rows)
+        return np.array(rows, dtype=object if has_meta else None)
+
     if n_files == 1:
-        return np.array(centroids[0], dtype=object)
-    return [np.array(c, dtype=object) for c in centroids]
+        return to_array(centroids[0])
+    return [to_array(c) for c in centroids]
 
 
 def enable_line_profile(fig, ax, image):
