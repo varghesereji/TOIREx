@@ -326,6 +326,8 @@ def imageplot(fname, ext=0, title=None, line_profile='drawline',
         controls += ["Ctrl + Click = select aperture",
                      "Shift + Click = remove aperture",
                      "a = radial profile of last source"]
+
+    controls += list(extra_controls or [])
     if n_files > 1:
         controls += ["n = next", "b = back"]
     if controls:
