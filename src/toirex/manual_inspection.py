@@ -651,6 +651,31 @@ def manual_inspection_cals(config, dirname):
                 print("*" * 30)
                 print("Inspecting cals for {}".format(object_name))
             lamps_dict = separate_lamps(config, dirname, cals_list)
+
+            # Browse all lamp frames of this science frame (every lamp
+            # type) in one window. The lamp type is the FLAG in the title.
+            browse = not acceptall and config['visual']['LAMP'] == 'Y'
+            rejected = set()
+            to_show = [t for filenames in lamps_dict.values()
+                       for t in filenames
+                       if t not in always_reject_list
+                       and t not in always_accept_list]
+            if browse and to_show:
+                titles = [making_title_for_frame(t, dirname, config)
+                          for t in to_show]
+                marks, accept_rest = inspect_frames(
+                    [Path(dirname) / t for t in to_show], titles, logger,
+                    task3=True)
+                for t, m in zip(to_show, marks):
+                    if m == "reject":
+                        rejected.add(t)
+                    elif m == "reject_all":
+                        always_reject_list.append(t)
+                    elif m == "always":
+                        always_accept_list.append(t)
+                if accept_rest:
+                    acceptall = True
+
             for lamp, filenames in lamps_dict.items():
                 for target in list(filenames):
                     if target in always_reject_list:
@@ -659,13 +684,11 @@ def manual_inspection_cals(config, dirname):
                     if target in always_accept_list:
                         # print(target, "Is always accepted")
                         continue
-                    if not acceptall and config['visual']['LAMP'] == 'Y':
-                        target_fname = Path(dirname) / target
-                        print("Displaying", target)
-                        title = making_title_for_frame(target,
-                                                       dirname,
-                                                       config)
-                        imageplot(target_fname, title=title)
+                    if browse:
+                        if target in rejected:
+                            filenames.remove(target)
+                            logger.info(f"Removed: {target}")
+                            continue
 
                     if acceptall:
                         UserInput = 'aa'
