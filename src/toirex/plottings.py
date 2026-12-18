@@ -966,11 +966,11 @@ def plot_main():
                         aperture (drawline, aperture)",
                         default='drawline')
     args = parser.parse_args()
-    fname = args.fname
+    titles = ["file : " + f for f in args.fnames]
     if args.xext is not None:
-        specplot(fname, args.ext, args.xext, title="file : " + fname)
+        specplot(args.fnames, args.ext, args.xext, title=titles)
     else:
-        imageplot(fname, title="file : " + fname, line_profile=args.aperture)
+        imageplot(args.fnames, title=titles, line_profile=args.aperture)
 
 
 # ======== Manually shifting dithered frames ================= #
