@@ -338,7 +338,27 @@ def imageplot(fname, ext=0, title=None, line_profile='drawline',
                "ax": None,
                "im": None,
                "cax": None,
-               "cids": []}
+               "cids": [],
+               "index": 0,
+               "status": None}
+
+    def show_status():
+        """
+        Draw the label from ``frame_status`` on the image.
+        """
+        if frame_status is None:
+            return
+        if current["status"] is not None:
+            current["status"].remove()
+            current["status"] = None
+        status = frame_status(current["index"])
+        if status:
+            text, color = status
+            current["status"] = current["ax"].text(
+                0.02, 0.98, text, transform=current["ax"].transAxes,
+                color=color, fontsize=16, fontweight="bols",
+                ha="left", va="top",
+                bbox=dict(facecolor="white", alpha=0.8, edgecolor=color))
 
     def apply_norm():
         stretch = {
