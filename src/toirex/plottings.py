@@ -269,6 +269,15 @@ def imageplot(fname, ext=0, title=None, line_profile='drawline',
             t += " last selected source."
         return t
 
+    first_data = read_fits_data(fnames[0], ext=ext)
+    if "vmin" not in kwargs:
+        kwargs["vmin"] = np.nanmean(first_data) - 2.0 * (np.nanstd(first_data))
+    if "vmax" not in kwargs:
+        kwargs["vmax"] = np.nanmean(first_data) + 2.0 * (np.nanstd(first_data))
+    if "origin" not in kwargs:
+        kwargs["origin"] = "lower"
+    if "cmap" not in kwargs:
+        kwargs["cmap"] = "gray"
 
     data = read_fits_data(fname, ext=ext)
 
