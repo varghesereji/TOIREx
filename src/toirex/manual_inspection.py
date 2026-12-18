@@ -290,15 +290,21 @@ def manual_inspection_obj(config, dirname):
             pattern = fixed_pattern(
                 [Path(dirname) / t for t in targets_name], flat)
 
+        # Browse all science frames of the group in one window
+        browse = not acceptall and config['visual']['SCIENCE'] == 'Y'
+        rejected = set()
+        if browse:
+            titles = [making_title_for_frame(t, dirname, config)
+                      for t in targets_name]
+            marks, _ = inspect_frames(
+                [Path(dirname) / t for t in targets_name], titles, logger)
+            rejected = {t for t, m in zip(targets_name, marks) if m}
+
         for target in targets_name:
             target_fname = Path(dirname) / target
-            if not acceptall and config['visual']['SCIENCE'] == 'Y':
-                print("Displaying ", target)
-                title = making_title_for_frame(target,
-                                               dirname,
-                                               config)
-                imageplot(target_fname, title=title)
-            if acceptall:
+            if browse:
+                UserInput = 'r' if target in rejected else 'aa'
+            elif acceptall:
                 UserInput = 'aa'
             else:
                 UserInput = input(
