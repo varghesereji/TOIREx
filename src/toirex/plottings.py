@@ -279,6 +279,28 @@ def imageplot(fname, ext=0, title=None, line_profile='drawline',
     if "cmap" not in kwargs:
         kwargs["cmap"] = "gray"
 
+    # --- Initial normalization ---
+    interval = ZScaleInterval()
+
+    fig = plt.figure(figsize=(9, 9))
+    gs = GridSpec(
+        nrows=1,
+        ncols=3,
+        width_ratios=[1.2, 6, 0.25],  # controls | image | colorbar
+        wspace=0.05,
+        figure=fig
+        )
+
+    # --- Sliders for vmin/vmax ---
+    ax_range = plt.axes([0.25, 0.05, 0.5, 0.035])
+    s_range = RangeSlider(
+        ax=ax_range,
+        label='vmin/vmax',
+        valmin=np.nanpercentile(first_data, 1),
+        valmax=np.nanpercentile(first_data, 99.9),
+        valinit=(kwargs['vmin'], kwargs['vmax']),
+        )
+
     data = read_fits_data(fname, ext=ext)
 
     header = read_fits_header(fname, ext=ext)
@@ -308,6 +330,15 @@ def imageplot(fname, ext=0, title=None, line_profile='drawline',
         wspace=0.05,
         figure=fig
         )
+
+    # --- Radio buttons for stretch ---
+    ax_stretch = fig.add_axes([0.005, 0.55, 0.12, 0.25])
+    stretch_buttons = RadioButtons(ax_stretch, ('linear', 'sqrt', 'log'))
+
+    # --- Radio buttons for colormap ---
+    ax_cmap = fig.add_axes([0.005, 0.25, 0.12, 0.25])
+    cmap_buttons = RadioButtons(ax_cmap, ('gray', 'viridis', 'inferno'))
+
     if use_wcs:
         axs = fig.add_subplot(gs[0, 1], projection=wcs)
         axs.coords[0].set_axislabel('RA')
