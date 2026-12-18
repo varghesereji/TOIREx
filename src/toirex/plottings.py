@@ -307,7 +307,7 @@ def imageplot(fname, ext=0, title=None, line_profile='drawline',
     if line_profile == 'aperture':
         controls += ["Ctrl + Click = select aperture",
                      "Shift + Click = remove aperture",
-                     "r = radial profile of last source"]
+                     "a = radial profile of last source"]
     if n_files > 1:
         controls += ["n = next", "b = back"]
     if controls:
@@ -817,7 +817,7 @@ def select_aperture(fig,
         if event.key is None:
             return
 
-        if event.key.lower() == "r":
+        if event.key.lower() == "a":
             show_profile()
 
     cid_click = fig.canvas.mpl_connect("button_press_event", onclick)
