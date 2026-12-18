@@ -171,15 +171,21 @@ def imageplot(fname, ext=0, title=None, line_profile='drawline',
     interactive mode, line profiles can be drawn or source apertures can
     be selected directly on the image.
 
+    When several files are given, they are shown one a time in the same
+    window: press 'n' for the next file and 'b' to go bach to the previous
+    one (the list wraps around at both ends). The vmin/vmax, stretch,
+    colormap and zoom/pan of the current frame are carried over to the
+    next one.
+
     Parameters
     ----------
-    fname : str or pathlib.Path
-        Path to the FITS image.
+    fname : str, or pathlib.Path, or list of these
+        Path to the FITS image, or a list of paths to browse.
     ext : int, optional
         FITS extension containing the image data. Default is 0.
-    title : str or pathlib.Path, optional
-        Title displayed above the image. If a `Path` object is supplied,
-        only its filename is displayed.
+    title : str or pathlib.Path, or list of these, optional
+        Title displayed above the image, or one title per file. If a
+    `Path` object is supplied, only its filename is displayed.
     line_profile : {'drawline', 'aperture'}, optional
         Interactive mode to enable. ``'drawline'`` enables interactive
         line-profile measurements, while ``'aperture'`` enables
@@ -188,9 +194,9 @@ def imageplot(fname, ext=0, title=None, line_profile='drawline',
         If `True`, query SIMBAD for target information after selecting a
         source in aperture mode. Default is `False`.
     centroid_list : list, optional
-        Initial list of source centroids. Existing apertures are
-        displayed when aperture mode is enabled. If `None`, an empty list
-        is used.
+        Initial list of source centroids for the first file. Existing
+        apertures are displayed when aperture mode is enabled. If `None`,
+        an empty list is used.
     aperture_radii : tuple of float, optional
         Tuple specifying the source aperture radius, background inner
         radius, and background outer radius as
@@ -209,10 +215,11 @@ def imageplot(fname, ext=0, title=None, line_profile='drawline',
 
     Returns
     -------
-    ndarray
+    ndarray or list of ndarray
         Array containing the selected source centroids. If
         ``get_target=True``, additional target information returned by
-        the SIMBAD query is included for each selected source.
+        the SIMBAD query is included for each selected source. When
+        several files are given, a list with one such array per file.
 
     Raises
     ------
