@@ -435,6 +435,10 @@ def imageplot(fname, ext=0, title=None, line_profile='drawline',
         if t is not None:
             ax.set_title(t, loc="left")
 
+        # The old label went away with the old axes
+        current["status"] = None
+        show_status()
+
         if line_profile == 'drawline':
             current["cids"] = [enable_line_profile(fig, ax, data)]
         elif line_profile == 'aperture':
