@@ -339,56 +339,31 @@ def imageplot(fname, ext=0, title=None, line_profile='drawline',
     ax_cmap = fig.add_axes([0.005, 0.25, 0.12, 0.25])
     cmap_buttons = RadioButtons(ax_cmap, ('gray', 'viridis', 'inferno'))
 
-    if use_wcs:
-        axs = fig.add_subplot(gs[0, 1], projection=wcs)
-        axs.coords[0].set_axislabel('RA')
-        axs.coords[1].set_axislabel('Dec')
-    else:
+    # What is shown right now; replaced by load() on 'n' / 'b'
+    current = {"data": None,
+               "ax": None,
+               "im": None,
+               "cax": None,
+               "cids": []}
 
-        axs = fig.add_subplot(gs[0, 1])
-
-    im = axs.imshow(data, **kwargs)
-
-    if title is not None:
-        axs.set_title(title, loc="left")
-
-    # --- Sliders for vmin/vmax ---
-    ax_range = plt.axes([0.25, 0.05, 0.5, 0.035])
-    s_range = RangeSlider(
-        ax=ax_range,
-        label='vmin/vmax',
-        valmin=np.nanpercentile(data, 1),
-        valmax=np.nanpercentile(data, 99.9),
-        valinit=(kwargs['vmin'], kwargs['vmax']),
-        )
-    fig.canvas.draw_idle()
-
-    # --- Radio buttons for stretch ---
-    ax_stretch = fig.add_axes([0.005, 0.55, 0.12, 0.25])
-    stretch_buttons = RadioButtons(ax_stretch, ('linear', 'sqrt', 'log'))
-
-    # --- Radio buttons for colormap ---
-    ax_cmap = fig.add_axes([0.005, 0.25, 0.12, 0.25])
-    cmap_buttons = RadioButtons(ax_cmap, ('gray', 'viridis', 'inferno'))
-
-    # --- Update function ---
-    def update(_):
-        # Stretch type
-        stretch_type = stretch_buttons.value_selected
+    def apply_norm():
         stretch = {
             'linear': LinearStretch(),
             'sqrt': SqrtStretch(),
             'log': LogStretch()
-        }[stretch_type]
-
-        # Colormap
-        cmap = cmap_buttons.value_selected
+        }[stretch_buttons.value_selected]
         vmin, vmax = s_range.val
-        # Apply normalization and redraw
-        norm = ImageNormalize(data, interval=interval, stretch=stretch,
+        norm = ImageNormalize(current["data"],
+                              interval=interval,
+                              stretch=stretch,
                               vmin=vmin, vmax=vmax)
-        im.set_norm(norm)
-        im.set_cmap(cmap)
+        current["im"].set_norm(norm)
+
+    # --- Update function ---
+    def update(_):
+        apply_norm()
+        current["im"].set_cmap(cmap_buttons.value_selected)
+
 
     # --- Connect the widgets ---
     s_range.on_changed(update)
