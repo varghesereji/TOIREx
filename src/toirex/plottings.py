@@ -164,7 +164,7 @@ def imageplot(fname, ext=0, title=None, line_profile='drawline',
               show_plot=True,
               **kwargs):
     """
-    Display a FITS image with interactive visualization tools.
+    Display one or more FITS image with interactive visualization tools.
 
     The displayed image includes controls for adjusting the intensity
     range, image stretch, and colormap. Depending on the selected
