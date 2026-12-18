@@ -364,10 +364,13 @@ def imageplot(fname, ext=0, title=None, line_profile='drawline',
         apply_norm()
         current["im"].set_cmap(cmap_buttons.value_selected)
 
-
     # --- Connect the widgets ---
     s_range.on_changed(update)
+    stretch_buttons.on_clicked(update)
+    cmap_buttons.on_clicked(update)
+    
 
+    
     plt.tight_layout()
 
     cax = fig.add_subplot(gs[0, 2])
