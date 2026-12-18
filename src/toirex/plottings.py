@@ -368,8 +368,75 @@ def imageplot(fname, ext=0, title=None, line_profile='drawline',
     s_range.on_changed(update)
     stretch_buttons.on_clicked(update)
     cmap_buttons.on_clicked(update)
-    
 
+    def load(i):
+        """
+        Draw file ``i`` in the image panel of the same window.
+        """
+        data = read_fits_data(fnames[i], ext=ext)
+        wcs = WCS(read_fits_header(fnames[i], ext=ext))
+        old_ax, old_im = current["ax"], current["im"]
+
+        # Click/key handlers of the previous image must stop firing
+        for cid in current["cids"]:
+            fig.canvas.mpl_disconnect(cid)
+
+        if old_ax is not None:
+            # Remember zoom/pan so the next frame shows the same region
+            xlim, ylim = old_ax.get_xlim(), old_ax.get_ylim()
+            old_ax.remove()
+
+        # A new axes each time, becase each file can have its own nWCS
+        if wcs.is_celestial:
+            ax = fig.add_subplots(gs[0, 1], projection=wcs)
+            ax.coords[0].set_axislabel('RA')
+            ax.coords[1].set_axislabel('Dec')
+        else:
+            ax = fig.add_subplot(gs[0, 1])
+
+        im = ax.imshow(data, **kwargs)
+        current.update(data=data, ax=ax, im=im)
+
+        if old_ax is not None:
+            im.set_cmap(old_im.get_cmap())
+            ax.set_xlim(xlim)
+            ax.set_ylim(ylim)
+
+        lo = min(np.nanpercentile(data, 1), s_range.val[0])
+        hi = max(np.nanpercentile(data, 99.9), s_range.val[1])
+        s_range.valmin, s_range.valmax = lo, hi
+        s_range.ax.set_xlim(lo, hi)
+        apply_norm()
+
+        # A fresh colorbar axes: reusing the old one would keep
+        # every previous image (and its data) alive in memory
+        if current["cax"] is not None:
+            current["cax"].remove()
+        current["cax"] = fig.add_subplot(gs[0, 2])
+        cbar = fig.colorbar(im, cax=current["cax"])
+        cbar.set_label("Counts")
+
+        t = make_title(i)
+        if t is not None:
+            ax.set_title(i, loc="left")
+
+        if line_profile == 'drawline':
+            current["cids"] = [enable_line_profile(fig, ax, data)]
+        elif line_profile == 'aperture':
+            current["cids"] = []
+            select_aperture(fig, ax, data,
+                            radius=radius,
+                            bkgs=(bkg_in, bkg_out),
+                            get_target=get_target,
+                            centroids_list=centroids[i],
+                            cids=current["cids"])
+        else:
+            current["cids"] = []
+
+        # The toolbar's zoom history points at the removed axes
+        if old_ax is not None and fig.canvas.toolbar is not None:
+            fig.canvas.toolbar.update()
+        
     
     plt.tight_layout()
 
