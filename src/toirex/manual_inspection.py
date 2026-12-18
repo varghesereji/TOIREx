@@ -118,12 +118,11 @@ def inspect_frames(fnames, titles, logger, task3=False):
     keys = {"u": "reject"}
     controls = ["u = reject"]
     if task3:
-        keys.update({"U": "reject_all", "t": "always"})
+        keys.update({"U": "reject_all"})
         controls = ["u = reject", "U = reject for all",
-                    "t = always accept", "T = accept all remaining"]
+                    "T = accept all remaining"]
     labels = {"reject": ("REJECTED", "red"),
-              "reject_all": ("REJECTED FOR ALL", "red"),
-              "always": ("ALWAYS ACCEPTED", "green")}
+              "reject_all": ("REJECTED FOR ALL", "red")}
 
     marks = [None] * len(fnames)
     state = {"accept_rest": False}
