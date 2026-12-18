@@ -140,7 +140,9 @@ def inspect_frames(fnames, titles, logger, task3=False):
         return labels.get(marks[i])
 
     print("Keys:", " | ".join(controls), "| n = next | b = back")
-    print("Press a key again to undo it. Unmarked frames are accepted.")
+    unmarked = ("accepted for all science frames" if task 3
+                else "accepted")
+    print(f"Press a key again to undo it. Unmarked frames are {unmarked}.")
     print("Close the window when you are done.")
     imageplot(fnames, titles=titles,
               key_actions=key_actions,
@@ -155,7 +157,7 @@ def inspect_frames(fnames, titles, logger, task3=False):
             print(msg)
             logger.info(msg)
     msg = (f"{marks.count(None)} of {len(marks)} farmes unmarked,"
-           "so accepted")
+           f"so {unmarked}")
     print(msg)
     logger.info(msg)
     if state["accept_rest"]:
