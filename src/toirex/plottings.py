@@ -686,7 +686,7 @@ def select_aperture(fig,
 
         if not centroids_list:
             return
-        points = np.asarray(centroids_list)[:, :2]
+        points = np.asarray([c[:2] for c in centroids_list], dtype=float)
 
         distances = np.sqrt(
             (points[:, 0] - ydata)**2 +
