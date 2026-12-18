@@ -75,6 +75,96 @@ def making_title_for_frame(fname, dirname, config):
     return title_str
 
 
+def inspect_frames(fnames, titles, logger, task3=False):
+    """
+    Show frames one at a time in one window and let the user mark them.
+
+    The user moves between frames with 'n' / 'b' and marks frames with
+    the keys below; pressing the same key again removes the mark. A
+    marked frame shows its mark as a label on the image. Unmarked frames
+    are accepted. A summary of the marks is printed and logged when the
+    window is closed.
+
+    Keys:
+
+    - ``u`` : reject the frame.
+    - ``U`` (Shiftu, ``task3`` only) : reject the frame for all the
+      remaining science frames of the group (``ra``).
+    - ``t`` (``task3`` only) : always accept the frame (``aa``).
+    - ``T`` (Shiftt, ``task3`` only) : close the window and accept every
+      frame of the remaining science frames of the group (``acceptall``).
+
+    Parameters
+    ----------
+    fnames : list of str or pathlib.Path
+        FITS files to inspect.
+    titles : list of str
+        Plot title of each file.
+    logger : logging.Logger
+        Logger that receives the summary.
+    task3 : bool, optional
+        If True, enable the Task 3 keys ``U``, ``t`` and ``T``.
+        Default is False.
+
+    Returns
+    -------
+    marks : list of str or None
+        One entry per file: None (unmarked, i.e. accepted) or ``"reject"``,
+        and with ``task3`` also ``"reject_all"`` or ``"always"``.
+    accept_rest : bool
+        True if the user pressed 'T'.
+    """
+    keys = {"u": "reject"}
+    controls = ["u = reject"]
+    if task3:
+        keys.update({"U": "reject_all", "t": "always"})
+        controls = ["u = reject", "U = reject for all",
+                    "t = always accept", "T = accept all remaining"]
+    labels = {"reject": ("REJECTED", "red"),
+              "reject_all": ("REJECTED FOR ALL", "red"),
+              "always": ("ALWAYS ACCEPTED", "green")}
+
+    marks = [None] * len(fnames)
+    state = {"accept_rest": False}
+
+    def key_actions(key, i):
+        if key in keys:
+            marks[i] = None if marks[i] == keys[key] else keys[key]
+            return "refresh"
+        if task3 and key == "T":
+            state["accept_rest"] = True
+            return "close"
+        return None
+
+    def frame_status(i):
+        return labels.get(marks[i])
+
+    print("Keys:", " | ".join(controls), "| n = next | b = back")
+    print("Press a key again to undo it. Unmarked frames are accepted.")
+    print("Close the window when you are done.")
+    imageplot(fnames, titles=titles,
+              key_actions=key_actions,
+              frame_status=frame_status,
+              extra_controls=controls)
+
+    names = [Path(f).name for f in fnames]
+    for mark, (label, _) in labels.items():
+        chosen = [n for n, m in zip(names, marks) if m == mark]
+        if chosen:
+            msg = f"{label.capitalize()} ({len(chosen)}): {', '.join(chosen)}"
+            print(msg)
+            logger.info(msg)
+    msg = (f"{marks.count(None)} of {len(marks)} farmes unmarked,"
+           "so accepted")
+    print(msg)
+    logger.info(msg)
+    if state["accept_rest"]:
+        msg = "User pressed 'T': accepting all remaining frames."
+        print(msg)
+        logger.info(msg)
+    return marks, state["accept_rest"]
+
+
 # Inspection
 
 
