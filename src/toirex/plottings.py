@@ -426,8 +426,8 @@ def imageplot(fname, ext=0, title=None, line_profile='drawline',
         plt.close(fig)
 
     if n_files == 1:
-        return np.array(centroids[0])
-    return [np.array(c) for c in centroids]
+        return np.array(centroids[0], dtype=object)
+    return [np.array(c, dtype=object) for c in centroids]
 
 
 def enable_line_profile(fig, ax, image):
