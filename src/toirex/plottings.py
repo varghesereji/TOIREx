@@ -930,7 +930,23 @@ def connect_navigation(fig, n_files, load):
     called.
     """
 
-    
+    if n_files < 2:
+        return
+
+    nav_keys = {"n": +1, "b": -1}
+    state = {"index": 0}
+
+    def on_key(event):
+        step = nav_keys.get(event.key)
+        if step is None:
+            return
+        state["index"] = (state["index"] + step) % n_files
+        load(state["index"])
+        fig.canvas.draw_idle()
+
+    fig.canvas.mpl_connect("key_press_event", on_key)
+
+
 def plot_main():
     parser = argparse.ArgumentParser(
         description="Plotting the fits frame")
