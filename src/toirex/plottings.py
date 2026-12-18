@@ -235,6 +235,22 @@ def imageplot(fname, ext=0, title=None, line_profile='drawline',
     - **Ctrl + Left Click** : Add a source after centroid refinement.
     - **Shift + Left Click** : Remove the nearest selected source.
     """
+    fnames = list(fname) if isinstance(fname, (list, tuple)) else [fname]
+    n_files = len(fnames)
+
+    if line_profile == 'aperture':
+        if len(aperture_radii) != 3:
+            raise ValueError(
+                "'aperture_radii' must contain "
+                "(source_radius, bkg_inner, bkg_outer)."
+                )
+        radius, bkg_in, bkg_out = aperture_radii
+        if not (radius < bkg_in < bkg_out):
+            raise ValueError(
+                "Expected source_radius < bkg_inner < bkg_outer."
+                )
+    
+
     data = read_fits_data(fname, ext=ext)
 
     header = read_fits_header(fname, ext=ext)
