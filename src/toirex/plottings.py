@@ -254,6 +254,22 @@ def imageplot(fname, ext=0, title=None, line_profile='drawline',
     if centroid_list is not None:
         centroids[0] = centroid_list
 
+    def make_title(i):
+        t = title[i] if isinstance(title, (list, tuple)) else title
+        if isinstance(t, Path):
+            t = t.name
+        if n_files > 1:
+            t = f"[{i + 1} / {n_files}] {t or Path(fnames[i]).name}"
+            t += "    (n = next, b = back)"
+        if line_profile == "aperture":
+            t = "" if t is None else t
+            t += "\n Press Ctrl and click on apertures to select them"
+            t += "\n Press Shift and click to remove selected apertures"
+            t += "\n Press 'r' to view the radial profile of the"
+            t += " last selected source."
+        return t
+
+
     data = read_fits_data(fname, ext=ext)
 
     header = read_fits_header(fname, ext=ext)
