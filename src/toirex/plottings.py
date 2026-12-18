@@ -461,6 +461,19 @@ def imageplot(fname, ext=0, title=None, line_profile='drawline',
 
     connect_navigation(fig, n_files, load)
 
+    if key_actions is not None:
+        def on_action_key(event):
+            if event.key is None:
+                return
+            result = key_actions(event.key, current["index"])
+            if result == "close":
+                plt.close(fig)
+            elif result:
+                show_status()
+                fig.canvas.draw_idle()
+
+        fig.canvas.mpl_connect("key_press_event", on_action_key)
+
     if show_plot:
         plt.show()
     if save_plot is not None:
