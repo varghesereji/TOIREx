@@ -921,6 +921,16 @@ def plot_arrays(wl_array, flux_array, title=None,
         return fig, axs
 
 
+def connect_navigation(fig, n_files, load):
+    """
+    Make 'n'/'b' on ``fig`` call ``load(i)`` to draw the next / previous
+    file in the same window. The list wraps around: 'n' to the last file
+    goes to the first, 'b' on the first goes to the last. Does nothing
+    when there is only one file. ``load(0)`` must already have been
+    called.
+    """
+
+    
 def plot_main():
     parser = argparse.ArgumentParser(
         description="Plotting the fits frame")
