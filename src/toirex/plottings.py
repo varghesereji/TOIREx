@@ -171,8 +171,8 @@ def imageplot(fname, ext=0, title=None, line_profile='drawline',
     interactive mode, line profiles can be drawn or source apertures can
     be selected directly on the image.
 
-    When several files are given, they are shown one a time in the same
-    window: press 'n' for the next file and 'b' to go bach to the previous
+    When several files are given, they are shown one at a time in the same
+    window: press 'n' for the next file and 'b' to go back to the previous
     one (the list wraps around at both ends). The vmin/vmax, stretch,
     colormap and zoom/pan of the current frame are carried over to the
     next one.
@@ -185,7 +185,7 @@ def imageplot(fname, ext=0, title=None, line_profile='drawline',
         FITS extension containing the image data. Default is 0.
     title : str or pathlib.Path, or list of these, optional
         Title displayed above the image, or one title per file. If a
-    `Path` object is supplied, only its filename is displayed.
+       `Path` object is supplied, only its filename is displayed.
     line_profile : {'drawline', 'aperture'}, optional
         Interactive mode to enable. ``'drawline'`` enables interactive
         line-profile measurements, while ``'aperture'`` enables
@@ -301,36 +301,6 @@ def imageplot(fname, ext=0, title=None, line_profile='drawline',
         valinit=(kwargs['vmin'], kwargs['vmax']),
         )
 
-    data = read_fits_data(fname, ext=ext)
-
-    header = read_fits_header(fname, ext=ext)
-    wcs = WCS(header)
-    if wcs.is_celestial:
-        use_wcs = True
-    else:
-        use_wcs = False
-
-    if "vmin" not in kwargs:
-        kwargs["vmin"] = np.nanmean(data) - 2.0 * (np.nanstd(data))
-    if "vmax" not in kwargs:
-        kwargs["vmax"] = np.nanmean(data) + 2.0 * (np.nanstd(data))
-    if "origin" not in kwargs:
-        kwargs["origin"] = "lower"
-    if "cmap" not in kwargs:
-        kwargs["cmap"] = "gray"
-
-    # --- Initial normalization ---
-    interval = ZScaleInterval()
-
-    fig = plt.figure(figsize=(9, 9))
-    gs = GridSpec(
-        nrows=1,
-        ncols=3,
-        width_ratios=[1.2, 6, 0.25],  # controls | image | colorbar
-        wspace=0.05,
-        figure=fig
-        )
-
     # --- Radio buttons for stretch ---
     ax_stretch = fig.add_axes([0.005, 0.55, 0.12, 0.25])
     stretch_buttons = RadioButtons(ax_stretch, ('linear', 'sqrt', 'log'))
@@ -386,9 +356,9 @@ def imageplot(fname, ext=0, title=None, line_profile='drawline',
             xlim, ylim = old_ax.get_xlim(), old_ax.get_ylim()
             old_ax.remove()
 
-        # A new axes each time, becase each file can have its own nWCS
+        # A new axes each time, because each file can have its own WCS
         if wcs.is_celestial:
-            ax = fig.add_subplots(gs[0, 1], projection=wcs)
+            ax = fig.add_subplot(gs[0, 1], projection=wcs)
             ax.coords[0].set_axislabel('RA')
             ax.coords[1].set_axislabel('Dec')
         else:
@@ -418,7 +388,7 @@ def imageplot(fname, ext=0, title=None, line_profile='drawline',
 
         t = make_title(i)
         if t is not None:
-            ax.set_title(i, loc="left")
+            ax.set_title(t, loc="left")
 
         if line_profile == 'drawline':
             current["cids"] = [enable_line_profile(fig, ax, data)]
@@ -509,7 +479,7 @@ def enable_line_profile(fig, ax, image):
 
             line_coords = []  # Reset for next line
 
-    # Return the connectioin id so the caller can disconnect it
+    # Return the connection id so the caller can disconnect it
     return fig.canvas.mpl_connect("button_press_event", onclick)
 
 
@@ -864,7 +834,7 @@ def specplot(fname, ext=0, wlext=1, title=None, **kwargs):
     if n_files == 1:
         flux = read_fits_data(fnames[0], ext=ext)
         wl = read_fits_data(fnames[0], ext=wlext)
-        plot_arrays(wl, flux, title=title, **kwargs)
+        plot_arrays(wl, flux, title=pick_title[0], **kwargs)
         return
 
     fig = plt.figure()
@@ -877,7 +847,7 @@ def specplot(fname, ext=0, wlext=1, title=None, **kwargs):
         wl = read_fits_data(fnames[i], ext=wlext)
         n = len(wl)
         ncols = 1 if n <= 5 else 2
-        nrows = int(np.celi(n / ncols))
+        nrows = int(np.ceil(n / ncols))
         if not fig.axes:  # first file: size the window once
             fig.set_size_inches(6 * ncols, 3 * nrows)
         fig.clf()
