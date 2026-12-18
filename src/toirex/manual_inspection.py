@@ -82,16 +82,17 @@ def inspect_frames(fnames, titles, logger, task3=False):
     The user moves between frames with 'n' / 'b' and marks frames with
     the keys below; pressing the same key again removes the mark. A
     marked frame shows its mark as a label on the image. Unmarked frames
-    are accepted. A summary of the marks is printed and logged when the
-    window is closed.
+    are accepted; with ``task3`` they are accepted for all the remaining
+    science frames of the group (``aa``) and are not shown again. A
+    summary of the marks is printed and logged when the window is closed.
 
     Keys:
 
-    - ``u`` : reject the frame.
-    - ``U`` (Shiftu, ``task3`` only) : reject the frame for all the
+    - ``u`` : reject the frame (with ``task3``: for this science frame
+      only, ``r``).
+    - ``U`` (Shift+u, ``task3`` only) : reject the frame for all the
       remaining science frames of the group (``ra``).
-    - ``t`` (``task3`` only) : always accept the frame (``aa``).
-    - ``T`` (Shiftt, ``task3`` only) : close the window and accept every
+    - ``T`` (Shift+t, ``task3`` only) : close the window and accept every
       frame of the remaining science frames of the group (``acceptall``).
 
     Parameters
@@ -103,14 +104,14 @@ def inspect_frames(fnames, titles, logger, task3=False):
     logger : logging.Logger
         Logger that receives the summary.
     task3 : bool, optional
-        If True, enable the Task 3 keys ``U``, ``t`` and ``T``.
+        If True, enable the Task 3 keys ``U`` and ``T``.
         Default is False.
 
     Returns
     -------
     marks : list of str or None
         One entry per file: None (unmarked, i.e. accepted) or ``"reject"``,
-        and with ``task3`` also ``"reject_all"`` or ``"always"``.
+        and with ``task3`` also ``"reject_all"``.
     accept_rest : bool
         True if the user pressed 'T'.
     """
