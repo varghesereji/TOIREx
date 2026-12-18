@@ -260,6 +260,8 @@ def imageplot(fname, ext=0, title=None, line_profile='drawline',
             t = t.name
         if n_files > 1:
             t = f"[{i + 1} / {n_files}] {t or Path(fnames[i]).name}"
+        if t is not None:
+            t += f" (ext {ext})"
         return t
 
     first_data = read_fits_data(fnames[0], ext=ext)
@@ -836,10 +838,14 @@ def specplot(fname, ext=0, wlext=1, title=None, **kwargs):
     def pick_title(i):
         return title[i] if isinstance(title, (list, tuple)) else title
 
+    ext_label = f"(ext {ext}, wl ext {wlext})"
+
     if n_files == 1:
         flux = read_fits_data(fnames[0], ext=ext)
         wl = read_fits_data(fnames[0], ext=wlext)
-        plot_arrays(wl, flux, title=pick_title(0), **kwargs)
+        t = pick_title(0)
+        plot_arrays(wl, flux, title=None if t is None else f"{t} {ext_label}",
+                    **kwargs)
         return
 
     fig = plt.figure()
@@ -857,7 +863,8 @@ def specplot(fname, ext=0, wlext=1, title=None, **kwargs):
             fig.set_size_inches(6 * ncols, 3 * nrows)
         fig.clf()
         axs = np.atleast_1d(fig.subplots(nrows, ncols)).ravel()
-        t = f"[{i + 1} / {n_files}] {pick_title(i) or Path(fnames[i]).name}"
+        t = (f"[{i + 1} / {n_files}] {pick_title(i) or Path(fnames[i]).name}"
+             f"  {ext_label}")
         plot_arrays(wl, flux, title=t, fig_axs=(fig, axs), show=False,
                     **kwargs)
         # fig.clf() removed the help line, so draw it again and leave
