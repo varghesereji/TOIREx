@@ -855,9 +855,40 @@ def select_aperture(fig,
 
 
 def specplot(fname, ext=0, wlext=1, title=None, **kwargs):
-    flux = read_fits_data(fname, ext=ext)
-    wl = read_fits_data(fname, ext=wlext)
-    plot_arrays(wl, flux, title=title, **kwargs)
+    fnames = list(fname) if isinstance(fname, (list, tuple)) else [fname]
+    n_files = len(fnames)
+
+    def pick_title(i):
+        return title[i] if isinstance(title, (list, tuple)) else title
+
+    if n_files == 1:
+        flux = read_fits_data(fnames[0], ext=ext)
+        wl = read_fits_data(fnames[0], ext=wlext)
+        plot_arrays(wl, flux, title=title, **kwargs)
+        return
+
+    fig = plt.figure()
+
+    def load(i):
+        """
+        Redraw the same window with the spectra of file ``i``.
+        """
+        flux = read_fits_data(fnames[i], ext=ext)
+        wl = read_fits_data(fnames[i], ext=wlext)
+        n = len(wl)
+        ncols = 1 if n <= 5 else 2
+        nrows = int(np.celi(n / ncols))
+        if not fig.axes:  # first file: size the window once
+            fig.set_size_inches(6 * ncols, 3 * nrows)
+        fig.clf()
+        axs = np.atleast_1d(fig.subplots(nrows, ncols)).ravel()
+        t = (f"[{i + 1} / {n_files}] {pick_title(i) or Path(fnames[i]).name}"
+             "     (n = next, b = back)")
+        plot_arrays(wl, flux, title=t, fig_axs=(fig, axs), show=False,
+                    **kwargs)
+    load(0)
+    connect_navigation(fig, n_files, load)
+    plt.show()
 
 
 def plot_arrays(wl_array, flux_array, title=None,
