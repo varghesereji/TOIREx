@@ -436,43 +436,11 @@ def imageplot(fname, ext=0, title=None, line_profile='drawline',
         # The toolbar's zoom history points at the removed axes
         if old_ax is not None and fig.canvas.toolbar is not None:
             fig.canvas.toolbar.update()
-        
-    
+
+    load(0)
     plt.tight_layout()
 
-    cax = fig.add_subplot(gs[0, 2])
-    cbar = fig.colorbar(im, cax=cax)
-    cbar.set_label("Counts")
-    # centroid_list = None
-    if line_profile == 'drawline':
-        enable_line_profile(fig, axs, data)
-    elif line_profile == 'aperture':
-        if isinstance(title, Path):
-            title = title.name
-        title = title + "\n Press Ctrl and click on apertures to select them"
-        title += "\n Press Shift and click to remove selected apertures"
-        title += "\n Press 'r' to view the radial profile of the"
-        title += " last selected source."
-        axs.set_title(title, loc="left")
-        if len(aperture_radii) != 3:
-
-            raise ValueError(
-                "'aperture_radii' must contain "
-                "(source_radius, bkg_inner, bkg_outer)."
-            )
-
-        radius, bkg_in, bkg_out = aperture_radii
-
-        if not (radius < bkg_in < bkg_out):
-            raise ValueError(
-                "Expected source_radius < bkg_inner < bkg_outer."
-            )
-
-        centroid_list = select_aperture(fig, axs, data,
-                                        radius=radius,
-                                        bkgs=(bkg_in, bkg_out),
-                                        get_target=get_target,
-                                        centroids_list=centroid_list)
+    connect_navigation(fig, n_files, load)
 
     if show_plot:
         plt.show()
@@ -483,7 +451,9 @@ def imageplot(fname, ext=0, title=None, line_profile='drawline',
     if not show_plot:
         plt.close(fig)
 
-    return np.array(centroid_list)
+    if n_files == 1:
+        return np.array(centroids[0])
+    return [np.array(c) for c in centroids]
 
 
 def enable_line_profile(fig, ax, image):
