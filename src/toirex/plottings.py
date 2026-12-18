@@ -164,22 +164,28 @@ def imageplot(fname, ext=0, title=None, line_profile='drawline',
               show_plot=True,
               **kwargs):
     """
-    Display a FITS image with interactive visualization tools.
+    Display one or more FITS image with interactive visualization tools.
 
     The displayed image includes controls for adjusting the intensity
     range, image stretch, and colormap. Depending on the selected
     interactive mode, line profiles can be drawn or source apertures can
     be selected directly on the image.
 
+    When several files are given, they are shown one at a time in the same
+    window: press 'n' for the next file and 'b' to go back to the previous
+    one (the list wraps around at both ends). The vmin/vmax, stretch,
+    colormap and zoom/pan of the current frame are carried over to the
+    next one.
+
     Parameters
     ----------
-    fname : str or pathlib.Path
-        Path to the FITS image.
+    fname : str, or pathlib.Path, or list of these
+        Path to the FITS image, or a list of paths to browse.
     ext : int, optional
         FITS extension containing the image data. Default is 0.
-    title : str or pathlib.Path, optional
-        Title displayed above the image. If a `Path` object is supplied,
-        only its filename is displayed.
+    title : str or pathlib.Path, or list of these, optional
+        Title displayed above the image, or one title per file. If a
+        `Path` object is supplied, only its filename is displayed.
     line_profile : {'drawline', 'aperture'}, optional
         Interactive mode to enable. ``'drawline'`` enables interactive
         line-profile measurements, while ``'aperture'`` enables
@@ -188,9 +194,9 @@ def imageplot(fname, ext=0, title=None, line_profile='drawline',
         If `True`, query SIMBAD for target information after selecting a
         source in aperture mode. Default is `False`.
     centroid_list : list, optional
-        Initial list of source centroids. Existing apertures are
-        displayed when aperture mode is enabled. If `None`, an empty list
-        is used.
+        Initial list of source centroids for the first file. Existing
+        apertures are displayed when aperture mode is enabled. If `None`,
+        an empty list is used.
     aperture_radii : tuple of float, optional
         Tuple specifying the source aperture radius, background inner
         radius, and background outer radius as
@@ -200,7 +206,7 @@ def imageplot(fname, ext=0, title=None, line_profile='drawline',
         Filename to save the displayed figure. If `None`, the figure is
         not saved. Default is `None`.
     show_plot : bool, optional
-        If `True`, display the detected sources overlaid on the image.
+        If `True`, display the winow sources overlaid on the image.
         Default is `True`.
 
     **kwargs
@@ -209,10 +215,11 @@ def imageplot(fname, ext=0, title=None, line_profile='drawline',
 
     Returns
     -------
-    ndarray
+    ndarray or list of ndarray
         Array containing the selected source centroids. If
         ``get_target=True``, additional target information returned by
-        the SIMBAD query is included for each selected source.
+        the SIMBAD query is included for each selected source. When
+        several files are given, a list with one such array per file.
 
     Raises
     ------
@@ -228,19 +235,41 @@ def imageplot(fname, ext=0, title=None, line_profile='drawline',
     - **Ctrl + Left Click** : Add a source after centroid refinement.
     - **Shift + Left Click** : Remove the nearest selected source.
     """
-    data = read_fits_data(fname, ext=ext)
+    fnames = list(fname) if isinstance(fname, (list, tuple)) else [fname]
+    n_files = len(fnames)
 
-    header = read_fits_header(fname, ext=ext)
-    wcs = WCS(header)
-    if wcs.is_celestial:
-        use_wcs = True
-    else:
-        use_wcs = False
+    if line_profile == 'aperture':
+        if len(aperture_radii) != 3:
+            raise ValueError(
+                "'aperture_radii' must contain "
+                "(source_radius, bkg_inner, bkg_outer)."
+                )
+        radius, bkg_in, bkg_out = aperture_radii
+        if not (radius < bkg_in < bkg_out):
+            raise ValueError(
+                "Expected source_radius < bkg_inner < bkg_outer."
+                )
+    # One list of selected apertures per file, kept while browsing
+    centroids = [[] for _ in fnames]
+    if centroid_list is not None:
+        centroids[0] = centroid_list
 
-    if "vmin" not in kwargs:
-        kwargs["vmin"] = np.nanmean(data) - 2.0 * (np.nanstd(data))
-    if "vmax" not in kwargs:
-        kwargs["vmax"] = np.nanmean(data) + 2.0 * (np.nanstd(data))
+    def make_title(i):
+        t = title[i] if isinstance(title, (list, tuple)) else title
+        if isinstance(t, Path):
+            t = t.name
+        if n_files > 1:
+            t = f"[{i + 1} / {n_files}] {t or Path(fnames[i]).name}"
+        if t is not None:
+            t += f" (ext {ext})"
+        return t
+
+    first_data = read_fits_data(fnames[0], ext=ext)
+    # Starting limits from ZScale (as in ds9/IRAF); a vmin/vmax passed
+    # in by the caller still takes priority
+    z_lo, z_hi = ZScaleInterval().get_limits(first_data)
+    kwargs.setdefault("vmin", z_lo)
+    kwargs.setdefault("vmax", z_hi)
     if "origin" not in kwargs:
         kwargs["origin"] = "lower"
     if "cmap" not in kwargs:
@@ -257,29 +286,16 @@ def imageplot(fname, ext=0, title=None, line_profile='drawline',
         wspace=0.05,
         figure=fig
         )
-    if use_wcs:
-        axs = fig.add_subplot(gs[0, 1], projection=wcs)
-        axs.coords[0].set_axislabel('RA')
-        axs.coords[1].set_axislabel('Dec')
-    else:
-
-        axs = fig.add_subplot(gs[0, 1])
-
-    im = axs.imshow(data, **kwargs)
-
-    if title is not None:
-        axs.set_title(title, loc="left")
 
     # --- Sliders for vmin/vmax ---
     ax_range = plt.axes([0.25, 0.05, 0.5, 0.035])
     s_range = RangeSlider(
         ax=ax_range,
         label='vmin/vmax',
-        valmin=np.nanpercentile(data, 1),
-        valmax=np.nanpercentile(data, 99.9),
+        valmin=np.nanpercentile(first_data, 1),
+        valmax=np.nanpercentile(first_data, 99.9),
         valinit=(kwargs['vmin'], kwargs['vmax']),
         )
-    fig.canvas.draw_idle()
 
     # --- Radio buttons for stretch ---
     ax_stretch = fig.add_axes([0.005, 0.55, 0.12, 0.25])
@@ -289,63 +305,119 @@ def imageplot(fname, ext=0, title=None, line_profile='drawline',
     ax_cmap = fig.add_axes([0.005, 0.25, 0.12, 0.25])
     cmap_buttons = RadioButtons(ax_cmap, ('gray', 'viridis', 'inferno'))
 
-    # --- Update function ---
-    def update(_):
-        # Stretch type
-        stretch_type = stretch_buttons.value_selected
+    # --- Controls help at the bottom, like the dither aligner ---
+    controls = []
+    if line_profile == 'aperture':
+        controls += ["Ctrl + Click = select aperture",
+                     "Shift + Click = remove aperture",
+                     "a = radial profile of last source"]
+    if n_files > 1:
+        controls += ["n = next", "b = back"]
+    if controls:
+        fig.text(0.5, 0.01, " | ".join(controls), ha="center", fontsize=9)
+
+    # What is shown right now; replaced by load() on 'n' / 'b'
+    current = {"data": None,
+               "ax": None,
+               "im": None,
+               "cax": None,
+               "cids": []}
+
+    def apply_norm():
         stretch = {
             'linear': LinearStretch(),
             'sqrt': SqrtStretch(),
             'log': LogStretch()
-        }[stretch_type]
-
-        # Colormap
-        cmap = cmap_buttons.value_selected
+        }[stretch_buttons.value_selected]
         vmin, vmax = s_range.val
-        # Apply normalization and redraw
-        norm = ImageNormalize(data, interval=interval, stretch=stretch,
+        norm = ImageNormalize(current["data"],
+                              interval=interval,
+                              stretch=stretch,
                               vmin=vmin, vmax=vmax)
-        im.set_norm(norm)
-        im.set_cmap(cmap)
+        current["im"].set_norm(norm)
+
+    # --- Update function ---
+    def update(_):
+        apply_norm()
+        current["im"].set_cmap(cmap_buttons.value_selected)
 
     # --- Connect the widgets ---
     s_range.on_changed(update)
+    stretch_buttons.on_clicked(update)
+    cmap_buttons.on_clicked(update)
 
+    def load(i):
+        """
+        Draw file ``i`` in the image panel of the same window.
+        """
+        data = first_data if i == 0 else read_fits_data(fnames[i], ext=ext)
+        wcs = WCS(read_fits_header(fnames[i], ext=ext))
+        old_ax, old_im = current["ax"], current["im"]
+
+        # Click/key handlers of the previous image must stop firing
+        for cid in current["cids"]:
+            fig.canvas.mpl_disconnect(cid)
+
+        if old_ax is not None:
+            # Remember zoom/pan so the next frame shows the same region
+            xlim, ylim = old_ax.get_xlim(), old_ax.get_ylim()
+            old_ax.remove()
+
+        # A new axes each time, because each file can have its own WCS
+        if wcs.is_celestial:
+            ax = fig.add_subplot(gs[0, 1], projection=wcs)
+            ax.coords[0].set_axislabel('RA')
+            ax.coords[1].set_axislabel('Dec')
+        else:
+            ax = fig.add_subplot(gs[0, 1])
+
+        im = ax.imshow(data, **kwargs)
+        current.update(data=data, ax=ax, im=im)
+
+        if old_ax is not None:
+            im.set_cmap(old_im.get_cmap())
+            ax.set_xlim(xlim)
+            ax.set_ylim(ylim)
+
+        lo = min(np.nanpercentile(data, 1), s_range.val[0])
+        hi = max(np.nanpercentile(data, 99.9), s_range.val[1])
+        s_range.valmin, s_range.valmax = lo, hi
+        s_range.ax.set_xlim(lo, hi)
+        apply_norm()
+
+        # A fresh colorbar axes: reusing the old one would keep
+        # every previous image (and its data) alive in memory
+        if current["cax"] is not None:
+            current["cax"].remove()
+        current["cax"] = fig.add_subplot(gs[0, 2])
+        cbar = fig.colorbar(im, cax=current["cax"])
+        cbar.set_label("Counts")
+
+        t = make_title(i)
+        if t is not None:
+            ax.set_title(t, loc="left")
+
+        if line_profile == 'drawline':
+            current["cids"] = [enable_line_profile(fig, ax, data)]
+        elif line_profile == 'aperture':
+            current["cids"] = []
+            select_aperture(fig, ax, data,
+                            radius=radius,
+                            bkgs=(bkg_in, bkg_out),
+                            get_target=get_target,
+                            centroids_list=centroids[i],
+                            cids=current["cids"])
+        else:
+            current["cids"] = []
+
+        # The toolbar's zoom history points at the removed axes
+        if old_ax is not None and fig.canvas.toolbar is not None:
+            fig.canvas.toolbar.update()
+
+    load(0)
     plt.tight_layout()
 
-    cax = fig.add_subplot(gs[0, 2])
-    cbar = fig.colorbar(im, cax=cax)
-    cbar.set_label("Counts")
-    # centroid_list = None
-    if line_profile == 'drawline':
-        enable_line_profile(fig, axs, data)
-    elif line_profile == 'aperture':
-        if isinstance(title, Path):
-            title = title.name
-        title = title + "\n Press Ctrl and click on apertures to select them"
-        title += "\n Press Shift and click to remove selected apertures"
-        title += "\n Press 'r' to view the radial profile of the"
-        title += " last selected source."
-        axs.set_title(title, loc="left")
-        if len(aperture_radii) != 3:
-
-            raise ValueError(
-                "'aperture_radii' must contain "
-                "(source_radius, bkg_inner, bkg_outer)."
-            )
-
-        radius, bkg_in, bkg_out = aperture_radii
-
-        if not (radius < bkg_in < bkg_out):
-            raise ValueError(
-                "Expected source_radius < bkg_inner < bkg_outer."
-            )
-
-        centroid_list = select_aperture(fig, axs, data,
-                                        radius=radius,
-                                        bkgs=(bkg_in, bkg_out),
-                                        get_target=get_target,
-                                        centroids_list=centroid_list)
+    connect_navigation(fig, n_files, load)
 
     if show_plot:
         plt.show()
@@ -356,7 +428,16 @@ def imageplot(fname, ext=0, title=None, line_profile='drawline',
     if not show_plot:
         plt.close(fig)
 
-    return np.array(centroid_list)
+    def to_array(rows):
+        # Coordinate-only rows: let NumPy infer the numeric dtype, as before,
+        # so callers like targetfind_manual can pass them to photutils.
+        # Rows with SIMBAD metadata mix strings and numbers: keep as objects.
+        has_meta = any(len(row) > 2 for row in rows)
+        return np.array(rows, dtype=object if has_meta else None)
+
+    if n_files == 1:
+        return to_array(centroids[0])
+    return [to_array(c) for c in centroids]
 
 
 def enable_line_profile(fig, ax, image):
@@ -412,7 +493,8 @@ def enable_line_profile(fig, ax, image):
 
             line_coords = []  # Reset for next line
 
-    fig.canvas.mpl_connect("button_press_event", onclick)
+    # Return the connection id so the caller can disconnect it
+    return fig.canvas.mpl_connect("button_press_event", onclick)
 
 
 def mark_source(ax, center,
@@ -488,7 +570,8 @@ def select_aperture(fig,
                     radius=10,
                     bkgs=(15, 20),
                     get_target=False,
-                    centroids_list=None):
+                    centroids_list=None,
+                    cids=None):
     """
     Interactively select source apertures on an image.
 
@@ -520,6 +603,9 @@ def select_aperture(fig,
         Initial list of source centroids. Each element must contain at
         least the source coordinates as ``[y, x]``. If `None`, an empty
         list is created.
+    cids: list, optional
+        If given, the ids of the event connections made here are appended
+        to it, so the caller can disconnect them later.
 
     Returns
     -------
@@ -610,7 +696,7 @@ def select_aperture(fig,
 
         if not centroids_list:
             return
-        points = np.asarray(centroids_list)[:, :2]
+        points = np.asarray([c[:2] for c in centroids_list], dtype=float)
 
         distances = np.sqrt(
             (points[:, 0] - ydata)**2 +
@@ -741,19 +827,60 @@ def select_aperture(fig,
         if event.key is None:
             return
 
-        if event.key.lower() == "r":
+        if event.key.lower() == "a":
             show_profile()
 
-    fig.canvas.mpl_connect("button_press_event", onclick)
-    fig.canvas.mpl_connect("key_press_event", onkeypress)
+    cid_click = fig.canvas.mpl_connect("button_press_event", onclick)
+    cid_key = fig.canvas.mpl_connect("key_press_event", onkeypress)
+    if cids is not None:
+        cids.extend([cid_click, cid_key])
 
     return centroids_list
 
 
 def specplot(fname, ext=0, wlext=1, title=None, **kwargs):
-    flux = read_fits_data(fname, ext=ext)
-    wl = read_fits_data(fname, ext=wlext)
-    plot_arrays(wl, flux, title=title, **kwargs)
+    fnames = list(fname) if isinstance(fname, (list, tuple)) else [fname]
+    n_files = len(fnames)
+
+    def pick_title(i):
+        return title[i] if isinstance(title, (list, tuple)) else title
+
+    ext_label = f"(ext {ext}, wl ext {wlext})"
+
+    if n_files == 1:
+        flux = read_fits_data(fnames[0], ext=ext)
+        wl = read_fits_data(fnames[0], ext=wlext)
+        t = pick_title(0)
+        plot_arrays(wl, flux, title=None if t is None else f"{t} {ext_label}",
+                    **kwargs)
+        return
+
+    fig = plt.figure()
+
+    def load(i):
+        """
+        Redraw the same window with the spectra of file ``i``.
+        """
+        flux = read_fits_data(fnames[i], ext=ext)
+        wl = read_fits_data(fnames[i], ext=wlext)
+        n = len(wl)
+        ncols = 1 if n <= 5 else 2
+        nrows = int(np.ceil(n / ncols))
+        if not fig.axes:  # first file: size the window once
+            fig.set_size_inches(6 * ncols, 3 * nrows)
+        fig.clf()
+        axs = np.atleast_1d(fig.subplots(nrows, ncols)).ravel()
+        t = (f"[{i + 1} / {n_files}] {pick_title(i) or Path(fnames[i]).name}"
+             f"  {ext_label}")
+        plot_arrays(wl, flux, title=t, fig_axs=(fig, axs), show=False,
+                    **kwargs)
+        # fig.clf() removed the help line, so draw it again and leave
+        # room for it below the plots
+        fig.text(0.5, 0.01, "n = next | b = back", ha="center", fontsize=9)
+        fig.tight_layout(rect=[0, 0.03, 1, 1])
+    load(0)
+    connect_navigation(fig, n_files, load)
+    plt.show()
 
 
 def plot_arrays(wl_array, flux_array, title=None,
@@ -786,10 +913,38 @@ def plot_arrays(wl_array, flux_array, title=None,
         return fig, axs
 
 
+def connect_navigation(fig, n_files, load):
+    """
+    Make 'n'/'b' on ``fig`` call ``load(i)`` to draw the next / previous
+    file in the same window. The list wraps around: 'n' on the last file
+    goes to the first, 'b' on the first goes to the last. Does nothing
+    when there is only one file. ``load(0)`` must already have been
+    called.
+    """
+
+    if n_files < 2:
+        return
+
+    nav_keys = {"n": +1, "b": -1}
+    state = {"index": 0}
+
+    def on_key(event):
+        step = nav_keys.get(event.key)
+        if step is None:
+            return
+        state["index"] = (state["index"] + step) % n_files
+        load(state["index"])
+        fig.canvas.draw_idle()
+
+    fig.canvas.mpl_connect("key_press_event", on_key)
+
+
 def plot_main():
     parser = argparse.ArgumentParser(
-        description="Plotting the fits frame")
-    parser.add_argument("fname", type=str, help="Filename to display")
+        description="Plotting the fits frame(s). With several files, "
+        "press 'n' for the next file and 'b' to go back.")
+    parser.add_argument("fnames", type=str, nargs="+", metavar="fname",
+                        help="Filename(s) to display")
     parser.add_argument("--ext", type=int, help="Extension to display",
                         default=0)
     parser.add_argument("--xext",
@@ -799,15 +954,16 @@ def plot_main():
                         default=None)
     parser.add_argument("--aperture",
                         type=str,
-                        help="Draw line and fit gaussian or select sircular \
+                        help="Draw line and fit gaussian or select circular \
                         aperture (drawline, aperture)",
                         default='drawline')
     args = parser.parse_args()
-    fname = args.fname
+    titles = ["file : " + f for f in args.fnames]
     if args.xext is not None:
-        specplot(fname, args.ext, args.xext, title="file : " + fname)
+        specplot(args.fnames, args.ext, args.xext, title=titles)
     else:
-        imageplot(fname, title="file : " + fname, line_profile=args.aperture)
+        imageplot(args.fnames, ext=args.ext,
+                  title=titles, line_profile=args.aperture)
 
 
 # ======== Manually shifting dithered frames ================= #
@@ -1045,7 +1201,7 @@ def build_aligner(frames,
     except BaseException:
         restore_keymaps(state["old_keymaps"])
 
-        if state["fig"] is not None:
+        if state.get("fig") is not None:
             plt.close(state["fig"])
 
         raise
