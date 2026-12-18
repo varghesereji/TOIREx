@@ -156,7 +156,7 @@ def inspect_frames(fnames, titles, logger, task3=False):
             msg = f"{label.capitalize()} ({len(chosen)}): {', '.join(chosen)}"
             print(msg)
             logger.info(msg)
-    msg = (f"{marks.count(None)} of {len(marks)} farmes unmarked,"
+    msg = (f"{marks.count(None)} of {len(marks)} frames unmarked,"
            f"so {unmarked}")
     print(msg)
     logger.info(msg)
@@ -474,7 +474,7 @@ def manual_inspection_flats(config, dirname, framecat="FLATS"):
             selected_flats = []
 
             # Browse this science frame's flats in one window.
-            # Flats already accepted or rejected for all are now shown again.
+            # Flats already accepted or rejected for all are not shown again.
             browse = not acceptall and config['visual']['FLAT'] == 'Y'
             rejected = set()
             to_show = [t for t in flats_list
