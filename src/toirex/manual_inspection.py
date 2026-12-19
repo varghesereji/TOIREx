@@ -34,6 +34,47 @@ from .dithering import resolve_badpixelmask
 
 # Some helper functions
 
+
+def ask_redo(out_fname, group, config, logger):
+    """
+    Decide whether to (re)make the output file of a group
+
+    Parameters
+    ----------
+    out_fname : str or pathlib.Path
+        Output file of the group.
+    group : str or int
+        Group number, used in the messages.
+    config : dict or configparser.ConfigParser
+        Pipeline configuration; ``config['inits']['MODE']`` is checked.
+    logger : logging.Logger
+        Logger that receives the decision.
+
+    Returns
+    -------
+    bool
+        True if the file does not exist yet or the user answers 'y' to
+        redo it; False if the group should be skipped. Only an explicit
+        'y' (or 'yes') redoes an existing group, so pressing Enter keeps
+        the existing file.
+    """
+    out_fname = Path(out_fname)
+    if not out_fname.is_file():
+        return True
+    if config['inits']['MODE'] == 'AUTO':
+        redo = False
+    else:
+        answer = input(f"{out_fname.name} already exists."
+                       f"Redo group {group}? y/[n]:")
+        redo = answer.strip().lower() in ("y", "yes")
+    if redo:
+        msg = f"Redoing group {group}; {out_fname.name} will be overwritten"
+    else:
+        msg = f"Skipping group {group}; keeping {out_fname.name}"
+    print(msg)
+    logger.info(msg)
+
+
 def making_title_for_frame(fname, dirname, config):
     """
     Build a plot title showing a frame's filename and header values.
@@ -262,6 +303,8 @@ def manual_inspection_obj(config, dirname):
     for txtf in files_list:
         number = extract_number_from_fname(txtf.name)
         Obj2Comb_fname = txt_path / Obj2CombFile.format(number[0])
+        if not ask_redo(Obj2Comb_fname, number[0], config, logger):
+            continue
         Obj2Comb_txt = open(Obj2Comb_fname, 'w')
         print("Group number running:", int(number[0]), "\n")
         logger.info("Calling file " + txtf.name)
