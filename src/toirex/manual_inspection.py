@@ -303,14 +303,8 @@ def manual_inspection_obj(config, dirname):
     for txtf in files_list:
         number = extract_number_from_fname(txtf.name)
         Obj2Comb_fname = txt_path / Obj2CombFile.format(number[0])
-        if Obj2Comb_fname.is_file():
-            print(f"{Obj2Comb_fname} already exists")
-            redo_decision = input(
-                f"Group {number[0]} is already done. Redo? y/[n]:"
-            )
-            if redo_decision == 'n':
-                print(f"Skipping group {number[0]}")
-                continue
+        if not ask_redo(Obj2Comb_fname, number[0], config, logger):
+            continue
         Obj2Comb_txt = open(Obj2Comb_fname, 'w')
         print("Group number running:", int(number[0]), "\n")
         logger.info("Calling file " + txtf.name)
