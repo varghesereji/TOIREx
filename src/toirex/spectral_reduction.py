@@ -834,6 +834,15 @@ def spectral_reduction(
                                           instrument['select_trace'])
             wlsolved_fname = wavelength_calibration(optxt_line, config,
                                                     opdir, instrument)
+            if wlsolved_fname is None:
+                print(
+                    f"WL calibration of the file {optxt_line[0]} is NOT Done"
+                )
+                logger.warning(
+                    f"WL calibration of the file {optxt_line[0]} is NOT Done"
+                )
+                continue
+
             plot_sky(wlsolved_fname, opdir, instrument['get_stdsky'])
             reduced_spectra.append(wlsolved_fname)
             if config['spectral_extraction']['SUBTRACT_BKG'] == 'Y':
