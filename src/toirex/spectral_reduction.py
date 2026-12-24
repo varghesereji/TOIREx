@@ -380,6 +380,10 @@ def wavelength_calibration(
         logger.info(f"Wavelength calibration on Aperture {index}")
         lamp = hdu_arcdata[index]
         template = instrument['get_template'](comb_lampname, index)
+        if template is None:
+            print("The template for wavelength calibration does not exist.")
+            logger.warning(f"Template does not exist for index {index}")
+            continue
         soln, shift = recalibrate.ReCalibrateDispersionSolution(
             lamp,
             template.T,
@@ -406,6 +410,10 @@ def wavelength_calibration(
         else:
             wlsoln = np.vstack((wlsoln, soln))
     # Make sure the wavelength solution is always 2D array
+    if wlsoln is None:
+        print("Couldn't proceed the wavelength solution.")
+        logger.warning("Couldn't proceed the wavelength calibration.")
+        return
     if wlsoln.ndim == 1:
         wlsoln = wlsoln.reshape(1, -1)
     # Saving wavelength solution with result
