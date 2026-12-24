@@ -674,7 +674,9 @@ def extraction(
         op_fname = fname.stem + ".ms.fits"
         op_fname = opdir / op_fname
     if op_fname.is_file():
-        print(f"{op_fname} already exist. Skipping...")
+        print(f"{op_fname} already exist. Skipping extraction...")
+        logger.info(f"{op_fname} already exist. Skipping extraction.")
+        return None
     print("Extracting spectrum from", fname)
     logger.info(f"Extracting spectra from {fname}")
     outputobjspec, avg_xd_shift, pixdomain = specextractor.main(
