@@ -225,8 +225,10 @@ def get_template_spectanspec(
     elif mode == "XD":
         trace_name = trace_nameformat.format(index)
     template_path = pkgpath / temp_path / slitwidth / trace_name
-    template = np.load(template_path)
-    return template
+    if not template_path.is_file():
+        print(f"Wavelength template does not exist: {template_path}")
+        return None
+    return np.load(template_path)
 
 
 def get_response_spectanspec(
