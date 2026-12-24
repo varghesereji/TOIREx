@@ -674,7 +674,9 @@ def extraction(
         op_fname = fname.stem + ".ms.fits"
         op_fname = opdir / op_fname
     if op_fname.is_file():
-        print(f"{op_fname} already exist. Skipping...")
+        print(f"{op_fname} already exist. Skipping extraction...")
+        logger.info(f"{op_fname} already exist. Skipping extraction.")
+        return None
     print("Extracting spectrum from", fname)
     logger.info(f"Extracting spectra from {fname}")
     outputobjspec, avg_xd_shift, pixdomain = specextractor.main(
@@ -763,47 +765,46 @@ def extract_obj_lamp(
         logger.info(msg)
         return optxtfile_line
 
-    extraction_config = config_for_extraction(data_fname,
-                                              config,
-                                              trace_selection)
-    # op_fname = Path(data_fname).stem + ".ms.fits"
-    # op_fname = Path(opdir) / op_fname
-    # optxtfile_line = [op_fname.name]
-    if extraction_config is None:
-        return None
-    _, avg_xd_shift, pixdomain = extraction(data_fname,
-                                            extraction_config)
-    refit_aperture_in_xd = (
-        tuple(
-            x.item() if isinstance(x, np.generic) else x for x in avg_xd_shift
-        ),
-        tuple(
-            x.item() if isinstance(x, np.generic) else x for x in pixdomain
-        ),
-    )
-    logger.info(f"Refit aperture: {refit_aperture_in_xd}")
-    # Extracting lamps
-    # We want to extract the lamp spectra from the same place where
-    # science spectra was extracted.
-    lamp_entries = {"ReFitApertureInXD": refit_aperture_in_xd}
-    # config['spectral_extraction']['EXTRACTORCONFIG'] = str(extraction_config)
-    lamp_config = config_for_extraction(data_fname,
-                                        config,
-                                        trace_selection,
-                                        for_lamp=lamp_entries,
-                                        base_config=extraction_config
-                                        )
-    logger.info(f"Config for lamp: {lamp_config}")
-    # lamp_fnames = txtline[1:]
+    lamp_config = opdir / (data_fname.stem + ".Lamp.config")
+    if op_fname.is_file() and lamp_config.is_file():
+        # Lamp.config has the shif tmeasured on the science frame.
+        print(f"{op_fname.name} already exist. Skipping the extraction.")
+        logger.info(f"{op_fname.name} already exist. Using {lamp_config}")
+    else:
+        extraction_config = config_for_extraction(data_fname,
+                                                  config,
+                                                  trace_selection)
+        if extraction_config is None:
+            return None
+        result = extraction(data_fname, extraction_config)
+        if result is None:
+            print(f"{lamp_config.name} is missing. Cannot extract the lamps.")
+            return None
+        _, avg_xd_shift, pixdomain = result
 
-    # for n, lamps in enumerate(lamp_fnames):
-    #     lampfile = opdir / lamps
-    #     outlamp_fname = Path(op_fname).stem + "_arc{}.fits".format(n+1)
-    #     optxtfile_line.append(outlamp_fname)
-    #     outlamp_fname = opdir / outlamp_fname
-    #     _, _, _ = extraction(lampfile,
-    #                          lamp_config,
-    #                          outlamp_fname)
+        refit_aperture_in_xd = (
+            tuple(
+                x.item() if isinstance(x, np.generic) else x
+                for x in pixdomain
+            ),
+            tuple(
+                x.item() if isinstance(x, np.generic) else x
+                for x in pixdomain
+            ),
+        )
+
+        logger.info(f"Refit aperture: {refit_aperture_in_xd}")
+        # We want to extract the lamp spectra from the same place where
+        # science spectra was extracted.
+        lamp_config = config_for_extraction(
+            data_fname,
+            config,
+            trace_selection,
+            for_lamp={"ReFitApertureInXD": refit_aperture_in_xd},
+            base_config=extraction_config)
+    logger.info(f"Config for lamp: {lamp_config}")
+
+    # Lamps which are already extracted are skipped inside extraction()
     for lamp, outlamp_fname in zip(lamp_fnames, outlamp_fnames):
         extraction(opdir / lamp, lamp_config, opdir / outlamp_fname)
     return optxtfile_line
