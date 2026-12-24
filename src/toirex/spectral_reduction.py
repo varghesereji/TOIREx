@@ -749,6 +749,19 @@ def extract_obj_lamp(
     logger = get_logger("spectral")
     data_fname = opdir / txtline[0]
 
+    op_fname = Path(opdir) / (Path(data_fname).stem + ".ms.fits")
+    lamp_fnames = txtline[1:]
+    outlamp_fnames = [f"{op_fname.stem}_arc{n+1}.fits"
+                      for n in range(len(lamp_fnames))]
+    optxtfile_line = [op_fname.name] + outlamp_fnames
+
+    # Reuse the extraction ofnly if science and all the lamps are there.
+    if all((opdir / f).is_file() for f in optxtfile_line):
+        msg = f"{data_fname.name} is already extracted. Skipping extraction."
+        print(msg)
+        logger.info(msg)
+        return optxtfile_line
+
     extraction_config = config_for_extraction(data_fname,
                                               config,
                                               trace_selection)
@@ -777,16 +790,18 @@ def extract_obj_lamp(
                                         for_lamp=lamp_entries
                                         )
     logger.info(f"Config for lamp: {lamp_config}")
-    lamp_fnames = txtline[1:]
+    # lamp_fnames = txtline[1:]
 
-    for n, lamps in enumerate(lamp_fnames):
-        lampfile = opdir / lamps
-        outlamp_fname = Path(op_fname).stem + "_arc{}.fits".format(n+1)
-        optxtfile_line.append(outlamp_fname)
-        outlamp_fname = opdir / outlamp_fname
-        _, _, _ = extraction(lampfile,
-                             lamp_config,
-                             outlamp_fname)
+    # for n, lamps in enumerate(lamp_fnames):
+    #     lampfile = opdir / lamps
+    #     outlamp_fname = Path(op_fname).stem + "_arc{}.fits".format(n+1)
+    #     optxtfile_line.append(outlamp_fname)
+    #     outlamp_fname = opdir / outlamp_fname
+    #     _, _, _ = extraction(lampfile,
+    #                          lamp_config,
+    #                          outlamp_fname)
+    for lamp, outlamp_fname in zip(lamp_fnames, outlamp_fnames):
+        extraction(opdir / lamp, lamp_config, opdir / outlamp_fname)
     return optxtfile_line
 
 
