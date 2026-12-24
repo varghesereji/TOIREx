@@ -408,16 +408,22 @@ def wavelength_calibration(
     else:
         comb_lampname = arclamp1
     hdu_arcdata = fits.getdata(comb_lampname, ext=0)
+    # Every aperture needs a template. Leaving one out would shift the rows
+    # of wavelength array with respect to the flux array.
+    templates = [instrument['get_template'](comb_lampname, index)
+                 for index in range(len(hdu_arcdata))]
+    missing = [i for i, template in enumerate(templates) if template is None]
+    if missing:
+        msg = (f"Wavelength template missing for {op_fname.name},"
+               f"apertures {missing}")
+        print(msg)
+        logger.warning(msg)
+        return None
 
     wlsoln = None
-    for index, lampflux in enumerate(hdu_arcdata):
+    for index, lamp in enumerate(hdu_arcdata):
         logger.info(f"Wavelength calibration on Aperture {index}")
-        lamp = hdu_arcdata[index]
-        template = instrument['get_template'](comb_lampname, index)
-        if template is None:
-            print("The template for wavelength calibration does not exist.")
-            logger.warning(f"Template does not exist for index {index}")
-            continue
+        template = templates[index]
         soln, shift = recalibrate.ReCalibrateDispersionSolution(
             lamp,
             template.T,
