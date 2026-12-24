@@ -825,6 +825,7 @@ def spectral_reduction(
     txtfiles_groups = opdir.glob(reduce_txtfname)
     instrument = instruments[dictkw]
     for groupfile in txtfiles_groups:
+        print("*"*100)
         txtfile_full = read_txt_file(groupfile)
         logger.info(f"Running for {groupfile}")
         reduced_spectra = []
