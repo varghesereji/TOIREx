@@ -95,6 +95,7 @@ def config_for_extraction(
     create_config : Write a SpectrumExtractor configuration file.
     get_pkgpath : Return the installation path of the package.
     """
+    logger = get_logger("spectral")
     data_fname = Path(data_fname)
     dirname = Path(data_fname.parent)
     # opdir = Path(config['outputs']['OP_DIR']) / dirname
@@ -135,6 +136,25 @@ def config_for_extraction(
             star_trace, aperture_label, aperturetrace = trace_selection(
                 data_fname
             )
+            if not Path(aperturetrace).is_file():
+                # No trace in the pipeline direcotyr. Use the one in the
+                # result directory. SpectrumExtractor creates it from the
+                # continuum file if it is not there yet.
+                aperturetrace = dirname / Path(aperturetrace).name
+                if not Path(aperture_label).is_file():
+                    aperture_label = dirname / Path(aperture_label).name
+                if aperturetrace.is_file():
+                    msg = f"Using the trace created earlier: {aperturetrace}"
+                else:
+                    msg = f"Trace does not exist. Creating {aperturetrace}"
+                print(msg)
+                logger.info(msg)
+            if not Path(star_trace).is_file():
+                msg = (f"Continuum file missing for {data_fname.name}:"
+                       f"{star_trace}")
+                print(msg)
+                logger.warning(msg)
+                return None
         print("Continuumfile:", str(star_trace))
         print("ApertureLabel:", str(aperture_label))
         print("ApertureTraceFilename:", str(aperturetrace))
@@ -185,7 +205,7 @@ def config_for_extraction(
         tracing_settings["ShowPlot_Trace"] = str(False)
 
     new_configfname = dirname / new_configfname
-
+    print(f"Created the config {new_configfname}")
     create_config(new_configfname, extraction_config)
     return new_configfname
 
@@ -388,6 +408,7 @@ def wavelength_calibration(
     else:
         comb_lampname = arclamp1
     hdu_arcdata = fits.getdata(comb_lampname, ext=0)
+
     wlsoln = None
     for index, lampflux in enumerate(hdu_arcdata):
         logger.info(f"Wavelength calibration on Aperture {index}")
