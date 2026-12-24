@@ -341,6 +341,15 @@ def select_trace_tirspec(
     return star_trace, aperture_label, aperturetrace
 
 
+def get_template_tirspec(
+        lampfname,
+        index,
+        instrument_config="config/instrument_templates_config"
+):
+    print("Templates for TIRSPEC is not added yet.")
+    return None
+
+
 def call_masterflat_tirspec(
         frame,
         instrument_config="config/instrument_templates.config"
@@ -410,6 +419,7 @@ instruments = {
      'masterflat': call_masterflat_tirspec,
      'shift_flat': call_masterflat_tirspec,
      'select_trace': select_trace_tirspec,
+     'get_template': get_template_tirspec,
      'pixel_offset': None,
      'get_stdsky': None,
      'inst_response': None,
