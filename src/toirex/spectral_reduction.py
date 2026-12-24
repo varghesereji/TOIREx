@@ -150,7 +150,7 @@ def config_for_extraction(
                 print(msg)
                 logger.info(msg)
             if not Path(star_trace).is_file():
-                msg = (f"Continuum file missing for {data_fname.name}:"
+                msg = (f"Continuum file missing for {data_fname.name} : "
                        f"{star_trace}")
                 print(msg)
                 logger.warning(msg)
@@ -385,7 +385,7 @@ def wavelength_calibration(
         Return the reference wavelength template for an aperture.
     """
     logger = get_logger("spectral")
-    print(txtline)
+
     op_fname = opdir / txtline[0]
     arclamp1 = opdir / txtline[1]
     logger.info(f"Wavelength calibration on {op_fname}")
@@ -415,7 +415,7 @@ def wavelength_calibration(
                  for index in range(len(hdu_arcdata))]
     missing = [i for i, template in enumerate(templates) if template is None]
     if missing:
-        msg = (f"Wavelength template missing for {op_fname.name},"
+        msg = (f"Wavelength template missing for {op_fname.name}, "
                f"apertures {missing}")
         print(msg)
         logger.warning(msg)
@@ -938,7 +938,7 @@ def spectral_reduction(
                                           instrument['select_trace'])
             if optxt_line is None:
                 skipped_frames.append((groupfile.name, txtline[0],
-                                       "aperture trace missing"))
+                                       "continuum file missing"))
                 continue
             wlsolved_fname = wavelength_calibration(optxt_line, config,
                                                     opdir, instrument)
@@ -967,7 +967,7 @@ def spectral_reduction(
             opfilename = Path(reduced_spectra[0]).stem + '.avg.fits'
             opfilename = opdir / opfilename
             if opfilename.is_file() and not new_spectra:
-                print(f"{opfilename.name} is already exists. Skipping...")
+                print(f"{opfilename.name} already exists. Skipping...")
                 continue
             reduced_spectra = [opdir / i for i in reduced_spectra]
             logger.info(f"Combining spectra {reduced_spectra}")
