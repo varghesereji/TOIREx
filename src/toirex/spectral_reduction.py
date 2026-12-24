@@ -98,7 +98,14 @@ def config_for_extraction(
     data_fname = Path(data_fname)
     dirname = Path(data_fname.parent)
     # opdir = Path(config['outputs']['OP_DIR']) / dirname
-    extractorconfig_fname = config['spectral_extraction']['EXTRACTORCONFIG']
+    if base_config is not None:
+        extractorconfig_fname = str(base_config)
+    else:
+        extractorconfig_fname = config[
+            'spectral_extraction'
+        ][
+            'EXTRACTORCONFIG'
+        ]
     defaultconfig = False
     # If user does not specify any config file for spectral extraction,
     # uses default config and traces. The traces will be specific for
