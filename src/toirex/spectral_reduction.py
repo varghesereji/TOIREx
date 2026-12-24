@@ -940,16 +940,19 @@ def spectral_reduction(
             wlsolved_fname = wavelength_calibration(optxt_line, config,
                                                     opdir, instrument)
             if wlsolved_fname is None:
-                print(
-                    f"WL calibration of the file {optxt_line[0]} is NOT Done"
-                )
-                logger.warning(
-                    f"WL calibration of the file {optxt_line[0]} is NOT Done"
-                )
+                # print(
+                #     f"WL calibration of the file {optxt_line[0]} is NOT Done"
+                # )
+                # logger.warning(
+                #     f"WL calibration of the file {optxt_line[0]} is NOT Done"
+                # )
+                skipped_frames.append((groupfile.name, txtline[0],
+                                       "wavelength template missing"))
                 continue
 
             plot_sky(wlsolved_fname, opdir, instrument['get_stdsky'])
             reduced_spectra.append(wlsolved_fname)
+            new_spectra = True
             if config['spectral_extraction']['SUBTRACT_BKG'] == 'Y':
                 subtract_background(opdir / wlsolved_fname, config)
             if config['spectral_extraction']['FLUX_CALIB'] == 'Y':
@@ -960,6 +963,9 @@ def spectral_reduction(
         ):
             opfilename = Path(reduced_spectra[0]).stem + '.avg.fits'
             opfilename = opdir / opfilename
+            if opfilename.is_file() and not new_spectra:
+                print(f"{opfilename.name} is already exists. Skipping...")
+                continue
             reduced_spectra = [opdir / i for i in reduced_spectra]
             logger.info(f"Combining spectra {reduced_spectra}")
             combine_spectra(reduced_spectra,
