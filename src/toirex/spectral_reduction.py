@@ -385,6 +385,7 @@ def wavelength_calibration(
         Return the reference wavelength template for an aperture.
     """
     logger = get_logger("spectral")
+    print(txtline)
     op_fname = opdir / txtline[0]
     arclamp1 = opdir / txtline[1]
     logger.info(f"Wavelength calibration on {op_fname}")
@@ -805,9 +806,35 @@ def extract_obj_lamp(
     return optxtfile_line
 
 
+def reduced_frame(
+        txtline: list[str],
+        config: dict,
+        opdir: Path
+        ) -> str | None:
+    """
+    Return the .wlc.fits name if the frame is fully reduced, else None.
+    """
+    settings = config['spectral_extraction']
+    wlc_fname = opdir / (Path(txtline[0]).stem + ".ms.wlc.fits")
+    if not wlc_fname.is_file():
+        return None
+
+    # Background is subtracted in place, so check the HISTORY also
+    history = str(fits.getheader(wlc_fname).get('HISTORY', ''))
+    is_subtracted = "Subtracted background" in history
+    if is_subtracted != (settings['SUBRACT_BKG'] == 'Y'):
+        return None
+    flc_fname = opdir / (wlc_fname.stem + ".flc.fits")
+    if settings['FLUX_CALIB'] == 'Y' and not flc_fname.is_file():
+        return None
+    return wlc_fname.name
+
+
 # --------------------------------------- #
 # Reduction with wavelength calibration   #
 # --------------------------------------- #
+
+
 def spectral_reduction(
         config: dict,
         dirname: str | Path
