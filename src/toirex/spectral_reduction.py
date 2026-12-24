@@ -766,9 +766,11 @@ def extract_obj_lamp(
     extraction_config = config_for_extraction(data_fname,
                                               config,
                                               trace_selection)
-    op_fname = Path(data_fname).stem + ".ms.fits"
-    op_fname = Path(opdir) / op_fname
-    optxtfile_line = [op_fname.name]
+    # op_fname = Path(data_fname).stem + ".ms.fits"
+    # op_fname = Path(opdir) / op_fname
+    # optxtfile_line = [op_fname.name]
+    if extraction_config is None:
+        return None
     _, avg_xd_shift, pixdomain = extraction(data_fname,
                                             extraction_config)
     refit_aperture_in_xd = (
@@ -788,7 +790,8 @@ def extract_obj_lamp(
     lamp_config = config_for_extraction(data_fname,
                                         config,
                                         trace_selection,
-                                        for_lamp=lamp_entries
+                                        for_lamp=lamp_entries,
+                                        base_config=extraction_config
                                         )
     logger.info(f"Config for lamp: {lamp_config}")
     # lamp_fnames = txtline[1:]
@@ -822,7 +825,7 @@ def reduced_frame(
     # Background is subtracted in place, so check the HISTORY also
     history = str(fits.getheader(wlc_fname).get('HISTORY', ''))
     is_subtracted = "Subtracted background" in history
-    if is_subtracted != (settings['SUBRACT_BKG'] == 'Y'):
+    if is_subtracted != (settings['SUBTRACT_BKG'] == 'Y'):
         return None
     flc_fname = opdir / (wlc_fname.stem + ".flc.fits")
     if settings['FLUX_CALIB'] == 'Y' and not flc_fname.is_file():
@@ -915,9 +918,9 @@ def spectral_reduction(
         done = [reduced_frame(line, config, opdir) for line in txtfile_full]
         combine = settings['SCOMBINE'] == 'Y'
         if done and all(done):
-            avg_fname = opdir / (Path[done[0]).stem + '.avg.fits')
+            avg_fname = opdir / (Path(done[0]).stem + '.avg.fits')
             if not combine or len(done) == 1 or avg_fname.is_file():
-                msg = f"groupfile.name} is already reduced. Skipping..."
+                msg = f"{groupfile.name} is already reduced. Skipping..."
                 print(msg)
                 logger.info(msg)
                 continue
@@ -975,3 +978,9 @@ def spectral_reduction(
                             varext=[3, 4, 5],
                             wlext=[6, 6, 6])
             logger.info(f"Output: {opfilename}")
+    if skipped_frames:
+        print("*"*100)
+        print("The following frames are NOT reduced:")
+        for group, frame, reason in skipped_frames:
+            print(f"    {group}:  {frame}  ({reason})")
+            logger.warning(f"Not reduced: {group}: {frame} ({reason})")
