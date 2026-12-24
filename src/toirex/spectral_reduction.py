@@ -770,7 +770,7 @@ def extract_obj_lamp(
     # We want to extract the lamp spectra from the same place where
     # science spectra was extracted.
     lamp_entries = {"ReFitApertureInXD": refit_aperture_in_xd}
-    config['spectral_extraction']['EXTRACTORCONFIG'] = str(extraction_config)
+    # config['spectral_extraction']['EXTRACTORCONFIG'] = str(extraction_config)
     lamp_config = config_for_extraction(data_fname,
                                         config,
                                         trace_selection,
