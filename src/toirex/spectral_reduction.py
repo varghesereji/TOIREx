@@ -902,17 +902,41 @@ def spectral_reduction(
     dictkw = config['inits']['DICTKW']
     opdir = Path(config['outputs']['OP_DIR']) / dirname
     reduce_txtfname = "ReadyToReduce_group*.txt"
-    txtfiles_groups = opdir.glob(reduce_txtfname)
+    txtfiles_groups = sorted(opdir.glob(reduce_txtfname))
     instrument = instruments[dictkw]
+    settings = config['spectral_extraction']
+    skipped_frames = []
     for groupfile in txtfiles_groups:
         print("*"*100)
         txtfile_full = read_txt_file(groupfile)
         logger.info(f"Running for {groupfile}")
+
+        # Skip the group if everything is already done
+        done = [reduced_frame(line, config, opdir) for line in txtfile_full]
+        combine = settings['SCOMBINE'] == 'Y'
+        if done and all(done):
+            avg_fname = opdir / (Path[done[0]).stem + '.avg.fits')
+            if not combine or len(done) == 1 or avg_fname.is_file():
+                msg = f"groupfile.name} is already reduced. Skipping..."
+                print(msg)
+                logger.info(msg)
+                continue
+
         reduced_spectra = []
-        for txtline in txtfile_full:
+        new_spectra = False
+        for txtline, done_fname in zip(txtfile_full, done):
+            if done_fname is not None:
+                print(f"{txtline[0]} is already reduced. Skipping...")
+                logger.info(f"{txtline[0]} is already reduced.")
+                reduced_spectra.append(done_fname)
+                continue
             logger.info(f"Spectral extraction {txtline}")
             optxt_line = extract_obj_lamp(txtline, config, opdir,
                                           instrument['select_trace'])
+            if optxt_line is None:
+                skipped_frames.append((groupfile.name, txtline[0],
+                                       "aperture trace missing"))
+                continue
             wlsolved_fname = wavelength_calibration(optxt_line, config,
                                                     opdir, instrument)
             if wlsolved_fname is None:
