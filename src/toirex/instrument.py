@@ -346,7 +346,7 @@ def select_trace_tirspec(
 def get_template_tirspec(
         lampfname,
         index,
-        instrument_config="config/instrument_templates_config"
+        instrument_config="config/instrument_templates.config"
 ):
     print("Templates for TIRSPEC is not added yet.")
     return None
