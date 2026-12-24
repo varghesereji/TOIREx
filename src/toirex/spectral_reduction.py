@@ -38,7 +38,9 @@ def config_for_extraction(
         data_fname: str | Path,
         config: dict[str, Any],
         trace_selection: Callable[[Path], tuple[Path, Path, Path]],
-        for_lamp: dict[str, Any] | None = None):
+        for_lamp: dict[str, Any] | None = None,
+        base_config: str | Path | None = None
+) -> Path | None:
     """
     Create a SpectrumExtractor configuration file for a science or lamp frame.
 
@@ -93,10 +95,18 @@ def config_for_extraction(
     create_config : Write a SpectrumExtractor configuration file.
     get_pkgpath : Return the installation path of the package.
     """
+    logger = get_logger("spectral")
     data_fname = Path(data_fname)
     dirname = Path(data_fname.parent)
     # opdir = Path(config['outputs']['OP_DIR']) / dirname
-    extractorconfig_fname = config['spectral_extraction']['EXTRACTORCONFIG']
+    if base_config is not None:
+        extractorconfig_fname = str(base_config)
+    else:
+        extractorconfig_fname = config[
+            'spectral_extraction'
+        ][
+            'EXTRACTORCONFIG'
+        ]
     defaultconfig = False
     # If user does not specify any config file for spectral extraction,
     # uses default config and traces. The traces will be specific for
@@ -126,6 +136,29 @@ def config_for_extraction(
             star_trace, aperture_label, aperturetrace = trace_selection(
                 data_fname
             )
+            if not Path(aperturetrace).is_file():
+                # No trace in the pipeline direcotyr. Use the one in the
+                # result directory. SpectrumExtractor creates it from the
+                # continuum file if it is not there yet.
+                aperturetrace = dirname / Path(aperturetrace).name
+                if not Path(aperture_label).is_file():
+                    aperture_label = dirname / Path(aperture_label).name
+                if aperturetrace.is_file():
+                    msg = f"Using the trace created earlier: {aperturetrace}"
+                else:
+                    msg = f"Trace does not exist. Creating {aperturetrace}"
+                print(msg)
+                logger.info(msg)
+            if not Path(star_trace).is_file():
+                msg = (f"Continuum file missing for {data_fname.name} : "
+                       f"{star_trace}")
+                print(msg)
+                logger.warning(msg)
+                return None
+        print("Continuumfile:", str(star_trace))
+        print("ApertureLabel:", str(aperture_label))
+        print("ApertureTraceFilename:", str(aperturetrace))
+
         tracing_settings['ContinuumFile'] = str(star_trace)
         tracing_settings['ApertureLabel'] = str(aperture_label)
         tracing_settings['ApertureTraceFilename'] = str(aperturetrace)
@@ -172,7 +205,7 @@ def config_for_extraction(
         tracing_settings["ShowPlot_Trace"] = str(False)
 
     new_configfname = dirname / new_configfname
-
+    print(f"Created the config {new_configfname}")
     create_config(new_configfname, extraction_config)
     return new_configfname
 
@@ -352,6 +385,7 @@ def wavelength_calibration(
         Return the reference wavelength template for an aperture.
     """
     logger = get_logger("spectral")
+
     op_fname = opdir / txtline[0]
     arclamp1 = opdir / txtline[1]
     logger.info(f"Wavelength calibration on {op_fname}")
@@ -375,11 +409,22 @@ def wavelength_calibration(
     else:
         comb_lampname = arclamp1
     hdu_arcdata = fits.getdata(comb_lampname, ext=0)
+    # Every aperture needs a template. Leaving one out would shift the rows
+    # of wavelength array with respect to the flux array.
+    templates = [instrument['get_template'](comb_lampname, index)
+                 for index in range(len(hdu_arcdata))]
+    missing = [i for i, template in enumerate(templates) if template is None]
+    if missing:
+        msg = (f"Wavelength template missing for {op_fname.name}, "
+               f"apertures {missing}")
+        print(msg)
+        logger.warning(msg)
+        return None
+
     wlsoln = None
-    for index, lampflux in enumerate(hdu_arcdata):
+    for index, lamp in enumerate(hdu_arcdata):
         logger.info(f"Wavelength calibration on Aperture {index}")
-        lamp = hdu_arcdata[index]
-        template = instrument['get_template'](comb_lampname, index)
+        template = templates[index]
         soln, shift = recalibrate.ReCalibrateDispersionSolution(
             lamp,
             template.T,
@@ -405,6 +450,8 @@ def wavelength_calibration(
             wlsoln = soln
         else:
             wlsoln = np.vstack((wlsoln, soln))
+        logger.info(f"Wavelength solution for arrayindex {index} done.")
+
     # Make sure the wavelength solution is always 2D array
     if wlsoln.ndim == 1:
         wlsoln = wlsoln.reshape(1, -1)
@@ -626,6 +673,8 @@ def extraction(
     if op_fname is None:
         op_fname = fname.stem + ".ms.fits"
         op_fname = opdir / op_fname
+    if op_fname.is_file():
+        print(f"{op_fname} already exist. Skipping...")
     print("Extracting spectrum from", fname)
     logger.info(f"Extracting spectra from {fname}")
     outputobjspec, avg_xd_shift, pixdomain = specextractor.main(
@@ -701,12 +750,27 @@ def extract_obj_lamp(
     logger = get_logger("spectral")
     data_fname = opdir / txtline[0]
 
+    op_fname = Path(opdir) / (Path(data_fname).stem + ".ms.fits")
+    lamp_fnames = txtline[1:]
+    outlamp_fnames = [f"{op_fname.stem}_arc{n+1}.fits"
+                      for n in range(len(lamp_fnames))]
+    optxtfile_line = [op_fname.name] + outlamp_fnames
+
+    # Reuse the extraction ofnly if science and all the lamps are there.
+    if all((opdir / f).is_file() for f in optxtfile_line):
+        msg = f"{data_fname.name} is already extracted. Skipping extraction."
+        print(msg)
+        logger.info(msg)
+        return optxtfile_line
+
     extraction_config = config_for_extraction(data_fname,
                                               config,
                                               trace_selection)
-    op_fname = Path(data_fname).stem + ".ms.fits"
-    op_fname = Path(opdir) / op_fname
-    optxtfile_line = [op_fname.name]
+    # op_fname = Path(data_fname).stem + ".ms.fits"
+    # op_fname = Path(opdir) / op_fname
+    # optxtfile_line = [op_fname.name]
+    if extraction_config is None:
+        return None
     _, avg_xd_shift, pixdomain = extraction(data_fname,
                                             extraction_config)
     refit_aperture_in_xd = (
@@ -722,29 +786,58 @@ def extract_obj_lamp(
     # We want to extract the lamp spectra from the same place where
     # science spectra was extracted.
     lamp_entries = {"ReFitApertureInXD": refit_aperture_in_xd}
-    config['spectral_extraction']['EXTRACTORCONFIG'] = str(extraction_config)
+    # config['spectral_extraction']['EXTRACTORCONFIG'] = str(extraction_config)
     lamp_config = config_for_extraction(data_fname,
                                         config,
                                         trace_selection,
-                                        for_lamp=lamp_entries
+                                        for_lamp=lamp_entries,
+                                        base_config=extraction_config
                                         )
     logger.info(f"Config for lamp: {lamp_config}")
-    lamp_fnames = txtline[1:]
+    # lamp_fnames = txtline[1:]
 
-    for n, lamps in enumerate(lamp_fnames):
-        lampfile = opdir / lamps
-        outlamp_fname = Path(op_fname).stem + "_arc{}.fits".format(n+1)
-        optxtfile_line.append(outlamp_fname)
-        outlamp_fname = opdir / outlamp_fname
-        _, _, _ = extraction(lampfile,
-                             lamp_config,
-                             outlamp_fname)
+    # for n, lamps in enumerate(lamp_fnames):
+    #     lampfile = opdir / lamps
+    #     outlamp_fname = Path(op_fname).stem + "_arc{}.fits".format(n+1)
+    #     optxtfile_line.append(outlamp_fname)
+    #     outlamp_fname = opdir / outlamp_fname
+    #     _, _, _ = extraction(lampfile,
+    #                          lamp_config,
+    #                          outlamp_fname)
+    for lamp, outlamp_fname in zip(lamp_fnames, outlamp_fnames):
+        extraction(opdir / lamp, lamp_config, opdir / outlamp_fname)
     return optxtfile_line
+
+
+def reduced_frame(
+        txtline: list[str],
+        config: dict,
+        opdir: Path
+        ) -> str | None:
+    """
+    Return the .wlc.fits name if the frame is fully reduced, else None.
+    """
+    settings = config['spectral_extraction']
+    wlc_fname = opdir / (Path(txtline[0]).stem + ".ms.wlc.fits")
+    if not wlc_fname.is_file():
+        return None
+
+    # Background is subtracted in place, so check the HISTORY also
+    history = str(fits.getheader(wlc_fname).get('HISTORY', ''))
+    is_subtracted = "Subtracted background" in history
+    if is_subtracted != (settings['SUBTRACT_BKG'] == 'Y'):
+        return None
+    flc_fname = opdir / (wlc_fname.stem + ".flc.fits")
+    if settings['FLUX_CALIB'] == 'Y' and not flc_fname.is_file():
+        return None
+    return wlc_fname.name
 
 
 # --------------------------------------- #
 # Reduction with wavelength calibration   #
 # --------------------------------------- #
+
+
 def spectral_reduction(
         config: dict,
         dirname: str | Path
@@ -812,20 +905,57 @@ def spectral_reduction(
     dictkw = config['inits']['DICTKW']
     opdir = Path(config['outputs']['OP_DIR']) / dirname
     reduce_txtfname = "ReadyToReduce_group*.txt"
-    txtfiles_groups = opdir.glob(reduce_txtfname)
+    txtfiles_groups = sorted(opdir.glob(reduce_txtfname))
     instrument = instruments[dictkw]
+    settings = config['spectral_extraction']
+    skipped_frames = []
     for groupfile in txtfiles_groups:
+        print("*"*100)
         txtfile_full = read_txt_file(groupfile)
         logger.info(f"Running for {groupfile}")
+
+        # Skip the group if everything is already done
+        done = [reduced_frame(line, config, opdir) for line in txtfile_full]
+        combine = settings['SCOMBINE'] == 'Y'
+        if done and all(done):
+            avg_fname = opdir / (Path(done[0]).stem + '.avg.fits')
+            if not combine or len(done) == 1 or avg_fname.is_file():
+                msg = f"{groupfile.name} is already reduced. Skipping..."
+                print(msg)
+                logger.info(msg)
+                continue
+
         reduced_spectra = []
-        for txtline in txtfile_full:
+        new_spectra = False
+        for txtline, done_fname in zip(txtfile_full, done):
+            if done_fname is not None:
+                print(f"{txtline[0]} is already reduced. Skipping...")
+                logger.info(f"{txtline[0]} is already reduced.")
+                reduced_spectra.append(done_fname)
+                continue
             logger.info(f"Spectral extraction {txtline}")
             optxt_line = extract_obj_lamp(txtline, config, opdir,
                                           instrument['select_trace'])
+            if optxt_line is None:
+                skipped_frames.append((groupfile.name, txtline[0],
+                                       "continuum file missing"))
+                continue
             wlsolved_fname = wavelength_calibration(optxt_line, config,
                                                     opdir, instrument)
+            if wlsolved_fname is None:
+                # print(
+                #     f"WL calibration of the file {optxt_line[0]} is NOT Done"
+                # )
+                # logger.warning(
+                #     f"WL calibration of the file {optxt_line[0]} is NOT Done"
+                # )
+                skipped_frames.append((groupfile.name, txtline[0],
+                                       "wavelength template missing"))
+                continue
+
             plot_sky(wlsolved_fname, opdir, instrument['get_stdsky'])
             reduced_spectra.append(wlsolved_fname)
+            new_spectra = True
             if config['spectral_extraction']['SUBTRACT_BKG'] == 'Y':
                 subtract_background(opdir / wlsolved_fname, config)
             if config['spectral_extraction']['FLUX_CALIB'] == 'Y':
@@ -836,6 +966,9 @@ def spectral_reduction(
         ):
             opfilename = Path(reduced_spectra[0]).stem + '.avg.fits'
             opfilename = opdir / opfilename
+            if opfilename.is_file() and not new_spectra:
+                print(f"{opfilename.name} already exists. Skipping...")
+                continue
             reduced_spectra = [opdir / i for i in reduced_spectra]
             logger.info(f"Combining spectra {reduced_spectra}")
             combine_spectra(reduced_spectra,
@@ -845,3 +978,9 @@ def spectral_reduction(
                             varext=[3, 4, 5],
                             wlext=[6, 6, 6])
             logger.info(f"Output: {opfilename}")
+    if skipped_frames:
+        print("*"*100)
+        print("The following frames are NOT reduced:")
+        for group, frame, reason in skipped_frames:
+            print(f"    {group}:  {frame}  ({reason})")
+            logger.warning(f"Not reduced: {group}: {frame} ({reason})")

@@ -225,8 +225,10 @@ def get_template_spectanspec(
     elif mode == "XD":
         trace_name = trace_nameformat.format(index)
     template_path = pkgpath / temp_path / slitwidth / trace_name
-    template = np.load(template_path)
-    return template
+    if not template_path.is_file():
+        print(f"Wavelength template does not exist: {template_path}")
+        return None
+    return np.load(template_path)
 
 
 def get_response_spectanspec(
@@ -341,6 +343,15 @@ def select_trace_tirspec(
     return star_trace, aperture_label, aperturetrace
 
 
+def get_template_tirspec(
+        lampfname,
+        index,
+        instrument_config="config/instrument_templates.config"
+):
+    print("Templates for TIRSPEC is not added yet.")
+    return None
+
+
 def call_masterflat_tirspec(
         frame,
         instrument_config="config/instrument_templates.config"
@@ -410,6 +421,7 @@ instruments = {
      'masterflat': call_masterflat_tirspec,
      'shift_flat': call_masterflat_tirspec,
      'select_trace': select_trace_tirspec,
+     'get_template': get_template_tirspec,
      'pixel_offset': None,
      'get_stdsky': None,
      'inst_response': None,
