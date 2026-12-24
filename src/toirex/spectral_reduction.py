@@ -449,13 +449,9 @@ def wavelength_calibration(
             wlsoln = soln
         else:
             wlsoln = np.vstack((wlsoln, soln))
-        logger.info("Wavelength solution for arrayindex {} done.")
+        logger.info(f"Wavelength solution for arrayindex {index} done.")
 
     # Make sure the wavelength solution is always 2D array
-    if wlsoln is None:
-        print("Couldn't proceed the wavelength solution.")
-        logger.warning("Couldn't proceed the wavelength calibration.")
-        return
     if wlsoln.ndim == 1:
         wlsoln = wlsoln.reshape(1, -1)
     # Saving wavelength solution with result
