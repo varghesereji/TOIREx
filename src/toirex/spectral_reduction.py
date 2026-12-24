@@ -38,7 +38,9 @@ def config_for_extraction(
         data_fname: str | Path,
         config: dict[str, Any],
         trace_selection: Callable[[Path], tuple[Path, Path, Path]],
-        for_lamp: dict[str, Any] | None = None):
+        for_lamp: dict[str, Any] | None = None,
+        base_config: str | Path | None = None
+) -> Path | None:
     """
     Create a SpectrumExtractor configuration file for a science or lamp frame.
 
@@ -126,6 +128,10 @@ def config_for_extraction(
             star_trace, aperture_label, aperturetrace = trace_selection(
                 data_fname
             )
+        print("Continuumfile:", str(star_trace))
+        print("ApertureLabel:", str(aperture_label))
+        print("ApertureTraceFilename:", str(aperturetrace))
+
         tracing_settings['ContinuumFile'] = str(star_trace)
         tracing_settings['ApertureLabel'] = str(aperture_label)
         tracing_settings['ApertureTraceFilename'] = str(aperturetrace)
@@ -636,6 +642,8 @@ def extraction(
     if op_fname is None:
         op_fname = fname.stem + ".ms.fits"
         op_fname = opdir / op_fname
+    if op_fname.is_file():
+        print(f"{op_fname} already exist. Skipping...")
     print("Extracting spectrum from", fname)
     logger.info(f"Extracting spectra from {fname}")
     outputobjspec, avg_xd_shift, pixdomain = specextractor.main(
