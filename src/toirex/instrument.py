@@ -10,6 +10,8 @@ except ImportError:
 import numpy as np
 from functools import partial
 from astropy.io import fits
+from scipy.ndimage import gaussian_filter1d, median_filter
+from scipy.ndimage import maximum_filter1d, minimum_filter1d
 
 from .utils import read_fits_header
 from .utils import read_fits_data
@@ -37,6 +39,23 @@ def sort_filename_key(fname: str, regexp=r"(\d+)\.Z\.fits"):
 def standardise_header_spectanspec(fname: str) -> dict:
     header = read_fits_header(fname)
     header['FNUM'] = int(header['FNUM'])
+
+    if str(header['GRATING']).strip() == '-1':
+        name = Path(fname).name.lower()
+        is_xd = '_xd_' in name or '_xd-' in name
+        is_lr = '_lr_' in name or '_lr-' in name
+        if is_xd != is_lr:
+            mode = 'XD' if is_xd else 'LR'
+        else:
+            # Neither or both are in the same filename. Check the image
+            mode = identify_mode_spectanspec(fname)
+
+        if mode is None:
+            print("Cannot identify the mode of {}".format(fname))
+        else:
+            header['GRATING'] = {'XD': 'grating1', 'LR': 'grating2'}[mode]
+            print("{} is {} mode".format(fname, mode))
+
     return header
 
 
@@ -143,8 +162,8 @@ def makemasterflat_tanspec(normcontdata):
 
 def masterflat_combination(flat_fname):
     hdul = fits.open(flat_fname, mode='update')
-    header = hdul[0].header
-    if header['GRATING'] == 'grating1':
+    mode = identify_mode_spectanspec(str(flat_fname).replace("Smooth_", ""))
+    if mode == 'XD':
         # print("need to create a master flat for ", flat_fname)
         # Updating the flat file
         data = hdul[0].data
@@ -161,19 +180,121 @@ def masterflat_combination(flat_fname):
         return flat_fname
 
 
+def identify_mode_spectanspec(
+        fname,
+        instrument_config="config/instrument_templates.config"
+        ):
+    """
+    Identify the TANSPEC mode (XD or LR) of a frame.
+
+    GRATING is used if it is grating1 or grating2. Otherwise (e.g. -1, when
+    the grating wheel is disconnected) the frame is compared with the XD and
+    LR star templates in the package. Vertical cuts at several columns are
+    cross-correlated with the same cuts of each template, allowing a common
+    shift along the slit, and the better match is selected.
+
+    Input
+    ------
+    fname: name of the fits file. Dispersion should be along axis 1.
+    instrument_config: config file with the TANSPEC_XD, TANSPEC_LR templates.
+    Return
+    ------
+    'XD', 'LR', or None if neither template is a clearly better match.
+    """
+
+    header = read_fits_header(fname)
+    grating = str(header["GRATING"]).strip()
+    if grating in ('grating1', 'grating2'):
+        return {'grating1': 'XD', 'grating2': 'LR'}[grating]
+
+    # Extracted spectra have one row per aperture: 10 for XD, 1 for LR
+    if header['NAXIS2'] in (1, 10):
+        return {10: 'XD', 1: 'LR'}[header["NAXIS2"]]
+
+    is_lamp = any(str(header.get(key)).strip() == '1'
+                  for key in ('ARGONL', 'NEONL', 'CONT1L', 'CONT2L'))
+    if is_lamp:
+        # An arc has no light at many columns, so lamps need several cuts
+        columns = range(400, 1700, 100)
+        half_slits = (40, 120)  # Pixels, for 20" and 60" slits. Try both
+        min_score, min_margin = 0.15, 0.10
+    else:
+        columns = [1000]
+        half_slits = (None,)
+        min_score, min_margin = 0.35, 0.15
+
+    pkgpath = get_pkgpath()
+    configs = read_config(pkgpath / instrument_config)
+    template_key = 'ApertureLabel' if is_lamp else 'ContinuumFile'
+    images = {'frame': np.nan_to_num(read_fits_data(fname))}
+    for mode in ("XD", "LR"):
+        path = pkgpath / configs['TANSPEC_' + mode][template_key]
+        images[mode] = np.load(path) if is_lamp else read_fits_data(path)
+
+    scores = {'XD': -1.0, 'LR': -1.0}
+    for half_slit in half_slits:
+        # Vertical cut. Median of 41 columns removes hot pixels and cosmic rays
+        cuts = {}
+        for name, image in images.items():
+            cuts[name] = []
+            for col in columns:
+                block = np.nan_to_num(image[8:-8, col - 20:col+21])
+                if not is_lamp:
+                    # Median removes hot pixels and cosmic rays
+                    cut = np.median(block, axis=1)
+                elif name == 'frame':
+                    # Median along the slit does the same, keeps arc lines
+                    cut = median_filter(block, size=(15, 1)).mean(axis=1)
+                    # Scale locally to 0-1, so that all orders count equally
+                    width = 2 * half_slit + 60
+                    low = minimum_filter1d(cut, width)
+                    height = maximum_filter1d(cut, width) - low
+                    noise = 2.5 * np.median(np.abs(np.diff(cut, 2)))
+                    is_lit = height > max(10 * noise, 1e-12)
+                    cut = np.where(is_lit, cut - low, 0)
+                    cut = cut / np.where(is_lit, height, 1)
+                else:
+                    # The lamp fills the slit: a band around each aperture
+                    cut = np.zeros(len(block))
+                    label = block[:, 20]
+                    for aperture in np.unique(label[label > 0]):
+                        row = int(np.mean(np.where(label == aperture)))
+                        cut[max(row - half_slit, 0):row + half_slit] = 1
+                cut = gaussian_filter1d(np.asarray(cut, dtype=float), 2)
+                cuts[name].append(cut - cut.mean())
+            norm = np.sqrt(np.sum(np.square(cuts[name])))
+            cuts[name] = np.array(cuts[name]) / max(norm, 1e-12)
+
+        # Peak of the normalised cross correlation, for shifts up to half
+        # the slit length
+        for mode, max_shift in (('XD', 40), ('LR', 120)):
+            corr = sum(np.correlate(cut, template, mode='full')
+                       for cut, template in zip(cuts['frame'], cuts[mode]))
+            zero = cuts[mode].shape[1] - 1
+            peak = corr[zero - max_shift:zero + max_shift + 1].max()
+            scores[mode] = max(scores[mode], peak)
+
+    print(f"{fname}: GRATING={grating}, XD score={scores['XD']:.2f},"
+          f"LR score={scores['LR']:.2f}")
+
+    if (max(scores.values()) < min_score
+            or abs(scores['XD'] - scores['LR']) < min_margin):
+        return None
+    return max(scores, key=scores.get)
+
+
 def select_trace_spectanspec(
         dataframe,
         instrument_config="config/instrument_templates.config"):
-    header = read_fits_header(dataframe)
     pkgpath = get_pkgpath()
     instconfig = pkgpath / instrument_config
     instrument_configs = read_config(instconfig)
-    if header["GRATING"] == 'grating1':
-        # grating_items = instrument_configs['TANSPEC_XD']
-        mode = "XD"
-    elif header["GRATING"] == 'grating2':
-        # grating_items = instrument_configs['TANSPEC_LR']
-        mode = "LR"
+    mode = identify_mode_spectanspec(dataframe)
+    if mode is None:
+        raise ValueError(
+            f"Cannot identify the mode of {dataframe}. Edit its header and "
+            "set GRATING to grating1 (XD) or grating2 (LR). Then run again.")
+
     grating_items = instrument_configs['TANSPEC_' + mode]
     star_trace = grating_items['ContinuumFile']
     aperture_label = grating_items['ApertureLabel']
@@ -186,18 +307,19 @@ def select_trace_spectanspec(
 
 
 def pixel_offset_spectanspec(lampspectra):
-    header = fits.getheader(lampspectra)
-    if header['GRATING'] == 'grating2':
-        pixeloffset = 0
-    elif header['GRATING'] == 'grating1':
-        lamp_spec = fits.getdata(lampspectra, ext=0)
-        arc_lamp = lamp_spec[7:9].flatten()
-        arc_lamp = np.asarray(arc_lamp, dtype=np.float64)
-        pkgpath = get_pkgpath()
-        template_filename = pkgpath / \
-            "data/TANSPEC/XD/pixeloffsettemplate/pixeloffsettemplate_s0.5.npy"
-        template = np.load(template_filename)
-        pixeloffset = get_pixel_shift(arc_lamp, template)
+    mode = identify_mode_spectanspec(lampspectra)
+
+    if mode == 'LR':
+        return 0
+
+    lamp_spec = fits.getdata(lampspectra, ext=0)
+    arc_lamp = lamp_spec[7:9].flatten()
+    arc_lamp = np.asarray(arc_lamp, dtype=np.float64)
+    pkgpath = get_pkgpath()
+    template_filename = pkgpath / \
+        "data/TANSPEC/XD/pixeloffsettemplate/pixeloffsettemplate_s0.5.npy"
+    template = np.load(template_filename)
+    pixeloffset = get_pixel_shift(arc_lamp, template)
     return pixeloffset
 
 
@@ -210,12 +332,13 @@ def get_template_spectanspec(
     pkgpath = get_pkgpath()
     instconfig = pkgpath / instrument_config
     instrument_configs = read_config(instconfig)
-    if header["GRATING"] == 'grating1':
+    # if header["GRATING"] == 'grating1':
         # grating_items = instrument_configs['TANSPEC_XD']
-        mode = "XD"
-    elif header["GRATING"] == 'grating2':
+        # mode = "XD"
+    # elif header["GRATING"] == 'grating2':
         # grating_items = instrument_configs['TANSPEC_LR']
-        mode = "LR"
+        # mode = "LR"
+    mode = identify_mode_spectanspec(lampfname)
     slitwidth = header['SLIT'][2:]
     instrument_specs = instrument_configs['TANSPEC_'+mode]
     temp_path = instrument_specs['LampTrace_dict']
@@ -235,16 +358,11 @@ def get_response_spectanspec(
         fname,
         instrument_config="config/instrument_templates.config"
 ):
-    header = read_fits_header(fname)
+
     pkgpath = get_pkgpath()
     instconfig = pkgpath / instrument_config
     instrument_configs = read_config(instconfig)
-    if header["GRATING"] == 'grating1':
-        # grating_items = instrument_configs['TANSPEC_XD']
-        mode = "XD"
-    elif header["GRATING"] == 'grating2':
-        # grating_items = instrument_configs['TANSPEC_LR']
-        mode = "LR"
+    mode = identify_mode_spectanspec(fname)
     instrument_specs = instrument_configs['TANSPEC_'+mode]
     temp_path = pkgpath / instrument_specs['Response']
     return temp_path
@@ -254,16 +372,11 @@ def get_stdsky_spectanspec(
         fname,
         instrument_config="config/instrument_templates.config"
 ):
-    header = read_fits_header(fname)
+    # header = read_fits_header(fname)
     pkgpath = get_pkgpath()
     instconfig = pkgpath / instrument_config
     instrument_configs = read_config(instconfig)
-    if header["GRATING"] == 'grating1':
-        # grating_items = instrument_configs['TANSPEC_XD']
-        mode = "XD"
-    elif header["GRATING"] == 'grating2':
-        mode = "LR"
-
+    mode = identify_mode_spectanspec(fname)
     instrument_specs = instrument_configs['TANSPEC_' + mode]
     sky_fname = pkgpath / instrument_specs['StdSky']
     return sky_fname
