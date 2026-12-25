@@ -194,7 +194,15 @@ def identify_mode_spectanspec(
     max_shifts = {'XD': 40, 'LR': 120}   # Half slit length (20", 60") in pix
     min_score = 0.35                  # Minimum correlation to acept
     min_margin = 0.15                 # Minimum lead over the other mode
-    
+
+    is_arc = '1' in (str(header.get('ARGONL')).strip(),
+                     str(header.get('NEONL')).strip())
+    pkgpath = get_pkgpath()
+    configs = read_config(pkgpath / instrument_config)
+    files = {'frame': fname}
+    for mode in max_shifts:
+        files[mode] = pkgpath / configs['TANSPEC_' + mode]['ContinuumFile']
+
     
 def select_trace_spectanspec(
         dataframe,
