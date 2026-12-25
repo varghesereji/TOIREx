@@ -10,7 +10,8 @@ except ImportError:
 import numpy as np
 from functools import partial
 from astropy.io import fits
-from scipy.ndimage import median_filter, gaussian_filter1d
+from scipy.ndimage import gaussian_filter1d, median_filter
+from scipy.ndimage import maximum_filter1d, minimum_filter1d
 
 from .utils import read_fits_header
 from .utils import read_fits_data
@@ -193,31 +194,74 @@ def identify_mode_spectanspec(
     if header['NAXIS2'] in (1, 10):
         return {10: 'XD', 1: 'LR'}[header["NAXIS2"]]
 
+    is_lamp = any(str(header.get(key)).strip() == '1'
+                  for key in ('ARGONL', 'NEONL', 'CONT1L', 'CONT2L'))
+    if is_lamp:
+        # An arc has no light at many columns, so lamps need several cuts
+        columns = range(400, 1700, 100)
+        half_slits = (40, 120)  # Pixels, for 20" and 60" slits. Try both
+        min_score, min_margin = 0.15, 0.10
+    else:
+        columns = [1000]
+        half_slits = (None,)
+        min_score, min_margin = 0.35, 0.15
+
     pkgpath = get_pkgpath()
     configs = read_config(pkgpath / instrument_config)
-    files = {'frame': fname}
+    template_key = 'ApertureLabel' if is_lamp else 'ContinuumFile'
+    images = {'frame': np.nan_to_num(read_fits_data(fname))}
     for mode in ("XD", "LR"):
-        files[mode] = pkgpath / configs['TANSPEC_' + mode]['ContinuumFile']
+        path = pkgpath / configs['TANSPEC_' + mode][template_key]
+        images[mode] = np.load(path) if is_lamp else read_fits_data(path)
 
-    # Vertical cut. Median of 41 columns removes hot pixels and cosmic rays
-    cuts = {}
-    for name, path in files.items():
-        data = np.nan_to_num(read_fits_data(path)[8:-8, 980:1021])
-        cut = gaussian_filter1d(np.median(data, axis=1).astype(float), 2)
-        cut -= cut.mean()
-        cuts[name] = cut / max(np.sqrt((cut**2).sum()), 1e-12)
+    scores = {'XD': -1.0, 'LR': -1.0}
+    for half_slit in half_slits:
+        # Vertical cut. Median of 41 columns removes hot pixels and cosmic rays
+        cuts = {}
+        for name, image in images.items():
+            cuts[name] = []
+            for col in columns:
+                block = np.nan_to_num(image[8:-8, col - 20:col+21])
+                if not is_lamp:
+                    # Median removes hot pixels and cosmic rays
+                    cut = np.median(block, axis=1)
+                elif name == 'frame':
+                    # Median along the slit does the same, keeps arc lines
+                    cut = median_filter(block, size=(15, 1)).mean(axis=1)
+                    # Scale locally to 0-1, so that all orders count equally
+                    width = 2 * half_slit + 60
+                    low = minimum_filter1d(cut, width)
+                    height = maximum_filter1d(cut, width) - low
+                    noise = 2.5 * np.median(np.abs(np.diff(cut, 2)))
+                    is_lit = height > max(10 * noise, 1e-12)
+                    cut = np.where(is_lit, cut - low, 0)
+                    cut = cut / np.where(is_lit, height, 1)
+                else:
+                    # The lamp fills the slit: a band around each aperture
+                    cut = np.zeros(len(block))
+                    label = block[:, 20]
+                    for aperture in np.unique(label[label > 0]):
+                        row = int(np.mean(np.where(label == aperture)))
+                        cut[max(row - half_slit, 0):row + half_slit] = 1
+                cut = gaussian_filter1d(np.asarray(cut, dtype=float), 2)
+                cuts[name].append(cut - cut.mean())
+            norm = np.sqrt(np.sum(np.square(cuts[name])))
+            cuts[name] = np.array(cuts[name]) / max(norm, 1e-12)
 
-    # Peak of the normalized cross correltion, within half the slit length
-    scores = {}
-    for mode, max_shift in (('XD', 40), ('LR', 120)):
-        corr = np.correlate(cuts['frame'], cuts[mode], mode='full')
-        zero = len(cuts[mode]) - 1
-        scores[mode] = corr[zero - max_shift:zero + max_shift+1].max()
+        # Peak of the normalised cross correlation, for shifts up to half
+        # the slit length
+        for mode, max_shift in (('XD', 40), ('LR', 120)):
+            corr = sum(np.correlate(cut, template, mode='full')
+                       for cut, template in zip(cuts['frame'], cuts[mode]))
+            zero = cuts[mode].shape[1] - 1
+            peak = corr[zero - max_shift:zero + max_shift + 1].max()
+            scores[mode] = max(scores[mode], peak)
 
     print(f"{fname}: GRATING={grating}, XD score={scores['XD']:.2f},"
           f"LR score={scores['LR']:.2f}")
 
-    if max(scores.values()) < 0.35 or abs(scores['XD'] - scores['LR']) < 0.15:
+    if (max(scores.values()) < min_score
+            or abs(scores['XD'] - scores['LR']) < min_margin):
         return None
     return max(scores, key=scores.get)
 
