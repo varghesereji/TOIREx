@@ -10,6 +10,7 @@ except ImportError:
 import numpy as np
 from functools import partial
 from astropy.io import fits
+from scipy.ndimage import median_filter, gaussian_filtered
 
 from .utils import read_fits_header
 from .utils import read_fits_data
@@ -161,6 +162,29 @@ def masterflat_combination(flat_fname):
         return flat_fname
 
 
+def identify_mode_spectanspec(
+        fname,
+        instrument_config="config/instrument_templates.config"
+        ):
+    """
+    Identify the TANSPEC mode (XD or LR) of a frame.
+
+    GRATING is used if it is grating1 or grating2. Otherwise (e.g. -1, when
+    the grating wheel is disconnected) the frame is compared with the XD and
+    LR star templates in the package. Vertical cuts at several columns are
+    cross-correlated with the same cuts of each template, allowing a common
+    shift along the slit, and the better match is selected.
+
+    Input
+    ------
+    fname: name of the fits file. Dispersion should be along axis 1.
+    instrument_config: config file with the TANSPEC_XD, TANSPEC_LR templates.
+    Return
+    ------
+    'XD', 'LR', or None if neither template is a clearly better match.
+    """
+        
+    
 def select_trace_spectanspec(
         dataframe,
         instrument_config="config/instrument_templates.config"):
