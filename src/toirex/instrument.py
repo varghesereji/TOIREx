@@ -189,6 +189,10 @@ def identify_mode_spectanspec(
     if grating in ('grating1', 'grating2'):
         return {'grating1': 'XD', 'grating2': 'LR'}[grating]
 
+    # Extracted spectra have one row per aperture: 10 for XD, 1 for LR
+    if header['NAXIS2'] in (1, 10):
+        return {10: 'XD', 1: 'LR'}[header["NAXIS2"]]
+
     pkgpath = get_pkgpath()
     configs = read_config(pkgpath / instrument_config)
     files = {'frame': fname}
