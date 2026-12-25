@@ -218,8 +218,14 @@ def identify_mode_spectanspec(
         zero = len(cuts[mode]) - 1
         scores[mode] = corr[zero - max_shift:zero + max_shift+1].max()
 
-    
-        
+    print(f"{fname}: GRATING={grating}, XD score={scores['XD']:.2f},"
+          f"LR score={scores['LR']:.2f}")
+
+    if max(scores.values()) < 0.35 or abs(scores['XD'] - scores['LR']) < 0.15:
+        return None
+    return max(scores, key=scores.get)
+
+
 def select_trace_spectanspec(
         dataframe,
         instrument_config="config/instrument_templates.config"):
