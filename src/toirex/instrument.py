@@ -188,7 +188,12 @@ def identify_mode_spectanspec(
     grating = str(header["GRATING"]).strip()
     if grating in ('grating1', 'grating2'):
         return {'grating1': 'XD', 'grating2': 'LR'}[grating]
-    
+
+    columns = range(400, 1700, 100)   # Centers of the certical cuts
+    half_width = 20                   # Each cut combines 41 columns
+    max_shifts = {'XD': 40, 'LR': 120}   # Half slit length (20", 60") in pix
+    min_score = 0.35                  # Minimum correlation to acept
+    min_margin = 0.15                 # Minimum lead over the other mode
     
     
 def select_trace_spectanspec(
