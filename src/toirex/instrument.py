@@ -162,8 +162,8 @@ def makemasterflat_tanspec(normcontdata):
 
 def masterflat_combination(flat_fname):
     hdul = fits.open(flat_fname, mode='update')
-    header = hdul[0].header
-    if header['GRATING'] == 'grating1':
+    mode = identify_mode_spectanspec(flat_fname)
+    if mode == 'XD':
         # print("need to create a master flat for ", flat_fname)
         # Updating the flat file
         data = hdul[0].data
