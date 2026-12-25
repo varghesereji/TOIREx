@@ -189,18 +189,10 @@ def identify_mode_spectanspec(
     if grating in ('grating1', 'grating2'):
         return {'grating1': 'XD', 'grating2': 'LR'}[grating]
 
-    columns = range(400, 1700, 100)   # Centers of the certical cuts
-    half_width = 20                   # Each cut combines 41 columns
-    max_shifts = {'XD': 40, 'LR': 120}   # Half slit length (20", 60") in pix
-    min_score = 0.35                  # Minimum correlation to acept
-    min_margin = 0.15                 # Minimum lead over the other mode
-
-    is_arc = '1' in (str(header.get('ARGONL')).strip(),
-                     str(header.get('NEONL')).strip())
     pkgpath = get_pkgpath()
     configs = read_config(pkgpath / instrument_config)
     files = {'frame': fname}
-    for mode in max_shifts:
+    for mode in ("XD", "LR"):
         files[mode] = pkgpath / configs['TANSPEC_' + mode]['ContinuumFile']
 
     # Vertical cut. Median of 41 columns removes hot pixels and cosmic rays
@@ -229,16 +221,17 @@ def identify_mode_spectanspec(
 def select_trace_spectanspec(
         dataframe,
         instrument_config="config/instrument_templates.config"):
-    header = read_fits_header(dataframe)
+    # header = read_fits_header(dataframe)
     pkgpath = get_pkgpath()
     instconfig = pkgpath / instrument_config
     instrument_configs = read_config(instconfig)
-    if header["GRATING"] == 'grating1':
-        # grating_items = instrument_configs['TANSPEC_XD']
-        mode = "XD"
-    elif header["GRATING"] == 'grating2':
-        # grating_items = instrument_configs['TANSPEC_LR']
-        mode = "LR"
+    # if header["GRATING"] == 'grating1':
+    #     # grating_items = instrument_configs['TANSPEC_XD']
+    #     mode = "XD"
+    # elif header["GRATING"] == 'grating2':
+    #     # grating_items = instrument_configs['TANSPEC_LR']
+    #     mode = "LR"
+    mode = identify_mode_spectanspec(dataframe)
     grating_items = instrument_configs['TANSPEC_' + mode]
     star_trace = grating_items['ContinuumFile']
     aperture_label = grating_items['ApertureLabel']
