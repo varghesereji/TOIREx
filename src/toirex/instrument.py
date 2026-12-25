@@ -10,7 +10,7 @@ except ImportError:
 import numpy as np
 from functools import partial
 from astropy.io import fits
-from scipy.ndimage import median_filter, gaussian_filtered
+from scipy.ndimage import median_filter, gaussian_filter1d
 
 from .utils import read_fits_header
 from .utils import read_fits_data
@@ -203,7 +203,14 @@ def identify_mode_spectanspec(
     for mode in max_shifts:
         files[mode] = pkgpath / configs['TANSPEC_' + mode]['ContinuumFile']
 
-    
+    # Vertical cut. Median of 41 columns removes hot pixels and cosmic rays
+    cuts = {}
+    for name, path in files.items():
+        data = np.nan_to_num(read_fits_data(path)[8:-8, 980:1021])
+        cut = gaussian_filter1d(np.median(data,axis=1).astype(float), 2)
+        cut -= cut.mean()
+        cuts[name] = cut / max(np.sqrt((cut**2).sum()), 1e-12)
+        
 def select_trace_spectanspec(
         dataframe,
         instrument_config="config/instrument_templates.config"):
