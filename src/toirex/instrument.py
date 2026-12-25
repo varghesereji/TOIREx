@@ -183,7 +183,13 @@ def identify_mode_spectanspec(
     ------
     'XD', 'LR', or None if neither template is a clearly better match.
     """
-        
+
+    header = read_fits_header(fname)
+    grating = str(header["GRATING"]).strip()
+    if grating in ('grating1', 'grating2'):
+        return {'grating1': 'XD', 'grating2': 'LR'}[grating]
+    
+    
     
 def select_trace_spectanspec(
         dataframe,
