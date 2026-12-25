@@ -162,7 +162,7 @@ def makemasterflat_tanspec(normcontdata):
 
 def masterflat_combination(flat_fname):
     hdul = fits.open(flat_fname, mode='update')
-    mode = identify_mode_spectanspec(flat_fname)
+    mode = identify_mode_spectanspec(str(flat_fname).replace("Smooth_", ""))
     if mode == 'XD':
         # print("need to create a master flat for ", flat_fname)
         # Updating the flat file
