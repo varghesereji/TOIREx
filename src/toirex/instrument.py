@@ -225,16 +225,9 @@ def identify_mode_spectanspec(
 def select_trace_spectanspec(
         dataframe,
         instrument_config="config/instrument_templates.config"):
-    # header = read_fits_header(dataframe)
     pkgpath = get_pkgpath()
     instconfig = pkgpath / instrument_config
     instrument_configs = read_config(instconfig)
-    # if header["GRATING"] == 'grating1':
-    #     # grating_items = instrument_configs['TANSPEC_XD']
-    #     mode = "XD"
-    # elif header["GRATING"] == 'grating2':
-    #     # grating_items = instrument_configs['TANSPEC_LR']
-    #     mode = "LR"
     mode = identify_mode_spectanspec(dataframe)
     grating_items = instrument_configs['TANSPEC_' + mode]
     star_trace = grating_items['ContinuumFile']
@@ -273,12 +266,13 @@ def get_template_spectanspec(
     pkgpath = get_pkgpath()
     instconfig = pkgpath / instrument_config
     instrument_configs = read_config(instconfig)
-    if header["GRATING"] == 'grating1':
+    # if header["GRATING"] == 'grating1':
         # grating_items = instrument_configs['TANSPEC_XD']
-        mode = "XD"
-    elif header["GRATING"] == 'grating2':
+        # mode = "XD"
+    # elif header["GRATING"] == 'grating2':
         # grating_items = instrument_configs['TANSPEC_LR']
-        mode = "LR"
+        # mode = "LR"
+    mode = identify_mode_spectanspec(lampfname)
     slitwidth = header['SLIT'][2:]
     instrument_specs = instrument_configs['TANSPEC_'+mode]
     temp_path = instrument_specs['LampTrace_dict']
@@ -298,16 +292,11 @@ def get_response_spectanspec(
         fname,
         instrument_config="config/instrument_templates.config"
 ):
-    header = read_fits_header(fname)
+
     pkgpath = get_pkgpath()
     instconfig = pkgpath / instrument_config
     instrument_configs = read_config(instconfig)
-    if header["GRATING"] == 'grating1':
-        # grating_items = instrument_configs['TANSPEC_XD']
-        mode = "XD"
-    elif header["GRATING"] == 'grating2':
-        # grating_items = instrument_configs['TANSPEC_LR']
-        mode = "LR"
+    mode = identify_mode_spectanspec(fname)
     instrument_specs = instrument_configs['TANSPEC_'+mode]
     temp_path = pkgpath / instrument_specs['Response']
     return temp_path
@@ -317,16 +306,11 @@ def get_stdsky_spectanspec(
         fname,
         instrument_config="config/instrument_templates.config"
 ):
-    header = read_fits_header(fname)
+    # header = read_fits_header(fname)
     pkgpath = get_pkgpath()
     instconfig = pkgpath / instrument_config
     instrument_configs = read_config(instconfig)
-    if header["GRATING"] == 'grating1':
-        # grating_items = instrument_configs['TANSPEC_XD']
-        mode = "XD"
-    elif header["GRATING"] == 'grating2':
-        mode = "LR"
-
+    mode = identify_mode_spectanspec(fname)
     instrument_specs = instrument_configs['TANSPEC_' + mode]
     sky_fname = pkgpath / instrument_specs['StdSky']
     return sky_fname
