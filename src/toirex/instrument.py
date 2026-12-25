@@ -290,6 +290,11 @@ def select_trace_spectanspec(
     instconfig = pkgpath / instrument_config
     instrument_configs = read_config(instconfig)
     mode = identify_mode_spectanspec(dataframe)
+    if mode is None:
+        raise ValueError(
+            f"Cannot identify the mode of {dataframe}. Edit its header and "
+            "set GRATING to grating1 (XD) or grating2 (LR). Then run again.")
+
     grating_items = instrument_configs['TANSPEC_' + mode]
     star_trace = grating_items['ContinuumFile']
     aperture_label = grating_items['ApertureLabel']
