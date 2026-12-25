@@ -248,18 +248,19 @@ def select_trace_spectanspec(
 
 
 def pixel_offset_spectanspec(lampspectra):
-    header = fits.getheader(lampspectra)
-    if header['GRATING'] == 'grating2':
-        pixeloffset = 0
-    elif header['GRATING'] == 'grating1':
-        lamp_spec = fits.getdata(lampspectra, ext=0)
-        arc_lamp = lamp_spec[7:9].flatten()
-        arc_lamp = np.asarray(arc_lamp, dtype=np.float64)
-        pkgpath = get_pkgpath()
-        template_filename = pkgpath / \
-            "data/TANSPEC/XD/pixeloffsettemplate/pixeloffsettemplate_s0.5.npy"
-        template = np.load(template_filename)
-        pixeloffset = get_pixel_shift(arc_lamp, template)
+    mode = identify_mode_spectanspec(lampspectra)
+
+    if mode == 'LR':
+        return 0
+
+    lamp_spec = fits.getdata(lampspectra, ext=0)
+    arc_lamp = lamp_spec[7:9].flatten()
+    arc_lamp = np.asarray(arc_lamp, dtype=np.float64)
+    pkgpath = get_pkgpath()
+    template_filename = pkgpath / \
+        "data/TANSPEC/XD/pixeloffsettemplate/pixeloffsettemplate_s0.5.npy"
+    template = np.load(template_filename)
+    pixeloffset = get_pixel_shift(arc_lamp, template)
     return pixeloffset
 
 
