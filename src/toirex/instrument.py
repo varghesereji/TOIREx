@@ -207,9 +207,18 @@ def identify_mode_spectanspec(
     cuts = {}
     for name, path in files.items():
         data = np.nan_to_num(read_fits_data(path)[8:-8, 980:1021])
-        cut = gaussian_filter1d(np.median(data,axis=1).astype(float), 2)
+        cut = gaussian_filter1d(np.median(data, axis=1).astype(float), 2)
         cut -= cut.mean()
         cuts[name] = cut / max(np.sqrt((cut**2).sum()), 1e-12)
+
+    # Peak of the normalized cross correltion, within half the slit length
+    scores = {}
+    for mode, max_shift in (('XD', 40), ('LR', 120)):
+        corr = np.correlate(cuts['frame'], cuts[mode], mode='full')
+        zero = len(cuts[mode]) - 1
+        scores[mode] = corr[zero - max_shift:zero + max_shift+1].max()
+
+    
         
 def select_trace_spectanspec(
         dataframe,
