@@ -39,6 +39,23 @@ def sort_filename_key(fname: str, regexp=r"(\d+)\.Z\.fits"):
 def standardise_header_spectanspec(fname: str) -> dict:
     header = read_fits_header(fname)
     header['FNUM'] = int(header['FNUM'])
+
+    if str(header['GRATING']).strip() == '-1':
+        name = Path(fname).name.lower()
+        is_xd = '_xd_' in name or '_xd-' in name
+        is_lr = '_lr_' in name or '_lr-' in name
+        if is_xd != is_lr:
+            mode = 'XD' if is_xd else 'LR'
+        else:
+            # Neither or both are in the same filename. Check the image
+            mode = identify_mode_spectanspec(fname)
+
+        if mode is None:
+            print("Cannot identify the mode of {}".format(fname))
+        else:
+            header['GRATING'] = {'XD': 'grating1', 'LR': 'grating2'}[mode]
+            print("{} is {} mode".format(fname, mode))
+
     return header
 
 
