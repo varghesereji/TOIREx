@@ -812,7 +812,8 @@ def extract_obj_lamp(
 
     # Lamps which are already extracted are skipped inside extraction()
     for lamp, outlamp_fname in zip(lamp_fnames, outlamp_fnames):
-        extraction(opdir / lamp, lamp_config, opdir / outlamp_fname)
+        extraction(opdir / lamp, lamp_config, opdir / outlamp_fname,
+                   post_processing=post_processing)
     return optxtfile_line
 
 
