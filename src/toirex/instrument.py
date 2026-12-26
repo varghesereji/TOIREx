@@ -489,6 +489,53 @@ def call_masterflat_tirspec(
     masterflat_band = masterflat.format(band)
     return pkgpath / masterflat_band
 
+
+def spectra_post_processing_tirspec(filename):
+    """
+    Flip extracted 1D TIRSPEC spectra left-right, so blue is on the left.
+
+    Every image extension is reversed along its last axis (the dispersion
+    axis, NAXIS1), and the result is written back to the same file. Empty and
+    table extensions are left unchanged.
+
+    The LRFLIP keyword in the primary header marks a flipped file, so running
+    this function again does not undo the flip.
+
+    Parameters
+    ----------
+    filename : str or path-like
+        FITS file with the extracted spectra. It is modified in place.
+    """
+    # memmap=False: the file being read is also the one being overwriten
+    hdul = fits.open(filename, mode="update", memmap=False)
+
+    if hdul[0].header.get("LRFLIP", False):
+        print(f"{filename}: already flipped, skipping.")
+        hdul.close()
+        return
+
+    n_flipped = 0
+    for i, hdu in enumerate(hdul):
+        if hdu.data is None:
+            continue
+        if not isinstance(hdu,
+                          (fits.PrimaryHDU, fits.ImageHDU, fits.CompImageHDU)):
+            print(f"{filename}: extension {i} is not an image, not flipped.")
+            continue
+
+        hdu.data = np.flip(hdu.data, axis=-1).copy()
+        hdu.header["HISTORY"] = "Flux arrays flipped left-right (uTIRSPEC)"
+        n_flipped += 1
+
+    if n_flipped == 0:
+        hdul.close()
+        raise ValueError(f"{filename}: no image data found to flip.")
+
+    hdul[0].header["LRFLIP"] = (True, "Spectra flipped left-right")
+    hdul.flush()    # save the changes, repairinig non-standard header cards
+    hdul.close()
+
+
 # def get_badpixelmask_tirspec()
 
 #################################
@@ -505,6 +552,7 @@ instruments = {
      'masterflat': masterflat_combination,
      'shift_flat': None,
      'select_trace': select_trace_spectanspec,
+     'spectra_post_processing': None,
      'get_template': get_template_spectanspec,
      'pixel_offset': pixel_offset_spectanspec,
      'get_stdsky': get_stdsky_spectanspec,
@@ -534,6 +582,7 @@ instruments = {
      'masterflat': call_masterflat_tirspec,
      'shift_flat': call_masterflat_tirspec,
      'select_trace': select_trace_tirspec,
+     'spectra_post_processing': spectra_post_processing_tirspec,
      'get_template': get_template_tirspec,
      'pixel_offset': None,
      'get_stdsky': None,

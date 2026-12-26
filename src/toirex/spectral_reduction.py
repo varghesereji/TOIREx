@@ -622,7 +622,8 @@ def plot_sky(
 def extraction(
         fname: str | Path,
         extraction_config: str | Path,
-        op_fname: str | Path | None = None
+        op_fname: str | Path | None = None,
+        post_processing: Callable[[Path], None] | None = None,
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     """
     Extract a spectrum from a reduced two-dimensional image.
@@ -644,6 +645,10 @@ def extraction(
         Path to the output FITS file. If not provided, the extracted spectrum
         is written to ``<input_stem>.ms.fits`` in the same directory as the
         input file.
+    post_processing : callable or None, optional
+        Instrument-specific function applied to the extracted spectrum. It
+        must accept the path of the output FITS file and modify that file in
+        place. If ``None`` (default), no post processing is done.
 
     Returns
     -------
@@ -684,6 +689,9 @@ def extraction(
          str(extraction_config),
          str(op_fname)]
     )
+    if post_processing is not None:
+        logger.info(f"Post processing on {op_fname}")
+        post_processing(op_fname)
     logger.info(f"output file name: {str(op_fname)}")
     logger.info(f"Config used: {str(extraction_config)}")
     return outputobjspec, avg_xd_shift, pixdomain
@@ -694,6 +702,7 @@ def extract_obj_lamp(
         config: dict,
         opdir: Path,
         trace_selection: Callable,
+        post_processing: Callable[[Path], None] | None = None,
 ) -> list[str]:
     """
     Extract spectra from a science frame and its associated arc-lamp frames.
@@ -721,6 +730,11 @@ def extract_obj_lamp(
     trace_selection : callable
         Function that selects the appropriate aperture trace for the
         science frame.
+    post_processing : callable or None, optional
+        Instrument-specific function applied to each extracted spectrum, for
+        both the science and the lamp frames. It is passed to ``extraction``.
+        If ``None`` (default), no post processing is done.
+
 
     Returns
     -------
@@ -776,7 +790,8 @@ def extract_obj_lamp(
                                                   trace_selection)
         if extraction_config is None:
             return None
-        result = extraction(data_fname, extraction_config)
+        result = extraction(data_fname, extraction_config,
+                            post_processing=post_processing)
         if result is None:
             print(f"{lamp_config.name} is missing. Cannot extract the lamps.")
             return None
@@ -806,7 +821,8 @@ def extract_obj_lamp(
 
     # Lamps which are already extracted are skipped inside extraction()
     for lamp, outlamp_fname in zip(lamp_fnames, outlamp_fnames):
-        extraction(opdir / lamp, lamp_config, opdir / outlamp_fname)
+        extraction(opdir / lamp, lamp_config, opdir / outlamp_fname,
+                   post_processing=post_processing)
     return optxtfile_line
 
 
@@ -872,7 +888,9 @@ def spectral_reduction(
     -----
     The reduction workflow for each observation group consists of:
 
-    1. Extract the science spectrum and associated arc-lamp spectra.
+    1. Extract the science spectrum and associated arc-lamp spectra. If the
+       instrument defines ``'spectra_post_processing'``, it is applied to
+       each extracted spectrum before the wavelength calibration.
     2. Derive the wavelength solution using the extracted lamp spectra.
     3. Generate a diagnostic comparison between the extracted sky background
        and a reference sky spectrum (if available).
@@ -935,8 +953,11 @@ def spectral_reduction(
                 reduced_spectra.append(done_fname)
                 continue
             logger.info(f"Spectral extraction {txtline}")
-            optxt_line = extract_obj_lamp(txtline, config, opdir,
-                                          instrument['select_trace'])
+            optxt_line = extract_obj_lamp(
+                txtline, config, opdir,
+                instrument['select_trace'],
+                post_processing=instrument['spectra_post_processing']
+            )
             if optxt_line is None:
                 skipped_frames.append((groupfile.name, txtline[0],
                                        "continuum file missing"))
