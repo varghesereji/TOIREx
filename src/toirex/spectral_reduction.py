@@ -781,7 +781,8 @@ def extract_obj_lamp(
                                                   trace_selection)
         if extraction_config is None:
             return None
-        result = extraction(data_fname, extraction_config)
+        result = extraction(data_fname, extraction_config,
+                            post_processing=post_processing)
         if result is None:
             print(f"{lamp_config.name} is missing. Cannot extract the lamps.")
             return None
