@@ -645,6 +645,10 @@ def extraction(
         Path to the output FITS file. If not provided, the extracted spectrum
         is written to ``<input_stem>.ms.fits`` in the same directory as the
         input file.
+    post_processing : callable or None, optional
+        Instrument-specific function applied to the extracted spectrum. It
+        must accept the path of the output FITS file and modify that file in
+        place. If ``None`` (default), no post processing is done.
 
     Returns
     -------
@@ -726,6 +730,11 @@ def extract_obj_lamp(
     trace_selection : callable
         Function that selects the appropriate aperture trace for the
         science frame.
+    post_processing : callable or None, optional
+        Instrument-specific function applied to each extracted spectrum, for
+        both the science and the lamp frames. It is passed to ``extraction``.
+        If ``None`` (default), no post processing is done.
+
 
     Returns
     -------
@@ -879,7 +888,9 @@ def spectral_reduction(
     -----
     The reduction workflow for each observation group consists of:
 
-    1. Extract the science spectrum and associated arc-lamp spectra.
+    1. Extract the science spectrum and associated arc-lamp spectra. If the
+       instrument defines ``'spectra_post_processing'``, it is applied to
+       each extracted spectrum before the wavelength calibration.
     2. Derive the wavelength solution using the extracted lamp spectra.
     3. Generate a diagnostic comparison between the extracted sky background
        and a reference sky spectrum (if available).
