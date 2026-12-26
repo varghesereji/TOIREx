@@ -939,8 +939,11 @@ def spectral_reduction(
                 reduced_spectra.append(done_fname)
                 continue
             logger.info(f"Spectral extraction {txtline}")
-            optxt_line = extract_obj_lamp(txtline, config, opdir,
-                                          instrument['select_trace'])
+            optxt_line = extract_obj_lamp(
+                txtline, config, opdir,
+                instrument['select_trace'],
+                post_processing=instrument['spectra_post_processing']
+            )
             if optxt_line is None:
                 skipped_frames.append((groupfile.name, txtline[0],
                                        "continuum file missing"))
