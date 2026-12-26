@@ -685,6 +685,9 @@ def extraction(
          str(extraction_config),
          str(op_fname)]
     )
+    if post_processing is not None:
+        logger.info(f"Post processing on {op_fname}")
+        post_processing(op_fname)
     logger.info(f"output file name: {str(op_fname)}")
     logger.info(f"Config used: {str(extraction_config)}")
     return outputobjspec, avg_xd_shift, pixdomain
