@@ -622,7 +622,8 @@ def plot_sky(
 def extraction(
         fname: str | Path,
         extraction_config: str | Path,
-        op_fname: str | Path | None = None
+        op_fname: str | Path | None = None,
+        post_processing: Callable[[Path], None] | None = None,
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     """
     Extract a spectrum from a reduced two-dimensional image.
