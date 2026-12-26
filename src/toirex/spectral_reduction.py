@@ -698,6 +698,7 @@ def extract_obj_lamp(
         config: dict,
         opdir: Path,
         trace_selection: Callable,
+        post_processing: Callable[[Path], None] | None = None,
 ) -> list[str]:
     """
     Extract spectra from a science frame and its associated arc-lamp frames.
