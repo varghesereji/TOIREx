@@ -401,7 +401,7 @@ def auto_wcs_correction(outfilename,
                     scale_upper=scale_high,
                     publicly_visible="n")
 
-    instrument_kw = config['inits']['INSTRUMENT']
+    instrument_kw = config['inits']['DICTKW']
     ra, dec, image_width, image_height = get_frame_info(outfilename,
                                                         instrument_kw,
                                                         ext=0)
