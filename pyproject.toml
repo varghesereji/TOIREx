@@ -22,7 +22,11 @@ dependencies = [
     "astropy",
     "AriAstroTools @ git+https://github.com/varghesereji/AriAstroTools@main",
     "SpectrumExtractor @ git+https://github.com/indiajoe/SpectrumExtractor.git@master",
-    "WavelengthCalibrationTool @ git+https://github.com/indiajoe/WavelengthCalibrationTool.git@master"
+    "WavelengthCalibrationTool @ git+https://github.com/indiajoe/WavelengthCalibrationTool.git@master",
+    "photutils",
+    "scipy",
+    "scikit-image",
+    "matplotlib"
 ]
 keywords = ["example", "package"]
 classifiers = [
@@ -38,6 +42,7 @@ classifiers = [
 [project.scripts]
 toirex = "toirex.toirex_main:main"
 toview = "toirex.plottings:plot_main"
+tophot = "toirex.photometry:phot_main"
 
 [tool.setuptools.package-data]
 "toirex" = ["data/*", "config/*"]

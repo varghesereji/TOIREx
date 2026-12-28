@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 
+import argparse
 from pathlib import Path
 import numpy as np
 import ast
@@ -33,6 +34,8 @@ from photutils.aperture import aperture_photometry
 import inspect
 
 from .setups import get_logger
+from .setups import setup_logger_from_config
+from .setups import read_config
 
 from .utils import read_txt_file
 from .utils import table_to_centroids
@@ -751,6 +754,7 @@ def save_to_wcs(final_fname,
     """
     logger = get_logger("photometry")
 
+    final_fname = Path(final_fname)
     opdir = Path(final_fname.parent)
 
     with fits.open(final_fname) as hdul:
@@ -1326,8 +1330,7 @@ def phot_process(config,
 
     else:
         opdir = Path(opdir)
-
-    filename = opdir / filename
+        filename = opdir / filename
 
     # Making directory to save plots
     plot_dir = opdir / "Photometry_plots"
@@ -1398,5 +1401,61 @@ def photometry_extraction(config,
             phot_process(config, frametoextract,
                          opdir)
 
+
+def parse_args(raw_args=None):
+    parser = argparse.ArgumentParser(
+        description="Permorm photometry directly on a frame")
+
+    parser.add_argument("fname", type=str,
+                        help="The 2D Frame to perform the photometry")
+    parser.add_argument("config", type=str,
+                        help="Config for photometry")
+    parser.add_argument("outputfile", type=str,
+                        help=("Output filenname to write "
+                              "extracted photoemtry data"
+                              )
+                        )
+
+    parser.add_argument("--flux", type=int,
+                        default=0,
+                        help="Extension of flux array")
+    parser.add_argument("--var", type=int,
+                        default=None,
+                        help="Extension of variance array")
+    args = parser.parse_args(raw_args)
+    return args
+
+
+def phot_main(raw_args=None):
+    args = parse_args(raw_args)
+    configfile = args.config
+    config = read_config(configfile)
+    outputfile = Path(args.outputfile)
+
+    for section in ('inits', 'inputs', 'outputs', 'logging'):
+        if section not in config:
+            config.add_section(section)
+
+    config['inits'].setdefault('INSTRUMENT', 'TOIREX-PHOTOMETRY')
+    config['logging'].setdefault('LEVEL', 'INFO')
+    config['inputs'].setdefault('FLUXEXT', '0')
+    config['inputs'].setdefault('VAREXT', 'None')
+
+    if args.flux is not None:
+        config['inputs']['FLUXEXT'] = str(args.flux)
+    if args.var is not None:
+        config['inputs']['VAREXT'] = str(args.var)
+
+    # Log is written next to the output file
+    config['outputs']['OP_DIR'] = str(outputfile.parent)
+    setup_logger_from_config(config, log_file="tophot.log")
+
+    phot_process(config,
+                 args.fname,
+                 output_filename=args.outputfile)
+
+
+if __name__ == "__main__":
+    _ = phot_main()
 
 # End
