@@ -8,6 +8,7 @@ from .setups import print_banner
 from .setups import create_dir
 from .setups import read_dirs
 from .instrument import add_dict_keywords
+from .instrument import get_instrument_dir
 from .setups import setup_logger_from_config
 from .setups import log_separator
 from .setups import get_logger
@@ -19,7 +20,6 @@ from .manual_inspection import manual_inspection_obj
 from .manual_inspection import manual_inspection_flats
 from .manual_inspection import manual_inspection_cals
 from .clean_frame import frame_correction
-from .utils import get_instrument_dir
 from .dithering import subtract_dithers
 from .dithering import combine_dithers
 from .spectral_reduction import spectral_reduction
