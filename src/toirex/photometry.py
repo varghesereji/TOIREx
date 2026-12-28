@@ -1400,8 +1400,32 @@ def photometry_extraction(config,
                          opdir)
 
 
-def phot_main():
+def parse_args(raw_args=None):
     parser = argparse.ArgumentParser(
         description="Permorm photometry directly on a frame")
+
+    parser.add_argument("Frame", type=str,
+                        help="The 2D Frame to perform the photometry")
+    parser.add_argument("config", type=str,
+                        help="Config for photometry")
+    parser.add_argument("outputfile", type=str,
+                        help=("Output filenname to write "
+                              "extracted photoemtry data"
+                              )
+                        )
+
+    parser.add_argument("--flux", type=int,
+                        default=0,
+                        help="Extension of flux array")
+    parser.add_argument("--var", type=int,
+                        default=None,
+                        help="Extension of variance array")
+    args = parser.parse_args(raw_args)
+    return args
+
+
+def phot_main(raw_args=None):
+    args = parse_args(raw_args)
+
 
 # End
