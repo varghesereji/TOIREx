@@ -1405,7 +1405,7 @@ def parse_args(raw_args=None):
     parser = argparse.ArgumentParser(
         description="Permorm photometry directly on a frame")
 
-    parser.add_argument("Frame", type=str,
+    parser.add_argument("fname", type=str,
                         help="The 2D Frame to perform the photometry")
     parser.add_argument("config", type=str,
                         help="Config for photometry")
@@ -1435,5 +1435,8 @@ def phot_main(raw_args=None):
     if args.var is not None:
         config['inits']['VAREXT'] = args.var
 
+    phot_process(config,
+                 args.fname,
+                 output_filename=args.outputfile)
 
 # End
