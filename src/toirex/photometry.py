@@ -34,6 +34,7 @@ from photutils.aperture import aperture_photometry
 import inspect
 
 from .setups import get_logger
+from .setups import read_config
 
 from .utils import read_txt_file
 from .utils import table_to_centroids
@@ -1426,6 +1427,13 @@ def parse_args(raw_args=None):
 
 def phot_main(raw_args=None):
     args = parse_args(raw_args)
+    configfile = args.config
+    config = read_config(configfile)
+
+    if args.flux is not None:
+        config['inits']['FLUXEXT'] = args.flux
+    if args.var is not None:
+        config['inits']['VAREXT'] = args.var
 
 
 # End
