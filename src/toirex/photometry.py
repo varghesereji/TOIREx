@@ -754,6 +754,7 @@ def save_to_wcs(final_fname,
     """
     logger = get_logger("photometry")
 
+    final_fname = Path(final_fname)
     opdir = Path(final_fname.parent)
 
     with fits.open(final_fname) as hdul:
@@ -1429,14 +1430,25 @@ def phot_main(raw_args=None):
     args = parse_args(raw_args)
     configfile = args.config
     config = read_config(configfile)
+    outputfile = Path(args.outputfile)
 
-    if 'inits' not in config:
-        config.add_section('inits')
+    for section in ('inits', 'inputs', 'outputs', 'logging'):
+        if section not in config:
+            config.add_section(section)
+
+    config['inits'].setdefault('INSTRUMENT', 'TOIREX-PHOTOMETRY')
+    config['logging'].setdefault('LEVEL', 'INFO')
+    config['inputs'].setdefault('FLUXEXT', '0')
+    config['inputs'].setdefault('VAREXT', 'None')
 
     if args.flux is not None:
-        config['inits']['FLUXEXT'] = str(args.flux)
+        config['inputs']['FLUXEXT'] = str(args.flux)
     if args.var is not None:
-        config['inits']['VAREXT'] = str(args.var)
+        config['inputs']['VAREXT'] = str(args.var)
+
+    # Log is written next to the output file
+    config['outputs']['OP_DIR'] = str(outputfile.parent)
+    setup_logger_from_config(config, log_file="tophot.log")
 
     phot_process(config,
                  args.fname,
