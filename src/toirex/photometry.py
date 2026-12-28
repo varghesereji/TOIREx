@@ -1402,7 +1402,6 @@ def photometry_extraction(config,
 
 def phot_main():
     parser = argparse.ArgumentParser(
-        description="Plotting the fits frame(s). With several files, "
-        "press 'n' for the next file and 'b' to go back.")
+        description="Permorm photometry directly on a frame")
 
 # End
