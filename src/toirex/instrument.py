@@ -20,6 +20,21 @@ from .utils import get_pixel_shift
 from .setups import read_config
 
 
+# Specifying the detector keyword in the config
+
+
+def add_dict_keywords(config):
+    instrument = config['inits']['INSTRUMENT']
+    todo = config['inits']['TODO']
+    if (instrument == 'TANSPEC') & (todo == 'S'):
+        dictkw = 'SpecTANSPEC'
+    elif instrument == 'TIRSPEC':
+        dictkw = 'TIRSPEC'
+    config['inits']['DICTKW'] = dictkw
+    if len(config['inputs']['VAREXT']) == 0:
+        config['inputs']['VAREXT'] = 'None'
+    return config
+
 #################################
 #      Common functions         #
 #################################

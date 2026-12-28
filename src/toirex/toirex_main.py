@@ -7,7 +7,7 @@ from .setups import read_args
 from .setups import print_banner
 from .setups import create_dir
 from .setups import read_dirs
-from .setups import add_dict_keywords
+from .instrument import add_dict_keywords
 from .setups import setup_logger_from_config
 from .setups import log_separator
 from .setups import get_logger
