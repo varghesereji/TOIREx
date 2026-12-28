@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 
+import argparse
 from pathlib import Path
 import numpy as np
 import ast
@@ -1398,5 +1399,10 @@ def photometry_extraction(config,
             phot_process(config, frametoextract,
                          opdir)
 
+
+def phot_main():
+    parser = argparse.ArgumentParser(
+        description="Plotting the fits frame(s). With several files, "
+        "press 'n' for the next file and 'b' to go back.")
 
 # End
