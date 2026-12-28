@@ -34,6 +34,7 @@ from photutils.aperture import aperture_photometry
 import inspect
 
 from .setups import get_logger
+from .setups import setup_logger_from_config
 from .setups import read_config
 
 from .utils import read_txt_file
@@ -1328,8 +1329,7 @@ def phot_process(config,
 
     else:
         opdir = Path(opdir)
-
-    filename = opdir / filename
+        filename = opdir / filename
 
     # Making directory to save plots
     plot_dir = opdir / "Photometry_plots"
@@ -1430,10 +1430,13 @@ def phot_main(raw_args=None):
     configfile = args.config
     config = read_config(configfile)
 
+    if 'inits' not in config:
+        config.add_section('inits')
+
     if args.flux is not None:
-        config['inits']['FLUXEXT'] = args.flux
+        config['inits']['FLUXEXT'] = str(args.flux)
     if args.var is not None:
-        config['inits']['VAREXT'] = args.var
+        config['inits']['VAREXT'] = str(args.var)
 
     phot_process(config,
                  args.fname,
