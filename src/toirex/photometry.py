@@ -1439,4 +1439,8 @@ def phot_main(raw_args=None):
                  args.fname,
                  output_filename=args.outputfile)
 
+
+if __name__ == "__main__":
+    _ = phot_main()
+
 # End
