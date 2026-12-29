@@ -384,6 +384,19 @@ def grouping_items(config, dirname, catalogue_dict=None,
             grouped_txt_file.write("\n")
             continue
 
+        # Warn about calibration frames missing from this group
+        missing = []
+        if not any(flag in flat_flag for flag in subgroups_dict):
+            missing.append("FLAT")
+        if config['inits'].get('TODO') == 'S':
+            missing += [lamp for lamp in instruments[dictkw]['lamp_kw']
+                        if lamp not in subgroups_dict]
+
+        if missing:
+            warning = "no {} in this group".format(", ".join(missing))
+            logger.warning("Group {}: {}".format(order, warning))
+            grouped_txt_file.write("WARNING: {}\n\n".format(warning))
+
         opfilename_prefix.write(
             "{} : {}\n".format(
                 order,
