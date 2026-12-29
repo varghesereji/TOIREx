@@ -408,7 +408,8 @@ def grouping_items(config, dirname, catalogue_dict=None,
         )
         for keys, fnames in subgroups_dict.items():
             grouped_txt_file.write(
-                "{}: \n{}\n".format(keys, "\n".join(fnames))
+                "{} ({}): \n{}\n".format(
+                    keys, len(fnames), "\n".join(fnames))
             )
             grouped_txt_file.write("\n")
         grouped_txt_file.write("\n")
