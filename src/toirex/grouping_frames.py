@@ -281,7 +281,7 @@ def boxed_criteria(criteria):
     return "\n".join(box) + "\n"
 
 
-def summary_table(grouping_keys, criteria_dict, groups_dict):
+def summary_table(grouping_keys, criteria_dict, groups_dict, prefix_dict):
     """
     Build a summary table with one line per group.
 
@@ -293,15 +293,19 @@ def summary_table(grouping_keys, criteria_dict, groups_dict):
             if flag not in frame_types:
                 frame_types.append(flag)
 
-    rows = [["Group"] + list(grouping_keys) + ["#" + i for i in frame_types]]
+    rows = [["Group", "Filename"]
+            + list(grouping_keys) + ["#" + i for i in frame_types]]
     for order, subgroups in groups_dict.items():
         counts = [len(subgroups.get(flag, [])) for flag in frame_types]
-        rows.append([order] + criteria_dict[order] + counts)
+        rows.append([order, prefix_dict[order]]
+                    + criteria_dict[order]
+                    + counts)
 
     rows = [[str(cell) for cell in row] for row in rows]
     widths = [max(len(cell) for cell in column) for column in zip(*rows)]
     lines = [" | ".join(cell.ljust(width) for cell, width in zip(row, widths))
              for row in rows]
+    lines = ["| " + line + " |" for line in lines]
     lines.insert(1, "-" * len(lines[0]))
     return "\n".join(lines) + "\n"
 
@@ -381,6 +385,7 @@ def grouping_items(config, dirname, catalogue_dict=None,
 
     groups_dict = {}
     criteria_dict = {}
+    prefix_dict = {}
     opdir = Path(config['outputs']['OP_DIR']) / \
         dirname
     txt_fname = opdir / "Grouped_txtfile.txt"
@@ -424,15 +429,13 @@ def grouping_items(config, dirname, catalogue_dict=None,
             logger.warning("Group {}: {}".format(order, warning))
             grouped_txt_file.write("WARNING: {}\n\n".format(warning))
 
-        opfilename_prefix.write(
-            "{} : {}\n".format(
-                order,
-                extract_fname_prefix(
-                    subgroups_dict['OBJECT'][0],
-                    instruments[dictkw]['fname_regexp']
-                )
+        prefix_dict[order] = extract_fname_prefix(
+            subgroups_dict['OBJECT'][0],
+            instruments[dictkw]['fname_regexp']
             )
-        )
+        opfilename_prefix.write(
+            "{} : {}\n".format(order, prefix_dict[order])
+            )
         for keys, fnames in subgroups_dict.items():
             grouped_txt_file.write(
                 "{} ({}): \n{}\n".format(
@@ -446,7 +449,8 @@ def grouping_items(config, dirname, catalogue_dict=None,
     opfilename_prefix.close()
 
     # Put the summary table at the top of the text file.
-    table = summary_table(grouping_keys, criteria_dict, groups_dict)
+    table = summary_table(grouping_keys, criteria_dict, groups_dict,
+                          prefix_dict)
     txt_fname.write_text(table + "\n\n" + txt_fname.read_text())
 
     if (
