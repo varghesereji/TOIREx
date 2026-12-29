@@ -281,6 +281,31 @@ def boxed_criteria(criteria):
     return "\n".join(box) + "\n"
 
 
+def summary_table(grouping_keys, criteria_dict, groups_dict):
+    """
+    Build a summary table with one line per group.
+
+    Shows the grouping criteria and the number of frames of each type
+    """
+    frame_types = ["OBJECT"]
+    for subgroups in groups_dict.values():
+        for flag in subgroups:
+            if flag not in frame_types:
+                frame_types.append(flag)
+
+    rows = [["Group"] + list(grouping_keys) + ["#" + i for i in frame_types]]
+    for order, subgroups in groups_dict.items():
+        counts = [len(subgroups.get(flag, [])) for flag in frame_types]
+        rows.append([order] + criteria_dict[order] + counts)
+
+    rows = [[str(cell) for cell in row] for row in rows]
+    widths = [max(len(cell) for cell in column) for column in zip(*rows)]
+    lines = [" | ".join(cell.ljust(width) for cell, width in zip(row, widths))
+             for row in rows]
+    lines.insert(1, "-" * len(lines[0]))
+    return "\n".join(lines) + "\n"
+
+
 def grouping_items(config, dirname, catalogue_dict=None,
                    open_editor=True):
     """
