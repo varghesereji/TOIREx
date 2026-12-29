@@ -381,6 +381,7 @@ def grouping_items(config, dirname, catalogue_dict=None,
                 subgroups_dict[flags[crorder]].append(fname)
         if 'OBJECT' not in list(subgroups_dict.keys()):
             grouped_txt_file.write("\n No object in this group \n")
+            grouped_txt_file.write("\n")
             continue
 
         opfilename_prefix.write(
