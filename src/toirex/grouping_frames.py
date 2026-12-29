@@ -332,6 +332,12 @@ def grouping_items(config, dirname, catalogue_dict=None,
         subgroups_dict = defaultdict(list)
         group_header = "*" * 10 + "Group {} ".format(order) + "*" * 10 + "\n"
         grouped_txt_file.write(group_header)
+        ref_index = np.flatnonzero(catalog_fnames == fnames[0])[0]
+        for key in grouping_keys:
+            grouped_txt_file.write(
+                "{}: {}\n".format(key, catalogue_dict[key][ref_index])
+            )
+        grouped_txt_file.write("\n")
         for crorder, fname in enumerate(catalog_fnames):
             if fname in fnames:
                 # print(crorder, fname, 'in group', order)
