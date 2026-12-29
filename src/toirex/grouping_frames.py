@@ -380,6 +380,7 @@ def grouping_items(config, dirname, catalogue_dict=None,
     flat_flag = instruments[dictkw]['flat_kw']
 
     groups_dict = {}
+    criteria_dict = {}
     opdir = Path(config['outputs']['OP_DIR']) / \
         dirname
     txt_fname = opdir / "Grouped_txtfile.txt"
@@ -400,6 +401,7 @@ def grouping_items(config, dirname, catalogue_dict=None,
         criteria = [(key, catalogue_dict[key][ref_index])
                     for key in grouping_keys]
         grouped_txt_file.write(boxed_criteria(criteria) + "\n")
+        criteria_dict[order] = [value for _, value in criteria]
         for crorder, fname in enumerate(catalog_fnames):
             if fname in fnames:
                 # print(crorder, fname, 'in group', order)
@@ -442,6 +444,11 @@ def grouping_items(config, dirname, catalogue_dict=None,
     # A function to add continuum flats here.
     grouped_txt_file.close()
     opfilename_prefix.close()
+
+    # Put the summary table at the top of the text file.
+    table = summary_table(grouping_keys, criteria_dict, groups_dict)
+    txt_fname.write_text(table + "\n\n" + txt_fname.read_text())
+
     if (
             config['inits']['MODE'] == "AUTO"
             and config['inits']['TIMESERIES'] == 'N'
