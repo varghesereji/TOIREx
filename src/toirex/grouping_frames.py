@@ -328,7 +328,8 @@ def grouping_items(config, dirname, catalogue_dict=None,
     - ``ordered_keys()`` to construct the grouped catalogue.
 
     The function also writes ``Grouped_txtfile.txt`` to
-    ``<config['outputs']['OP_DIR']>/<dirname>``.
+    ``<config['outputs']['OP_DIR']>/<dirname>``. Each group title is followed
+    by a box holding the ``grouping_keys`` values the group was formed from.
 
     A placeholder exists for automatically associating continuum flats in a
     future version.
