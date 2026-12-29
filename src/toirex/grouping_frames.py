@@ -246,6 +246,41 @@ def ordered_keys(catalog_dict, config, grouping_keys, flats_keys, flat_flag):
     return grouped_files
 
 
+def boxed_criteria(criteria):
+    """
+    Build a text box, made of ``-`` and ``|``, around the criteria.
+
+    Parameters
+    ----------
+    criteria : list of tuple
+        ``(key, value)`` pairs, written one per line.
+
+    Returns
+    -------
+    str
+        The box as a multi-line string ending with a meweline. Its width
+        follwos the longest line.
+
+    Examples
+    --------
+    >>> print(boxed_criteria([("OBJECT", "StarA"), ("SLIT", "S1")]))
+    -----------------
+    | OBJECT: StarA |
+    | SLIT  : S1    |
+    -----------------
+    <BLANKLINE>
+    """
+    key_width = max((len(str(key)) for key, _ in criteria), default=0)
+    lines = ["{:<{}}: {}".format(str(key), key_width, value)
+             for key, value in criteria]
+    width = max(len(line) for line in lines)
+    border = "-" * (width + 4)
+    box = [border]
+    box += ["| {:<{}} |".format(line, width) for line in lines]
+    box.append(border)
+    return "\n".join(box) + "\n"
+
+
 def grouping_items(config, dirname, catalogue_dict=None,
                    open_editor=True):
     """
