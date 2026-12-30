@@ -581,23 +581,25 @@ def grouping_with_re(config, dirname):
             )
             logger.info(f"User entered: {enter_lamp}")
             lamp_re, lamp_fnums = reading_re(enter_lamp)
-            re_dict[lamp_re] = lamp_fnums
+            re_list.append((lamp_re, lamp_fnums))
     selected_objects_dict = defaultdict(list)
     catalog_kws = catalogue_dict.keys()
-    for res_ent, fnums in re_dict.items():
+    for res_ent, fnums in re_list:
         fnum_mask = (fnums_full >= fnums[0]) & \
             (fnums_full <= fnums[1])
         fnames = fnames_full[fnum_mask]
         for n, imgline in enumerate(fnames):
             # Converting the entered re string to re object
             res = re.compile(r''+res_ent)
-            if res.search(imgline) is not None:
+            if (res.search(imgline) is not None
+                    and imgline not in selected_objects_dict['FNAME']):
                 for dictkws in catalog_kws:
                     selected_objects_dict[dictkws].append(
                         catalogue_dict[dictkws][fnum_mask][n])
     grouped_dict = grouping_items(config, dirname,
                                   catalogue_dict=selected_objects_dict,
-                                  open_editor=False)
+                                  open_editor=False,
+                                  take_unmatched_cals=True)
     return grouped_dict
 
 
