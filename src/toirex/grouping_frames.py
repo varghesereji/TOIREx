@@ -609,8 +609,8 @@ def reading_re(entered_re):
     regular expression and separate FNUM from the
     entered item.
     """
-    if len(entered_re.strip().split(" ")) == 3:
-        re_list = entered_re.strip().split(" ")
+    re_list = entered_re.split()
+    if len(re_list) == 3:
         object_re = re_list[0]
         start_fnum = int(re_list[1])
         end_fnum = int(re_list[-1])
