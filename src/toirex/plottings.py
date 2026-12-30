@@ -912,11 +912,7 @@ def specplot(fname, ext=0, wlext=1, title=None, **kwargs):
     ext_label = f"(ext {ext}, wl ext {wlext})"
 
     if n_files == 1:
-        flux = read_fits_data(fnames[0], ext=ext)
-        if wlext == "pix":
-            wl = np.arange(0, np.shape(flux)[-1], 1)
-        else:
-            wl = read_fits_data(fnames[0], ext=int(wlext))
+        wl, flux = read_spectra(fnames[0], ext=ext, wlext=wlext)
         t = pick_title(0)
         plot_arrays(wl, flux, title=None if t is None else f"{t} {ext_label}",
                     **kwargs)
