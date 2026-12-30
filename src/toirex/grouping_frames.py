@@ -603,6 +603,21 @@ def grouping_with_re(config, dirname):
     return grouped_dict
 
 
+def ask_re(frame_type, logger):
+    """
+    Ask the regular expression for frame_type until the input is valie
+    """
+    while True:
+        entered = input(
+            "Enter the regular expression for {} frames:".format(frame_type)
+            )
+        logger.info(f"User entered: {entered}")
+        try:
+            return reading_re(entered)
+        except ValueError as error:
+            print(error)
+
+
 def reading_re(entered_re):
     """
     Function to read the entered
