@@ -311,7 +311,7 @@ def summary_table(grouping_keys, criteria_dict, groups_dict, prefix_dict):
 
 
 def grouping_items(config, dirname, catalogue_dict=None,
-                   open_editor=True):
+                   open_editor=True, take_unmatched_cals=False):
     """
     Group catalogue files by observing setup while excluding flat frames.
 
