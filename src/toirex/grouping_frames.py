@@ -562,13 +562,10 @@ def grouping_with_re(config, dirname):
     print('will be grouped based on SLIT, GRATING, FILTER etc')
     print('To limit the frame numbers, add the first and last FNUM', end=" ")
     print('after the expression. Example: .*M31.* 10 25')
-    enter_object = input("Enter the regular expression for SCIENCE frames:")
-    logger.info(f"User entered: {enter_object}")
-    object_re, object_fnums = reading_re(enter_object)
+    print('Press Enter without anything to select no frames.')
+    object_re, object_fnums = ask_re("SCIENCE", logger)
     re_list = [(object_re, object_fnums)]
-    enter_flats = input("Enter the regular expression for FLAT frames:")
-    logger.info(f"User entered: {enter_flats}")
-    flats_re, flat_fnums = reading_re(enter_flats)
+    flats_re, flat_fnums = ask_re("FLAT", logger)
 
     re_list.append((flats_re, flat_fnums))
 
@@ -576,15 +573,13 @@ def grouping_with_re(config, dirname):
         dictkw = config['inits']['DICTKW']
         lamp_keys = instruments[dictkw]['lamp_kw']
         for lamp in lamp_keys:
-            enter_lamp = input(
-                "Enter the regular expression for {} frames:".format(lamp)
-            )
-            logger.info(f"User entered: {enter_lamp}")
-            lamp_re, lamp_fnums = reading_re(enter_lamp)
+            lamp_re, lamp_fnums = reading_re(lamp, logger)
             re_list.append((lamp_re, lamp_fnums))
     selected_objects_dict = defaultdict(list)
     catalog_kws = catalogue_dict.keys()
     for res_ent, fnums in re_list:
+        if not res_ent:    # Nothing entered: select no frames
+            continue
         fnum_mask = (fnums_full >= fnums[0]) & \
             (fnums_full <= fnums[1])
         fnames = fnames_full[fnum_mask]
