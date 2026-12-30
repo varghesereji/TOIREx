@@ -246,6 +246,70 @@ def ordered_keys(catalog_dict, config, grouping_keys, flats_keys, flat_flag):
     return grouped_files
 
 
+def boxed_criteria(criteria):
+    """
+    Build a text box, made of ``-`` and ``|``, around the criteria.
+
+    Parameters
+    ----------
+    criteria : list of tuple
+        ``(key, value)`` pairs, written one per line.
+
+    Returns
+    -------
+    str
+        The box as a multi-line string ending with a meweline. Its width
+        follwos the longest line.
+
+    Examples
+    --------
+    >>> print(boxed_criteria([("OBJECT", "StarA"), ("SLIT", "S1")]))
+    -----------------
+    | OBJECT: StarA |
+    | SLIT  : S1    |
+    -----------------
+    <BLANKLINE>
+    """
+    key_width = max((len(str(key)) for key, _ in criteria), default=0)
+    lines = ["{:<{}}: {}".format(str(key), key_width, value)
+             for key, value in criteria]
+    width = max(len(line) for line in lines)
+    border = "-" * (width + 4)
+    box = [border]
+    box += ["| {:<{}} |".format(line, width) for line in lines]
+    box.append(border)
+    return "\n".join(box) + "\n"
+
+
+def summary_table(grouping_keys, criteria_dict, groups_dict, prefix_dict):
+    """
+    Build a summary table with one line per group.
+
+    Shows the grouping criteria and the number of frames of each type
+    """
+    frame_types = ["OBJECT"]
+    for subgroups in groups_dict.values():
+        for flag in subgroups:
+            if flag not in frame_types:
+                frame_types.append(flag)
+
+    rows = [["Group", "Filename"]
+            + list(grouping_keys) + ["#" + i for i in frame_types]]
+    for order, subgroups in groups_dict.items():
+        counts = [len(subgroups.get(flag, [])) for flag in frame_types]
+        rows.append([order, prefix_dict[order]]
+                    + criteria_dict[order]
+                    + counts)
+
+    rows = [[str(cell) for cell in row] for row in rows]
+    widths = [max(len(cell) for cell in column) for column in zip(*rows)]
+    lines = [" | ".join(cell.ljust(width) for cell, width in zip(row, widths))
+             for row in rows]
+    lines = ["| " + line + " |" for line in lines]
+    lines.insert(1, "-" * len(lines[0]))
+    return "\n".join(lines) + "\n"
+
+
 def grouping_items(config, dirname, catalogue_dict=None,
                    open_editor=True):
     """
@@ -293,7 +357,8 @@ def grouping_items(config, dirname, catalogue_dict=None,
     - ``ordered_keys()`` to construct the grouped catalogue.
 
     The function also writes ``Grouped_txtfile.txt`` to
-    ``<config['outputs']['OP_DIR']>/<dirname>``.
+    ``<config['outputs']['OP_DIR']>/<dirname>``. Each group title is followed
+    by a box holding the ``grouping_keys`` values the group was formed from.
 
     A placeholder exists for automatically associating continuum flats in a
     future version.
@@ -319,6 +384,8 @@ def grouping_items(config, dirname, catalogue_dict=None,
     flat_flag = instruments[dictkw]['flat_kw']
 
     groups_dict = {}
+    criteria_dict = {}
+    prefix_dict = {}
     opdir = Path(config['outputs']['OP_DIR']) / \
         dirname
     txt_fname = opdir / "Grouped_txtfile.txt"
@@ -332,26 +399,47 @@ def grouping_items(config, dirname, catalogue_dict=None,
         subgroups_dict = defaultdict(list)
         group_header = "*" * 10 + "Group {} ".format(order) + "*" * 10 + "\n"
         grouped_txt_file.write(group_header)
+        # Box with the criteria used to form this group.
+        # The first file always comes from the grouping itself (matching
+        # flats are appended after).
+        ref_index = np.flatnonzero(catalog_fnames == fnames[0])[0]
+        criteria = [(key, catalogue_dict[key][ref_index])
+                    for key in grouping_keys]
+        grouped_txt_file.write(boxed_criteria(criteria) + "\n")
+        criteria_dict[order] = [value for _, value in criteria]
         for crorder, fname in enumerate(catalog_fnames):
             if fname in fnames:
                 # print(crorder, fname, 'in group', order)
                 subgroups_dict[flags[crorder]].append(fname)
         if 'OBJECT' not in list(subgroups_dict.keys()):
             grouped_txt_file.write("\n No object in this group \n")
+            grouped_txt_file.write("\n")
             continue
 
-        opfilename_prefix.write(
-            "{} : {}\n".format(
-                order,
-                extract_fname_prefix(
-                    subgroups_dict['OBJECT'][0],
-                    instruments[dictkw]['fname_regexp']
-                )
+        # Warn about calibration frames missing from this group
+        missing = []
+        if not any(flag in flat_flag for flag in subgroups_dict):
+            missing.append("FLAT")
+        if config['inits'].get('TODO') == 'S':
+            missing += [lamp for lamp in instruments[dictkw]['lamp_kw']
+                        if lamp not in subgroups_dict]
+
+        if missing:
+            warning = "no {} in this group".format(", ".join(missing))
+            logger.warning("Group {}: {}".format(order, warning))
+            grouped_txt_file.write("WARNING: {}\n\n".format(warning))
+
+        prefix_dict[order] = extract_fname_prefix(
+            subgroups_dict['OBJECT'][0],
+            instruments[dictkw]['fname_regexp']
             )
-        )
+        opfilename_prefix.write(
+            "{} : {}\n".format(order, prefix_dict[order])
+            )
         for keys, fnames in subgroups_dict.items():
             grouped_txt_file.write(
-                "{}: \n{}\n".format(keys, "\n".join(fnames))
+                "{} ({}): \n{}\n".format(
+                    keys, len(fnames), "\n".join(fnames))
             )
             grouped_txt_file.write("\n")
         grouped_txt_file.write("\n")
@@ -359,6 +447,12 @@ def grouping_items(config, dirname, catalogue_dict=None,
     # A function to add continuum flats here.
     grouped_txt_file.close()
     opfilename_prefix.close()
+
+    # Put the summary table at the top of the text file.
+    table = summary_table(grouping_keys, criteria_dict, groups_dict,
+                          prefix_dict)
+    txt_fname.write_text(table + "\n\n" + txt_fname.read_text())
+
     if (
             config['inits']['MODE'] == "AUTO"
             and config['inits']['TIMESERIES'] == 'N'
