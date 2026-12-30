@@ -427,30 +427,41 @@ def grouping_items(config, dirname, catalogue_dict=None,
 
         # Take the missing ones from outside the group, if allowed.
         # Warn in either case
+        pointing_keys = [instruments[dictkw]['ra'][0],
+                         instruments[dictkw]['dec'][0]]
         missing = []
         warnings = []
         for cal_name, cal_flags in missing_cals:
-            indices = [n for n, flag in enumerate(flags) if flag in cal_flags]
-            if not (take_unmatched_cals and indices):
+            # Keys in which each candidate frame differs from the group
+            differing = {
+                n: [key for key, value in criteria
+                    if catalogue_dict[key][n] != value]
+                for n, flag in enumerate(flags) if flag in cal_flags}
+            if not (take_unmatched_cals and differing):
                 missing.append(cal_name)
                 continue
-            differing_keys = [
-                key for key, value in criteria
-                if any(catalogue_dict[key][n] != value for n in indices)]
-            for n in indices:
+            # Prefer the frames in which only the pointing is different.
+            same_setup = {n: keys for n, keys in differing.items()
+                          if set(keys) <= set(pointing_keys)}
+            taken = same_setup or differing
+            for n in taken:
                 subgroups_dict[flags[n]].append(catalog_fnames[n])
-            warnings.append(
-                "no {} in this group, taking the selected frames with "
-                "different {}: {}".format(
-                    cal_name, ", ".join(differing_keys),
-                    ", ".join(catalog_fnames[n] for n in indices))
-                )
-
+                warnings.append(
+                    "no {} in this group, taking selected frames with "
+                    "different {}: {}".format(
+                        cal_name,
+                        "pointing" if same_setup else "INSTRUMENT SETUP",
+                        ", ".join("{} ({})".format(catalog_fnames[n],
+                                                   ", ".join(keys))
+                                  for n, keys in taken.items()))
+                    )
         if missing:
-            warnings.append("no {} in this group".format(", ".join(missing)))
+            warnings.append("no {} in this group".ormat(", ".join(missing)))
         for warning in warnings:
             logger.warning("Group {}: {}".format(order, warning))
             grouped_txt_file.write("WARNING: {}\n\n".format(warning))
+            if take_unmatched_cals:
+                print("WARNING: Group {}: {}".format(order, warning))
 
         prefix_dict[order] = extract_fname_prefix(
             subgroups_dict['OBJECT'][0],
