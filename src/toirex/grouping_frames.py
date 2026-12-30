@@ -416,16 +416,39 @@ def grouping_items(config, dirname, catalogue_dict=None,
             grouped_txt_file.write("\n")
             continue
 
-        # Warn about calibration frames missing from this group
-        missing = []
+        # Calibration frames missing from this group, as (name, fags)
+        missing_cals = []
         if not any(flag in flat_flag for flag in subgroups_dict):
-            missing.append("FLAT")
+            missing_cals.append(("FLAT", flat_flag))
         if config['inits'].get('TODO') == 'S':
-            missing += [lamp for lamp in instruments[dictkw]['lamp_kw']
-                        if lamp not in subgroups_dict]
+            missing_cals += [(lamp, [lamp])
+                             for lamp in instruments[dictkw]['lamp_kw']
+                             if lamp not in subgroups_dict]
+
+        # Take the missing ones from outside the group, if allowed.
+        # Warn in either case
+        missing = []
+        warnings = []
+        for cal_name, cal_flags in missing_cals:
+            indices = [n for n, flag in enumerate(flags) if flag in cal_flags]
+            if not (take_unmatched_cals and indices):
+                missing.append(cal_name)
+                continue
+            differing_keys = [
+                key for key, value in criteria
+                if any(catalogue_dict[key][n] != value for n in indices)]
+            for n in indices:
+                subgroups_dict[flags[n]].append(catalog_fnames[n])
+                warnings.append(
+                    "no {} in this group, taking the selected frames with "
+                    "different {}: {}".format(
+                        cal_name, ", ".join(differing_keys),
+                        ", ".join(catalog_fnames[n] for n in indices))
+                    )
 
         if missing:
-            warning = "no {} in this group".format(", ".join(missing))
+            warnings.append("no {} in this group".format(", ".join(missing)))
+        for warning in warnings:
             logger.warning("Group {}: {}".format(order, warning))
             grouped_txt_file.write("WARNING: {}\n\n".format(warning))
 
