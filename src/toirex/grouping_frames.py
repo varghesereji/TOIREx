@@ -124,7 +124,8 @@ def select_flats(catalog_dict, flats_keys, flat_flag):
     group_entries = []
     fnames = np.array(catalog_dict['FNAME'])
     flags = catalog_dict['FLAG']
-    flat_mask = np.array([True if i in flat_flag else False for i in flags])
+    flat_mask = np.array([True if i in flat_flag else False for i in flags],
+                         dtype=bool)
     for keys in flats_keys:
         # print(keys)
         catalog_keys = np.array(catalog_dict[keys])
@@ -311,10 +312,10 @@ def summary_table(grouping_keys, criteria_dict, groups_dict, prefix_dict):
 
 
 def grouping_items(config, dirname, catalogue_dict=None,
-                   open_editor=True):
+                   open_editor=True, take_unmatched_cals=False):
     """
     Group catalogue files by observing setup while excluding flat frames.
-
+1
     This function reads the catalogue for the specified directory, groups
     frames according to the instrument-specific grouping keys, and associates
     each frame with its classification flag. A human-readable summary of the
@@ -335,6 +336,13 @@ def grouping_items(config, dirname, catalogue_dict=None,
 
     dirname : str or pathlib.Path
         Subdirectory of the output directory corresponding to the dataset.
+
+    take_unmatched_cals : bool, optional
+        If True, a science group without flats (or without one of the lamps)
+        takes them from the other frames in the catalogue, with a warning.
+        Frames with the same instrument setup are preferred. Used for the
+        frames selected with regular expressions. Default is False.
+
 
     Returns
     -------
@@ -416,18 +424,52 @@ def grouping_items(config, dirname, catalogue_dict=None,
             grouped_txt_file.write("\n")
             continue
 
-        # Warn about calibration frames missing from this group
-        missing = []
+        # Calibration frames missing from this group, as (name, fags)
+        missing_cals = []
         if not any(flag in flat_flag for flag in subgroups_dict):
-            missing.append("FLAT")
+            missing_cals.append(("FLAT", flat_flag))
         if config['inits'].get('TODO') == 'S':
-            missing += [lamp for lamp in instruments[dictkw]['lamp_kw']
-                        if lamp not in subgroups_dict]
+            missing_cals += [(lamp, [lamp])
+                             for lamp in instruments[dictkw]['lamp_kw']
+                             if lamp not in subgroups_dict]
 
+        # Take the missing ones from outside the group, if allowed.
+        # Warn in either case
+        pointing_keys = [instruments[dictkw]['ra'][0],
+                         instruments[dictkw]['dec'][0]]
+        missing = []
+        warnings = []
+        for cal_name, cal_flags in missing_cals:
+            # Keys in which each candidate frame differs from the group
+            differing = {
+                n: [key for key, value in criteria
+                    if catalogue_dict[key][n] != value]
+                for n, flag in enumerate(flags) if flag in cal_flags}
+            if not (take_unmatched_cals and differing):
+                missing.append(cal_name)
+                continue
+            # Prefer the frames in which only the pointing is different.
+            same_setup = {n: keys for n, keys in differing.items()
+                          if set(keys) <= set(pointing_keys)}
+            taken = same_setup or differing
+            for n in taken:
+                subgroups_dict[flags[n]].append(catalog_fnames[n])
+            warnings.append(
+                "no {} in this group, taking selected frames with "
+                "different {}: {}".format(
+                    cal_name,
+                    "pointing" if same_setup else "INSTRUMENT SETUP",
+                    ", ".join("{} ({})".format(catalog_fnames[n],
+                                               ", ".join(keys))
+                              for n, keys in taken.items()))
+                )
         if missing:
-            warning = "no {} in this group".format(", ".join(missing))
+            warnings.append("no {} in this group".format(", ".join(missing)))
+        for warning in warnings:
             logger.warning("Group {}: {}".format(order, warning))
             grouped_txt_file.write("WARNING: {}\n\n".format(warning))
+            if take_unmatched_cals:
+                print("WARNING: Group {}: {}".format(order, warning))
 
         prefix_dict[order] = extract_fname_prefix(
             subgroups_dict['OBJECT'][0],
@@ -537,43 +579,57 @@ def grouping_with_re(config, dirname):
     print('all the objects lines which has "M31" in it.')
     print('NB: Even you enter the regular expression, the objects', end=" ")
     print('will be grouped based on SLIT, GRATING, FILTER etc')
-    enter_object = input("Enter the regular expression for SCIENCE frames:")
-    logger.info(f"User entered: {enter_object}")
-    object_re, object_fnums = reading_re(enter_object)
-    re_dict = {object_re: object_fnums}
-    enter_flats = input("Enter the regular expression for FLAT frames:")
-    logger.info(f"User entered: {enter_flats}")
-    flats_re, flat_fnums = reading_re(enter_flats)
+    print('To limit the frame numbers, add the first and last FNUM', end=" ")
+    print('after the expression. Example: .*M31.* 10 25')
+    print('Press Enter without anything to select no frames.')
+    object_re, object_fnums = ask_re("SCIENCE", logger)
+    re_list = [(object_re, object_fnums)]
+    flats_re, flat_fnums = ask_re("FLAT", logger)
 
-    re_dict[flats_re] = flat_fnums
+    re_list.append((flats_re, flat_fnums))
 
     if config['inits']['TODO'] == 'S':
         dictkw = config['inits']['DICTKW']
         lamp_keys = instruments[dictkw]['lamp_kw']
         for lamp in lamp_keys:
-            enter_lamp = input(
-                "Enter the regular expression for {} frames:".format(lamp)
-            )
-            logger.info(f"User entered: {enter_lamp}")
-            lamp_re, lamp_fnums = reading_re(enter_lamp)
-            re_dict[lamp_re] = lamp_fnums
+            lamp_re, lamp_fnums = ask_re(lamp, logger)
+            re_list.append((lamp_re, lamp_fnums))
     selected_objects_dict = defaultdict(list)
     catalog_kws = catalogue_dict.keys()
-    for res_ent, fnums in re_dict.items():
+    for res_ent, fnums in re_list:
+        if not res_ent:    # Nothing entered: select no frames
+            continue
         fnum_mask = (fnums_full >= fnums[0]) & \
             (fnums_full <= fnums[1])
         fnames = fnames_full[fnum_mask]
         for n, imgline in enumerate(fnames):
             # Converting the entered re string to re object
             res = re.compile(r''+res_ent)
-            if res.search(imgline) is not None:
+            if (res.search(imgline) is not None
+                    and imgline not in selected_objects_dict['FNAME']):
                 for dictkws in catalog_kws:
                     selected_objects_dict[dictkws].append(
                         catalogue_dict[dictkws][fnum_mask][n])
     grouped_dict = grouping_items(config, dirname,
                                   catalogue_dict=selected_objects_dict,
-                                  open_editor=False)
+                                  open_editor=False,
+                                  take_unmatched_cals=True)
     return grouped_dict
+
+
+def ask_re(frame_type, logger):
+    """
+    Ask the regular expression for frame_type until the input is valie
+    """
+    while True:
+        entered = input(
+            "Enter the regular expression for {} frames:".format(frame_type)
+            )
+        logger.info(f"User entered: {entered}")
+        try:
+            return reading_re(entered)
+        except ValueError as error:
+            print(error)
 
 
 def reading_re(entered_re):
@@ -582,16 +638,14 @@ def reading_re(entered_re):
     regular expression and separate FNUM from the
     entered item.
     """
-    if len(entered_re.strip().split(" ")) == 3:
-        re_list = entered_re.strip().split(" ")
-        object_re = re_list[0]
-        start_fnum = int(re_list[1])
-        end_fnum = int(re_list[-1])
-    else:
-        object_re = entered_re
-        start_fnum = 0
-        end_fnum = 10000000
-    fnum_list = [start_fnum, end_fnum]
-    return object_re, fnum_list
+    re_list = entered_re.split()
+    if len(re_list) <= 1:
+        return "".join(re_list), [0, 10000000]
+
+    if len(re_list) == 3 and re_list[1].isdigit() and re_list[2].isdigit():
+        return re_list[0], [int(re_list[1]), int(re_list[2])]
+
+    raise ValueError("Enter the expression alone, or followed by the first "
+                     "and last FNUM. Example: .*M31.* 10 25")
 
 # End
