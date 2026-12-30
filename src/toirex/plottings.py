@@ -896,7 +896,7 @@ def select_aperture(fig,
 def read_spectra(fname, ext=0, wlext=1):
     flux = np.atleast_2d(read_fits_data(fname, ext=ext))
     if wlext == "pix":
-        wl = np.broadcase_to(np.arange(flux.shape[-1]), flux.shape)
+        wl = np.broadcast_to(np.arange(flux.shape[-1]), flux.shape)
     else:
         wl = np.atleast_2d(read_fits_data(fname, ext=int(wlext)))
     return wl, flux
