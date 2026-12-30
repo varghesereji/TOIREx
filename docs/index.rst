@@ -20,6 +20,8 @@ Contents
 
    installation
    setup
+   running
+   standalone
    flowchart
    toirex
    developers
