@@ -124,7 +124,8 @@ def select_flats(catalog_dict, flats_keys, flat_flag):
     group_entries = []
     fnames = np.array(catalog_dict['FNAME'])
     flags = catalog_dict['FLAG']
-    flat_mask = np.array([True if i in flat_flag else False for i in flags])
+    flat_mask = np.array([True if i in flat_flag else False for i in flags],
+                         dtype=bool)
     for keys in flats_keys:
         # print(keys)
         catalog_keys = np.array(catalog_dict[keys])
