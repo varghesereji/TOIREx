@@ -314,7 +314,7 @@ def grouping_items(config, dirname, catalogue_dict=None,
                    open_editor=True, take_unmatched_cals=False):
     """
     Group catalogue files by observing setup while excluding flat frames.
-
+1
     This function reads the catalogue for the specified directory, groups
     frames according to the instrument-specific grouping keys, and associates
     each frame with its classification flag. A human-readable summary of the
@@ -335,6 +335,13 @@ def grouping_items(config, dirname, catalogue_dict=None,
 
     dirname : str or pathlib.Path
         Subdirectory of the output directory corresponding to the dataset.
+
+    take_unmatched_cals : bool, optional
+        If True, a science group without flats (or without one of the lamps)
+        takes them from the other frames in the catalogue, with a warning.
+        Frames with the same instrument setup are preferred. Used for the
+        frames selected with regular expressions. Default is False.
+
 
     Returns
     -------
