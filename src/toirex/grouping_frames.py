@@ -439,12 +439,12 @@ def grouping_items(config, dirname, catalogue_dict=None,
                 if any(catalogue_dict[key][n] != value for n in indices)]
             for n in indices:
                 subgroups_dict[flags[n]].append(catalog_fnames[n])
-                warnings.append(
-                    "no {} in this group, taking the selected frames with "
-                    "different {}: {}".format(
-                        cal_name, ", ".join(differing_keys),
-                        ", ".join(catalog_fnames[n] for n in indices))
-                    )
+            warnings.append(
+                "no {} in this group, taking the selected frames with "
+                "different {}: {}".format(
+                    cal_name, ", ".join(differing_keys),
+                    ", ".join(catalog_fnames[n] for n in indices))
+                )
 
         if missing:
             warnings.append("no {} in this group".format(", ".join(missing)))
