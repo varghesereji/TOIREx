@@ -893,6 +893,15 @@ def select_aperture(fig,
     return centroids_list
 
 
+def read_spectra(fname, ext=0, wlext=1):
+    flux = np.atleast_2d(read_fits_data(fname, ext=ext))
+    if wlext == "pix":
+        wl = np.broadcase_to(np.arange(flux.shape[-1]), flux.shape)
+    else:
+        wl = np.atleast_2d(read_fits_data(fname, ext=int(wlext)))
+    return wl, flux
+
+
 def specplot(fname, ext=0, wlext=1, title=None, **kwargs):
     fnames = list(fname) if isinstance(fname, (list, tuple)) else [fname]
     n_files = len(fnames)
@@ -904,7 +913,10 @@ def specplot(fname, ext=0, wlext=1, title=None, **kwargs):
 
     if n_files == 1:
         flux = read_fits_data(fnames[0], ext=ext)
-        wl = read_fits_data(fnames[0], ext=wlext)
+        if wlext == "pix":
+            wl = np.arange(0, np.shape(flux)[-1], 1)
+        else:
+            wl = read_fits_data(fnames[0], ext=int(wlext))
         t = pick_title(0)
         plot_arrays(wl, flux, title=None if t is None else f"{t} {ext_label}",
                     **kwargs)
@@ -1003,8 +1015,9 @@ def plot_main():
     parser.add_argument("--ext", type=int, help="Extension to display",
                         default=0)
     parser.add_argument("--xext",
-                        type=int,
+                        type=str,
                         help="Extension to be added in x axis. \
+                        If 'pix', plot with pixels \
                         If None, make imshow.",
                         default=None)
     parser.add_argument("--aperture",
