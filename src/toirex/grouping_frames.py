@@ -625,15 +625,13 @@ def reading_re(entered_re):
     entered item.
     """
     re_list = entered_re.split()
-    if len(re_list) == 3:
-        object_re = re_list[0]
-        start_fnum = int(re_list[1])
-        end_fnum = int(re_list[-1])
-    else:
-        object_re = entered_re
-        start_fnum = 0
-        end_fnum = 10000000
-    fnum_list = [start_fnum, end_fnum]
-    return object_re, fnum_list
+    if len(re_list) <= 1:
+        return "".join(re_list), [0, 100000000]
+
+    if len(re_list) == 3 and re_list[1].isdigit() and re_list[2].isdigit():
+        return re_list[0], [int(re_list[1]), int(re_list[2])]
+
+    raise ValueError("Enter the expression alone, or followed by the first "
+                     "and last FNUM. Example: .*M31.* 10 25")
 
 # End
