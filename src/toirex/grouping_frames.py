@@ -454,17 +454,17 @@ def grouping_items(config, dirname, catalogue_dict=None,
             taken = same_setup or differing
             for n in taken:
                 subgroups_dict[flags[n]].append(catalog_fnames[n])
-                warnings.append(
-                    "no {} in this group, taking selected frames with "
-                    "different {}: {}".format(
-                        cal_name,
-                        "pointing" if same_setup else "INSTRUMENT SETUP",
-                        ", ".join("{} ({})".format(catalog_fnames[n],
-                                                   ", ".join(keys))
-                                  for n, keys in taken.items()))
-                    )
+            warnings.append(
+                "no {} in this group, taking selected frames with "
+                "different {}: {}".format(
+                    cal_name,
+                    "pointing" if same_setup else "INSTRUMENT SETUP",
+                    ", ".join("{} ({})".format(catalog_fnames[n],
+                                               ", ".join(keys))
+                              for n, keys in taken.items()))
+                )
         if missing:
-            warnings.append("no {} in this group".ormat(", ".join(missing)))
+            warnings.append("no {} in this group".format(", ".join(missing)))
         for warning in warnings:
             logger.warning("Group {}: {}".format(order, warning))
             grouped_txt_file.write("WARNING: {}\n\n".format(warning))
@@ -592,7 +592,7 @@ def grouping_with_re(config, dirname):
         dictkw = config['inits']['DICTKW']
         lamp_keys = instruments[dictkw]['lamp_kw']
         for lamp in lamp_keys:
-            lamp_re, lamp_fnums = reading_re(lamp, logger)
+            lamp_re, lamp_fnums = ask_re(lamp, logger)
             re_list.append((lamp_re, lamp_fnums))
     selected_objects_dict = defaultdict(list)
     catalog_kws = catalogue_dict.keys()
@@ -640,7 +640,7 @@ def reading_re(entered_re):
     """
     re_list = entered_re.split()
     if len(re_list) <= 1:
-        return "".join(re_list), [0, 100000000]
+        return "".join(re_list), [0, 10000000]
 
     if len(re_list) == 3 and re_list[1].isdigit() and re_list[2].isdigit():
         return re_list[0], [int(re_list[1]), int(re_list[2])]
