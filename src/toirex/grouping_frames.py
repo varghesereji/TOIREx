@@ -560,15 +560,17 @@ def grouping_with_re(config, dirname):
     print('all the objects lines which has "M31" in it.')
     print('NB: Even you enter the regular expression, the objects', end=" ")
     print('will be grouped based on SLIT, GRATING, FILTER etc')
+    print('To limit the frame numbers, add the first and last FNUM', end=" ")
+    print('after the expression. Example: .*M31.* 10 25')
     enter_object = input("Enter the regular expression for SCIENCE frames:")
     logger.info(f"User entered: {enter_object}")
     object_re, object_fnums = reading_re(enter_object)
-    re_dict = {object_re: object_fnums}
+    re_list = [(object_re, object_fnums)]
     enter_flats = input("Enter the regular expression for FLAT frames:")
     logger.info(f"User entered: {enter_flats}")
     flats_re, flat_fnums = reading_re(enter_flats)
 
-    re_dict[flats_re] = flat_fnums
+    re_list.append((flats_re, flat_fnums))
 
     if config['inits']['TODO'] == 'S':
         dictkw = config['inits']['DICTKW']
