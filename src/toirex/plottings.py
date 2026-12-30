@@ -924,8 +924,7 @@ def specplot(fname, ext=0, wlext=1, title=None, **kwargs):
         """
         Redraw the same window with the spectra of file ``i``.
         """
-        flux = read_fits_data(fnames[i], ext=ext)
-        wl = read_fits_data(fnames[i], ext=wlext)
+        wl, flux = read_spectra(fnames[i], ext=ext, wlext=wlext)
         n = len(wl)
         ncols = 1 if n <= 5 else 2
         nrows = int(np.ceil(n / ncols))
