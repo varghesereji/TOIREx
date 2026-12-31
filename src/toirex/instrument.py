@@ -525,8 +525,27 @@ def get_template_tirspec(
         index,
         instrument_config="config/instrument_templates.config"
 ):
-    print("Templates for TIRSPEC is not added yet.")
-    return None
+    header = read_fits_header(lampfname)
+    pkgpath = get_pkgpath()
+    instconfig = pkgpath / instrument_config
+    instrument_config = read_config(instconfig)
+    slit = header['SLIT']
+    band = header['UPPER']
+    instrument_specs = instrument_config['TIRSPEC']
+    temp_path = instrument_specs['LampTrace_dir']
+    template_name_format = instrument_specs['LampTrace_nameformat']
+    if band in ["GYJX", "GHKX"]:
+        sub_band = band[index+1]
+        adding_format = f"{slit}_{band}_{sub_band}"
+
+    elif band in ["YOS", "JOS", "H", "K"]:
+        adding_format = f"{slit}_{band}"
+    trace_name = template_name_format.format(adding_format)
+    template_path = pkgpath / temp_path / trace_name
+    if not template_path.is_file():
+        print(f"Wavelength template does not exist: {template_path}")
+        return None
+    return np.load(template_path)
 
 
 def call_masterflat_tirspec(
