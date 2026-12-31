@@ -955,7 +955,8 @@ def spectral_reduction(
         logger.info(f"Running for {groupfile}")
 
         # Skip the group if everything is already done
-        done = [reduced_frame(line, config, opdir) for line in txtfile_full]
+        done = [reduced_frame(line, config, opdir, instrument)
+                for line in txtfile_full]
         combine = settings['SCOMBINE'] == 'Y'
         if done and all(done):
             avg_fname = opdir / (Path(done[0]).stem + '.avg.fits')
