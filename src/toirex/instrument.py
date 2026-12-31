@@ -540,6 +540,10 @@ def get_template_tirspec(
 
     elif band in ["YOS", "JOS", "H", "K"]:
         adding_format = f"{slit}_{band}"
+    else:
+        print(f"No wavelength template defined for TIRSPEC filter: {band}")
+        return None
+
     trace_name = template_name_format.format(adding_format)
     template_path = pkgpath / temp_path / trace_name
     if not template_path.is_file():
