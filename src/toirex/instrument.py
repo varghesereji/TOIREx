@@ -415,7 +415,7 @@ def get_template_spectanspec(
     if not template_path.is_file():
         print(f"Wavelength template does not exist: {template_path}")
         return None
-    return np.load(template_path)
+    return template_path
 
 
 def get_response_spectanspec(
@@ -549,7 +549,7 @@ def get_template_tirspec(
     if not template_path.is_file():
         print(f"Wavelength template does not exist: {template_path}")
         return None
-    return np.load(template_path)
+    return template_path
 
 
 def call_masterflat_tirspec(
