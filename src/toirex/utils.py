@@ -557,7 +557,7 @@ def get_pixel_shift(spectra, template, medfilt=3, sigma=10, radius=20):
        :func:`recalibrate.calculate_pixshift_with_phase_cross_correlation`.
     """
     arc_filtered = ndimage.gaussian_filter(signal.medfilt(spectra, medfilt),
-                                           sigma=10, radius=20)
+                                           sigma=sigma, radius=radius)
     pixelshift = recalibrate.calculate_pixshift_with_phase_cross_correlation(
         template, arc_filtered)
     return pixelshift
