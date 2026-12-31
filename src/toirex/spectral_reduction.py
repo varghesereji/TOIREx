@@ -800,7 +800,7 @@ def extract_obj_lamp(
         refit_aperture_in_xd = (
             tuple(
                 x.item() if isinstance(x, np.generic) else x
-                for x in pixdomain
+                for x in avg_xd_shift
             ),
             tuple(
                 x.item() if isinstance(x, np.generic) else x
