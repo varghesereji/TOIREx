@@ -893,6 +893,21 @@ def select_aperture(fig,
     return centroids_list
 
 
+def read_spectra(fname, ext=0, wlext=1):
+    flux = np.atleast_2d(read_fits_data(fname, ext=ext))
+    if wlext == "pix":
+        wl = np.broadcast_to(np.arange(flux.shape[-1]), flux.shape)
+    else:
+        wl = np.atleast_2d(read_fits_data(fname, ext=int(wlext)))
+        if wl.shape[0] == 1:
+            wl = np.broadcast_to(wl, flux.shape)
+        elif wl.shape != flux.shape:
+            raise ValueError(
+                f"wavelength {wl.shape} and flux {flux.shape} do not match"
+            )
+    return wl, flux
+
+
 def specplot(fname, ext=0, wlext=1, title=None, **kwargs):
     fnames = list(fname) if isinstance(fname, (list, tuple)) else [fname]
     n_files = len(fnames)
@@ -903,8 +918,7 @@ def specplot(fname, ext=0, wlext=1, title=None, **kwargs):
     ext_label = f"(ext {ext}, wl ext {wlext})"
 
     if n_files == 1:
-        flux = read_fits_data(fnames[0], ext=ext)
-        wl = read_fits_data(fnames[0], ext=wlext)
+        wl, flux = read_spectra(fnames[0], ext=ext, wlext=wlext)
         t = pick_title(0)
         plot_arrays(wl, flux, title=None if t is None else f"{t} {ext_label}",
                     **kwargs)
@@ -916,8 +930,7 @@ def specplot(fname, ext=0, wlext=1, title=None, **kwargs):
         """
         Redraw the same window with the spectra of file ``i``.
         """
-        flux = read_fits_data(fnames[i], ext=ext)
-        wl = read_fits_data(fnames[i], ext=wlext)
+        wl, flux = read_spectra(fnames[i], ext=ext, wlext=wlext)
         n = len(wl)
         ncols = 1 if n <= 5 else 2
         nrows = int(np.ceil(n / ncols))
@@ -994,6 +1007,17 @@ def connect_navigation(fig, n_files, load):
     fig.canvas.mpl_connect("key_press_event", on_key)
 
 
+def xext_type(value):
+    if value.lower() == "pix":
+        return "pix"
+    try:
+        return int(value)
+    except ValueError:
+        raise argparse.ArgumentTypeError(
+            "must be an extension number or 'pix'"
+        )
+
+
 def plot_main():
     parser = argparse.ArgumentParser(
         description="Plotting the fits frame(s). With several files, "
@@ -1003,8 +1027,9 @@ def plot_main():
     parser.add_argument("--ext", type=int, help="Extension to display",
                         default=0)
     parser.add_argument("--xext",
-                        type=int,
+                        type=xext_type,
                         help="Extension to be added in x axis. \
+                        If 'pix', plot with pixels \
                         If None, make imshow.",
                         default=None)
     parser.add_argument("--aperture",
