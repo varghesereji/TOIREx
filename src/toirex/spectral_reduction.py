@@ -530,7 +530,14 @@ def flux_calibration(
         variances.
     """
     logger = get_logger("spectral")
-    response_name = instrument['inst_response'](fname)
+    response_name = get_response_file(fname, instrument)
+    if response_name is None:
+        msg = (f"Response curve missing for {Path(fname).name}. "
+               "Skipping flux calibration.")
+        print(msg)
+        logger.warning(msg)
+        return None
+
     print(
         "Doing flux calibration with response curves: {}".format(
             response_name)
