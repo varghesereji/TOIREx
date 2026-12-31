@@ -411,8 +411,12 @@ def wavelength_calibration(
     hdu_arcdata = fits.getdata(comb_lampname, ext=0)
     # Every aperture needs a template. Leaving one out would shift the rows
     # of wavelength array with respect to the flux array.
-    templates = [instrument['get_template'](comb_lampname, index)
-                 for index in range(len(hdu_arcdata))]
+    templates = []
+    for index in range(len(hdu_arcdata)):
+        template_name = instrument['get_template'](comb_lampname, index)
+        logger.info(f"Lamp name: {comb_lampname}, index {index}")
+        logger.info(f"template: {template_name}")
+        templates.append(np.load(template_name))
     missing = [i for i, template in enumerate(templates) if template is None]
     if missing:
         msg = (f"Wavelength template missing for {op_fname.name}, "
@@ -450,7 +454,7 @@ def wavelength_calibration(
             wlsoln = soln
         else:
             wlsoln = np.vstack((wlsoln, soln))
-        logger.info(f"Wavelength solution for arrayindex {index} done.")
+        logger.info(f"Wavelength solution for arrayindex {index} DONE.")
 
     # Make sure the wavelength solution is always 2D array
     if wlsoln.ndim == 1:
