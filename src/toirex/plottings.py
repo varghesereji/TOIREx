@@ -1007,6 +1007,17 @@ def connect_navigation(fig, n_files, load):
     fig.canvas.mpl_connect("key_press_event", on_key)
 
 
+def xext_type(value):
+    if value.lower() == "pix":
+        return "pix"
+    try:
+        return int(value)
+    except ValueError:
+        raise argparse.ArgumentTypeError(
+            "must be an extension number or 'pix'"
+        )
+
+
 def plot_main():
     parser = argparse.ArgumentParser(
         description="Plotting the fits frame(s). With several files, "
@@ -1016,7 +1027,7 @@ def plot_main():
     parser.add_argument("--ext", type=int, help="Extension to display",
                         default=0)
     parser.add_argument("--xext",
-                        type=str,
+                        type=xext_type,
                         help="Extension to be added in x axis. \
                         If 'pix', plot with pixels \
                         If None, make imshow.",
