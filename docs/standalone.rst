@@ -90,7 +90,7 @@ number.
      - ``0``
    * - ``--xext``
      - Extension to use as the x axis. If not given, the file is displayed as
-       an image.
+       an image. Enter "pix" to plot the spectra in pixel unit.
      - None
    * - ``--aperture``
      - Mouse mode for images: ``drawline`` or ``aperture``
