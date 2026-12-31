@@ -409,10 +409,21 @@ def wavelength_calibration(
     else:
         comb_lampname = arclamp1
     hdu_arcdata = fits.getdata(comb_lampname, ext=0)
+
     # Every aperture needs a template. Leaving one out would shift the rows
     # of wavelength array with respect to the flux array.
-    templates = [instrument['get_template'](comb_lampname, index)
-                 for index in range(len(hdu_arcdata))]
+
+    templates = []
+
+    for index in range(len(hdu_arcdata)):
+        template_name = instrument['get_template'](comb_lampname, index)
+        logger.info(f"Lamp name: {comb_lampname}, index {index}")
+        logger.info(f"template: {template_name}")
+        if template_name is None:
+            templates.append(None)
+        else:
+            templates.append(np.load(template_name))
+
     missing = [i for i, template in enumerate(templates) if template is None]
     if missing:
         msg = (f"Wavelength template missing for {op_fname.name}, "
@@ -450,7 +461,7 @@ def wavelength_calibration(
             wlsoln = soln
         else:
             wlsoln = np.vstack((wlsoln, soln))
-        logger.info(f"Wavelength solution for arrayindex {index} done.")
+        logger.info(f"Wavelength solution for arrayindex {index} DONE.")
 
     # Make sure the wavelength solution is always 2D array
     if wlsoln.ndim == 1:
@@ -469,6 +480,18 @@ def wavelength_calibration(
 # ---------------------------
 # Flux calibration
 # ---------------------------
+
+
+def get_response_file(fname, instrument):
+    """
+    Return the response curve file, or None if it does not exist.
+    """
+    if instrument['inst_response'] is None:
+        return None
+    response_name = Path(instrument['inst_response'](fname))
+    if not response_name.is_file():
+        return None
+    return response_name
 
 
 def flux_calibration(
@@ -518,7 +541,14 @@ def flux_calibration(
         variances.
     """
     logger = get_logger("spectral")
-    response_name = instrument['inst_response'](fname)
+    response_name = get_response_file(fname, instrument)
+    if response_name is None:
+        msg = (f"Response curve missing for {Path(fname).name}. "
+               "Skipping flux calibration.")
+        print(msg)
+        logger.warning(msg)
+        return None
+
     print(
         "Doing flux calibration with response curves: {}".format(
             response_name)
@@ -829,7 +859,8 @@ def extract_obj_lamp(
 def reduced_frame(
         txtline: list[str],
         config: dict,
-        opdir: Path
+        opdir: Path,
+        instrument: dict[str, Callable[..., Any] | None]
         ) -> str | None:
     """
     Return the .wlc.fits name if the frame is fully reduced, else None.
@@ -846,7 +877,8 @@ def reduced_frame(
         return None
     flc_fname = opdir / (wlc_fname.stem + ".flc.fits")
     if settings['FLUX_CALIB'] == 'Y' and not flc_fname.is_file():
-        return None
+        if get_response_file(wlc_fname, instrument) is not None:
+            return None
     return wlc_fname.name
 
 
@@ -934,7 +966,8 @@ def spectral_reduction(
         logger.info(f"Running for {groupfile}")
 
         # Skip the group if everything is already done
-        done = [reduced_frame(line, config, opdir) for line in txtfile_full]
+        done = [reduced_frame(line, config, opdir, instrument)
+                for line in txtfile_full]
         combine = settings['SCOMBINE'] == 'Y'
         if done and all(done):
             avg_fname = opdir / (Path(done[0]).stem + '.avg.fits')
