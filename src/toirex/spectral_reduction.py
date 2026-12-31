@@ -848,7 +848,8 @@ def extract_obj_lamp(
 def reduced_frame(
         txtline: list[str],
         config: dict,
-        opdir: Path
+        opdir: Path,
+        instrument: dict[str, Callable[..., Any] | None]
         ) -> str | None:
     """
     Return the .wlc.fits name if the frame is fully reduced, else None.
@@ -865,7 +866,8 @@ def reduced_frame(
         return None
     flc_fname = opdir / (wlc_fname.stem + ".flc.fits")
     if settings['FLUX_CALIB'] == 'Y' and not flc_fname.is_file():
-        return None
+        if get_response_file(wlc_fname, instrument) is not None:
+            return None
     return wlc_fname.name
 
 
