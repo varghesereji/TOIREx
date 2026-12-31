@@ -471,6 +471,18 @@ def wavelength_calibration(
 # ---------------------------
 
 
+def get_response_file(fname, instrument):
+    """
+    Return the response curve file, or None if it does not exist.
+    """
+    if instrument['inst_response'] is None:
+        return None
+    response_name = Path(instrument['inst_response'](fname))
+    if not response_name.is_file():
+        return None
+    return response_name
+
+
 def flux_calibration(
         fname: str | Path,
         config: dict[str, Any],
