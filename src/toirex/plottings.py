@@ -899,6 +899,12 @@ def read_spectra(fname, ext=0, wlext=1):
         wl = np.broadcast_to(np.arange(flux.shape[-1]), flux.shape)
     else:
         wl = np.atleast_2d(read_fits_data(fname, ext=int(wlext)))
+        if wl.shape[0] == 1:
+            wl = np.broadcast_to(wl, flux.shape)
+        elif wl.shape != flux.shape:
+            raise ValueError(
+                f"wavelength {wl.shape} and flux {flux.shape} do not match"
+            )
     return wl, flux
 
 
