@@ -24,6 +24,7 @@ from .dithering import subtract_dithers
 from .dithering import combine_dithers
 from .spectral_reduction import spectral_reduction
 from .photometry import photometry_extraction
+from .utils import open_in_editor
 
 
 def get_directories(config, required='list'):
@@ -48,6 +49,13 @@ def create_fileslog(config):
     for datadir in all_datadirs:
         print("Running for the directory {}".format(datadir))
         create_catalog(datadir, config)
+        # Ask again after editing, because some editors return before
+        # the file is closed.
+        catalog = Path(opdir) / datadir / config['outputs']['CATALOGUE_NAME']
+        while input("Enter 'y' to edit the catalog, or press Enter to "
+                    "continue:").strip().lower() == 'y':
+            open_in_editor(catalog, config)
+    print("Check and edit the catalog if needed, before running Task 1.")
 
 
 def select_files(config):
