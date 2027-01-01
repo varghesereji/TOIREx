@@ -505,10 +505,14 @@ def grouping_items(config, dirname, catalogue_dict=None,
             if take_unmatched_cals:
                 print("WARNING: Group {}: {}".format(order, warning))
 
-        prefix_dict[order] = extract_fname_prefix(
+        prefix = extract_fname_prefix(
             subgroups_dict['OBJECT'][0],
             instruments[dictkw]['fname_regexp']
             )
+
+        prefix_dict[order] = add_setup_suffix(
+            prefix, criteria, instruments[dictkw])
+
         opfilename_prefix.write(
             "{} : {}\n".format(order, prefix_dict[order])
             )
