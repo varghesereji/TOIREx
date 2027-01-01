@@ -265,7 +265,21 @@ def add_setup_suffix(prefix, criteria, instrument):
     str
         The prefix with the suffixes, separated by underscores.
     """
-    
+    name = str(prefix)
+    values = dict(criteria)
+    for key in instrument['suffix_keys']:
+        value = str(values[key]).strip()
+        if value in ('None', '-1', ''):  # Setup is not known
+            continue
+        value = instrument['suffix_names'].get(value, value)
+        # keep only the characters which are safe in a filename
+        value = re.sub(r"[^\w.-+", "_", value)
+        # Do not repeat it, if the observer already gave it in the filename
+        already_there = r"(^|[_-])" + re.escape(value) + r"($|[_-])"
+        if not re.search(already_there, name, re.IGNORECASE):
+            name += "_" + value
+    return name
+
 
 def boxed_criteria(criteria):
     """
