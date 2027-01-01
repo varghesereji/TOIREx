@@ -672,6 +672,8 @@ instruments = {
      'inst_response': None,
      'badpixelmask': load_badpixelmask_tirspec,
      'fname_regexp': r"^(.*?)-\d{3}\.Z\.fits$",
+     'suffix_keys': ['UPPER', 'SLIT'],
+     'suffix_names': {},
      'ra': ['TCSRA', 'hourangle'],
      'dec': ['TCSDEC', 'deg'],
      'grouping_keys': ['UPPER', 'LOWER', 'SLIT',
