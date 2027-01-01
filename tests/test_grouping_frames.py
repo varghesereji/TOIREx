@@ -12,6 +12,7 @@ import numpy as np
 import pytest
 
 from toirex import grouping_frames as gf
+from toirex.instrument import instruments
 
 
 COLUMNS = ["FNAME", "FLAG", "RA", "GRATING", "SLIT"]
@@ -25,6 +26,8 @@ INSTRUMENTS = {
         "grouping_keys": ["RA", "GRATING", "SLIT"],
         "flat_grouping_keys": ["GRATING", "SLIT"],
         "fname_regexp": "",
+        "suffix_keys": ["GRATING", "SLIT"],
+        "suffix_names": {"G1": "XD"},
     }
 }
 
@@ -245,15 +248,33 @@ def test_auto_photometry_does_not_need_lamps(pipeline):
     assert pipeline.logger.warnings == []
 
 
+@pytest.mark.parametrize("dictkw, prefix, values, expected", [
+    ("SpecTANSPEC", "M31", ("grating1", "s-1.0"), "M31_XD_s-1.0"),
+    ("SpecTANSPEC", "M31", ("grating2", "s-1.0"), "M31_LR_s-1.0"),
+    # Already in the filename: not repeated
+    ("SpecTANSPEC", "M31_lr", ("grating2", "s-1.0"), "M31_lr_s-1.0"),
+    # Setup not known: no suffix
+    ("SpecTANSPEC", "M31", ("None", "s-1.0"), "M31_s-1.0"),
+    ("SpecTANSPEC", "M31", (-1, "s-1.0"), "M31_s-1.0"),
+    ("TIRSPEC", "M31", ("H", "L2"), "M31_H_L2"),
+    ("TIRSPEC", "M31", ("H", "Open"), "M31_H"),
+    ("TIRSPEC", "M31", ("H", "None"), "M31_H"),
+    ])
+def test_add_setup_suffix(dictkw, prefix, values, expected):
+    instrument = instruments[dictkw]
+    criteria = list(zip(instrument["suffix_keys"], values))
+    assert gf.add_setup_suffix(prefix, criteria, instrument) == expected
+
+
 def test_auto_output_files(pipeline):
     pipeline.auto(SCIENCE + FLAT + ARGON + NEON)
-    assert pipeline.text.startswith("| Group | Filename |")
+    assert pipeline.text.startswith("| Group | Filename ")
     assert "**********Group 0 **********" in pipeline.text
     assert "OBJECT (2): \nM31-1\nM31-2\n" in pipeline.text
     # The flat has another RA, so it also forms a group without object.
     assert "No object in this group" in pipeline.text
     suggestions = pipeline.opdir / "Filename_suggestions.txt"
-    assert suggestions.read_text() == "0 : M31\n"
+    assert suggestions.read_text() == "0 : M31_XD_S1\n"
 
 
 @pytest.mark.parametrize("mode, timeseries, open_editor, opened", [
