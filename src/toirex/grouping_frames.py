@@ -247,6 +247,40 @@ def ordered_keys(catalog_dict, config, grouping_keys, flats_keys, flat_flag):
     return grouped_files
 
 
+def add_setup_suffix(prefix, criteria, instrument):
+    """
+    Add the instrument setup (e.g. XD and the slit) to the filename prefix.
+
+    Parameters
+    ----------
+    prefix : str
+        Common part of the filenames in the group.
+    criteria : list of tuple
+        ``(key, value)`` pairs used to form the group.
+    instrument : dict
+        Entry of the instrument in ``instruments``.
+
+    Returns
+    -------
+    str
+        The prefix with the suffixes, separated by underscores.
+    """
+    name = str(prefix)
+    values = dict(criteria)
+    for key in instrument['suffix_keys']:
+        value = str(values[key]).strip()
+        if value.lower() in ('none', '-1', '', 'open'):  # Setup is not known
+            continue
+        value = instrument['suffix_names'].get(value, value)
+        # keep only the characters which are safe in a filename
+        value = re.sub(r"[^\w.-]+", "_", value)
+        # Do not repeat it, if the observer already gave it in the filename
+        already_there = r"(^|[_-])" + re.escape(value) + r"($|[_-])"
+        if not re.search(already_there, name, re.IGNORECASE):
+            name += "_" + value
+    return name
+
+
 def boxed_criteria(criteria):
     """
     Build a text box, made of ``-`` and ``|``, around the criteria.
@@ -471,10 +505,14 @@ def grouping_items(config, dirname, catalogue_dict=None,
             if take_unmatched_cals:
                 print("WARNING: Group {}: {}".format(order, warning))
 
-        prefix_dict[order] = extract_fname_prefix(
+        prefix = extract_fname_prefix(
             subgroups_dict['OBJECT'][0],
             instruments[dictkw]['fname_regexp']
             )
+
+        prefix_dict[order] = add_setup_suffix(
+            prefix, criteria, instruments[dictkw])
+
         opfilename_prefix.write(
             "{} : {}\n".format(order, prefix_dict[order])
             )

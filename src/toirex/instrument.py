@@ -396,12 +396,6 @@ def get_template_spectanspec(
     pkgpath = get_pkgpath()
     instconfig = pkgpath / instrument_config
     instrument_configs = read_config(instconfig)
-    # if header["GRATING"] == 'grating1':
-        # grating_items = instrument_configs['TANSPEC_XD']
-        # mode = "XD"
-    # elif header["GRATING"] == 'grating2':
-        # grating_items = instrument_configs['TANSPEC_LR']
-        # mode = "LR"
     mode = identify_mode_spectanspec(lampfname)
     slitwidth = header['SLIT'][2:]
     instrument_specs = instrument_configs['TANSPEC_'+mode]
@@ -646,6 +640,8 @@ instruments = {
      'inst_response': get_response_spectanspec,
      'badpixelmask': None,
      'fname_regexp': r"^(.*?)-\d{5}\.Z\.fits$",
+     'suffix_keys': ['GRATING', 'SLIT'],
+     'suffix_names': {'grating1': 'XD', 'grating2': 'LR'},
      'ra': ['A_TRGTRA', 'deg'],
      'dec': ['A_TRGTDE', 'deg'],
      'grouping_keys': ['GRATING', 'SLIT',
@@ -676,6 +672,8 @@ instruments = {
      'inst_response': None,
      'badpixelmask': load_badpixelmask_tirspec,
      'fname_regexp': r"^(.*?)-\d{3}\.Z\.fits$",
+     'suffix_keys': ['UPPER', 'SLIT'],
+     'suffix_names': {},
      'ra': ['TCSRA', 'hourangle'],
      'dec': ['TCSDEC', 'deg'],
      'grouping_keys': ['UPPER', 'LOWER', 'SLIT',
