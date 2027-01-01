@@ -640,6 +640,8 @@ instruments = {
      'inst_response': get_response_spectanspec,
      'badpixelmask': None,
      'fname_regexp': r"^(.*?)-\d{5}\.Z\.fits$",
+     'suffix_keys': ['GRATING', 'SLIT'],
+     'suffix_names': {'grating1': 'XD', 'gratin2': 'LR'},
      'ra': ['A_TRGTRA', 'deg'],
      'dec': ['A_TRGTDE', 'deg'],
      'grouping_keys': ['GRATING', 'SLIT',
