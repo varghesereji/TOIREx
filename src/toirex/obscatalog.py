@@ -90,7 +90,6 @@ def create_catalog(dirname, config):
                      headers=catalog_headers_full
                      )
     logger.info(f"Catalog written: {file_path}")
-    print("Check and edit the catalog if needed, before running Task 1.")
 
 
 def read_catalog(dirname, config=None, showcatname=True):
