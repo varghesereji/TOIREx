@@ -247,6 +247,26 @@ def ordered_keys(catalog_dict, config, grouping_keys, flats_keys, flat_flag):
     return grouped_files
 
 
+def add_setup_suffix(prefix, criteria, instrument):
+    """
+    Add the instrument setup (e.g. XD and the slit) to the filename prefix.
+
+    Parameters
+    ----------
+    prefix : str
+        Common part of the filenames in the group.
+    criteria : list of tuple
+        ``(key, value)`` pairs used to form the group.
+    instrument : dict
+        Entry of the instrument in ``instruments``.
+
+    Returns
+    -------
+    str
+        The prefix with the suffixes, separated by underscores.
+    """
+    
+
 def boxed_criteria(criteria):
     """
     Build a text box, made of ``-`` and ``|``, around the criteria.
