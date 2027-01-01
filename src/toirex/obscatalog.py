@@ -84,14 +84,13 @@ def create_catalog(dirname, config):
         if config['inputs']['SKY'] == 'Y':
             flagged_list = flag_sky(flagged_list)
         filename_infos.append(flagged_list)
-    catalog_headers_full = instrument['catalog_headers']
-    catalog_headers_full.insert(0, 'FNAME')
-    catalog_headers_full.append('FLAG')
+    catalog_headers_full = ['FNAME', *instrument['catalog_headers'], 'FLAG']
     write_asciitable(filename_infos,
                      file_path,
                      headers=catalog_headers_full
                      )
     logger.info(f"Catalog written: {file_path}")
+    print("Check and edit the catalog if needed, before running Task 1.")
 
 
 def read_catalog(dirname, config=None, showcatname=True):
