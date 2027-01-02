@@ -17,6 +17,7 @@ from photutils.psf import CircularGaussianSigmaPRF
 from photutils.psf import GaussianPSF
 from photutils.psf import PSFPhotometry
 from photutils.background import LocalBackground, MMMBackground
+from photutils.background import Background2D
 # from photutils.psf import IntegratedGaussianPRF
 from photutils.psf import extract_stars
 try:
@@ -515,7 +516,14 @@ def make_epsf(
     epsf_stars_tbl['y'] = y[bright]
 
     # Star cououts must be background-subtracted for the ePSF
-    sky = MMMBackground()(np.ma.array(frame, mask=mask))
+    try:
+        # Sky level at each pixel, so that gradients are also removed.
+        sky = Background2D(frame, box_size=64, filter_size=3, mask=mask,
+                           bkg_estimator=MMMBackground()).background
+    except ValueError as exc:
+        logger.warning(f"2D sky estimation failed ({exc}). "
+                       "Using a single sky value.")
+        sky = MMMBackground()(np.ma.array(frame, mask=mask))
 
     nddata = NDData(data=frame - sky,
                     mask=mask,
