@@ -664,6 +664,7 @@ def psf_photometry_subrot(config,
                 "with invalid data or variance")
 
     logger.info(f"PSF model: {config['photometry']['MODEL']}")
+    error = np.sqrt(np.where(bad, 1.0, var))  # placeholder; masked below
 
     # Making PSF
     if config['photometry']['MODEL'] == 'CircularGaussianPSF':
