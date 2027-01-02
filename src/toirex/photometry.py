@@ -407,6 +407,7 @@ def aperture_photometry_subrot(config,
 def make_epsf(
         frame,
         err=None,
+        mask=None,
         star_positions=None,
         aperture_radius=4,
         fwhm=7.0,
