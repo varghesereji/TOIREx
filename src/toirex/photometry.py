@@ -502,11 +502,11 @@ def make_epsf(
     init_flux = np.asarray(phot['flux_init'])
     x = phot['x_fit']
     y = phot['y_fit']
-    mask = init_flux > np.percentile(init_flux, 90)
+    bright = init_flux > np.percentile(init_flux, 90)
 
     epsf_stars_tbl = Table()
-    epsf_stars_tbl['x'] = x[mask]
-    epsf_stars_tbl['y'] = y[mask]
+    epsf_stars_tbl['x'] = x[bright]
+    epsf_stars_tbl['y'] = y[bright]
 
     nddata = NDData(data=frame,
                     uncertainty=StdDevUncertainty(err))
