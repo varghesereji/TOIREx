@@ -407,7 +407,6 @@ def aperture_photometry_subrot(config,
 def make_epsf(
         frame,
         err=None,
-        mask=None,
         star_positions=None,
         aperture_radius=4,
         fwhm=7.0,
@@ -415,7 +414,8 @@ def make_epsf(
         cutout_size=25,
         fit_shape=(15, 15),
         oversample=4,
-        plot_fname="epsf_plot.pdf"
+        plot_fname="epsf_plot.pdf",
+        mask=None
 ):
     """
     Build an effective point spread function (ePSF) from bright stars in an
