@@ -676,6 +676,7 @@ def test_make_epsf(mock_get_logger,
     psfphot.assert_called_once_with(
         frame,
         error=err,
+        mask=None,
         init_params=star_positions,
     )
 
@@ -1188,6 +1189,8 @@ def test_psf_photometry_subrot_epsf(
         epsf_args.kwargs["err"],
         np.sqrt(var),
     )
+
+    assert not epsf_args.kwargs["mask"].any()
 
     assert epsf_args.kwargs["star_positions"] is positions
     assert epsf_args.kwargs["fwhm"] == 7.0
