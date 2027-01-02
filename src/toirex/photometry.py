@@ -722,7 +722,7 @@ def psf_photometry_subrot(config,
                             aperture_radius=radius,
                             progress_bar=True)
 
-    phot = psfphot(data, error=error, init_params=positions)
+    phot = psfphot(data, error=error, mask=bad, init_params=positions)
     resplot_fname = fname.with_name(f"{fname.stem}_psfresidue.pdf")
     resplot_fname = Path(plot_dirs) / resplot_fname.name
 
