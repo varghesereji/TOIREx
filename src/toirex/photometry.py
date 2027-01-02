@@ -17,6 +17,7 @@ from photutils.psf import CircularGaussianSigmaPRF
 from photutils.psf import GaussianPSF
 from photutils.psf import PSFPhotometry
 from photutils.background import LocalBackground, MMMBackground
+from photutils.background import Background2D
 # from photutils.psf import IntegratedGaussianPRF
 from photutils.psf import extract_stars
 try:
@@ -414,7 +415,8 @@ def make_epsf(
         cutout_size=25,
         fit_shape=(15, 15),
         oversample=4,
-        plot_fname="epsf_plot.pdf"
+        plot_fname="epsf_plot.pdf",
+        mask=None
 ):
     """
     Build an effective point spread function (ePSF) from bright stars in an
@@ -457,6 +459,11 @@ def make_epsf(
     plot_fname : str or pathlib.Path, optional
         Filename of the output diagnostic plot showing the constructed ePSF.
         Default is ``"epsf_plot.pdf"``.
+    mask : ndarray of bool, optional
+        Two-dimensional bad-pixel mask with the same shape as ``frame``.
+        ``True`` marks pixels to ignore when fitting the stars, estimating
+        the sky level and building the ePSF. If ``None``, no pixels are
+        masked. Default is ``None``.
 
     Returns
     -------
@@ -489,9 +496,11 @@ def make_epsf(
 
     phot = psfphot(frame,
                    error=err,
+                   mask=mask,
                    init_params=star_positions)
 
-    good = phot["flags"] == 0
+    # Flag 1 only means that some pixels in the fit region were not used.
+    good = (phot["flags"] & ~1) == 0
     phot = phot[good]
 
     if len(phot) == 0:
@@ -500,13 +509,24 @@ def make_epsf(
     init_flux = np.asarray(phot['flux_init'])
     x = phot['x_fit']
     y = phot['y_fit']
-    mask = init_flux > np.percentile(init_flux, 90)
+    bright = init_flux > np.percentile(init_flux, 90)
 
     epsf_stars_tbl = Table()
-    epsf_stars_tbl['x'] = x[mask]
-    epsf_stars_tbl['y'] = y[mask]
+    epsf_stars_tbl['x'] = x[bright]
+    epsf_stars_tbl['y'] = y[bright]
 
-    nddata = NDData(data=frame,
+    # Star cououts must be background-subtracted for the ePSF
+    try:
+        # Sky level at each pixel, so that gradients are also removed.
+        sky = Background2D(frame, box_size=64, filter_size=3, mask=mask,
+                           bkg_estimator=MMMBackground()).background
+    except ValueError as exc:
+        logger.warning(f"2D sky estimation failed ({exc}). "
+                       "Using a single sky value.")
+        sky = MMMBackground()(np.ma.array(frame, mask=mask))
+
+    nddata = NDData(data=frame - sky,
+                    mask=mask,
                     uncertainty=StdDevUncertainty(err))
 
     epsf_stars = extract_stars(nddata, epsf_stars_tbl,
@@ -642,17 +662,26 @@ def psf_photometry_subrot(config,
         varext = int(varext)
 
     except ValueError:
-        print("Using flux array as variance")
-        logger.warning("No variance array. Using flux array as variance")
+        print("No variance array. Estimating variance from the image.")
+        logger.warning("No variance array. Estimating it from the image.")
 
         varext = flext
 
     # Reading data
     data = fits.getdata(fname, ext=flext)
-    var = fits.getdata(fname, ext=varext)
-    error = np.sqrt(var)
+    if varext == flext:
+        # No variance place: sky scatter + source Poisson term (gain = 1).
+        _, sky, sky_std = sigma_clipped_stats(data, sigma=3.0)
+        var = sky_std ** 2 + np.clip(data - sky, 0, None)
+    else:
+        var = fits.getdata(fname, ext=varext)
+
+    bad = ~np.isfinite(data) | ~np.isfinite(var) | (var <= 0)
+    logger.info(f"Masking {bad.sum()} of {bad.size} pixels "
+                "with invalid data or variance")
 
     logger.info(f"PSF model: {config['photometry']['MODEL']}")
+    error = np.sqrt(np.where(bad, 1.0, var))  # placeholder; masked below
 
     # Making PSF
     if config['photometry']['MODEL'] == 'CircularGaussianPSF':
@@ -678,6 +707,7 @@ def psf_photometry_subrot(config,
         plot_fname = fname.with_name(f"{fname.stem}_epsf.pdf")
         plot_fname = Path(plot_dirs) / plot_fname.name
         psf_model = make_epsf(data, err=error,
+                              mask=bad,
                               star_positions=positions,
                               fwhm=fwhm,
                               threshold=threshold,
@@ -710,7 +740,7 @@ def psf_photometry_subrot(config,
                             aperture_radius=radius,
                             progress_bar=True)
 
-    phot = psfphot(data, error=error, init_params=positions)
+    phot = psfphot(data, error=error, mask=bad, init_params=positions)
     resplot_fname = fname.with_name(f"{fname.stem}_psfresidue.pdf")
     resplot_fname = Path(plot_dirs) / resplot_fname.name
 
