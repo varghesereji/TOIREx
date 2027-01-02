@@ -490,6 +490,7 @@ def make_epsf(
 
     phot = psfphot(frame,
                    error=err,
+                   mask=mask,
                    init_params=star_positions)
 
     good = phot["flags"] == 0
