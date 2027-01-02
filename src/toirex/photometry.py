@@ -654,8 +654,8 @@ def psf_photometry_subrot(config,
     data = fits.getdata(fname, ext=flext)
     if varext == flext:
         # No variance place: sky scatter + source Poisson term (gain = 1).
-        _, _, sky_std = sigma_clipped_stats(data, sigma=3.0)
-        var = sky_std ** 2 + np.clip(data, 0, None)
+        _, sky, sky_std = sigma_clipped_stats(data, sigma=3.0)
+        var = sky_std ** 2 + np.clip(data - sky, 0, None)
     else:
         var = fits.getdata(fname, ext=varext)
 
