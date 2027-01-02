@@ -508,7 +508,10 @@ def make_epsf(
     epsf_stars_tbl['x'] = x[bright]
     epsf_stars_tbl['y'] = y[bright]
 
-    nddata = NDData(data=frame,
+    # Star cououts must be background-subtracted for the ePSF
+    sky = MMMBackground()(np.ma.array(frame, mask=mask))
+
+    nddata = NDData(data=frame - sky,
                     mask=mask,
                     uncertainty=StdDevUncertainty(err))
 
