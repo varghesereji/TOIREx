@@ -509,6 +509,7 @@ def make_epsf(
     epsf_stars_tbl['y'] = y[bright]
 
     nddata = NDData(data=frame,
+                    mask=mask,
                     uncertainty=StdDevUncertainty(err))
 
     epsf_stars = extract_stars(nddata, epsf_stars_tbl,
