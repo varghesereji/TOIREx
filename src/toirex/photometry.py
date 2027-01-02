@@ -645,8 +645,8 @@ def psf_photometry_subrot(config,
         varext = int(varext)
 
     except ValueError:
-        print("Using flux array as variance")
-        logger.warning("No variance array. Using flux array as variance")
+        print("No variance array. Estimating variance from the image.")
+        logger.warning("No variance array. Estimating it from the image.")
 
         varext = flext
 
