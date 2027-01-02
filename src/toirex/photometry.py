@@ -493,7 +493,8 @@ def make_epsf(
                    mask=mask,
                    init_params=star_positions)
 
-    good = phot["flags"] == 0
+    # Flag 1 only means that some pixels in the fit region were not used.
+    good = (phot["flags"] & ~1) == 0
     phot = phot[good]
 
     if len(phot) == 0:
