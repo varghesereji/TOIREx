@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+
+<html lang="en" data-content_root="../../">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>toirex.toirex_main &#8212; TOIREx  documentation</title>
+    <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../../_static/nature.css?v=279e0f84" />
+    <script src="../../_static/documentation_options.js?v=5929fcd5"></script>
+    <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script type="module">import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.12.1/dist/mermaid.esm.min.mjs";
+
+
+
+
+
+const initStyles = () => {
+    const defaultStyle = document.createElement('style');
+    defaultStyle.textContent = "pre.mermaid {\n    /* Same as .mermaid-container > pre */\n    display: block;\n    width: 100%;\n}\n\npre.mermaid > svg {\n    /* Same as .mermaid-container > pre > svg */\n    height: 500px;\n    width: 100%;\n    max-width: 100% !important;\n}";
+    document.head.appendChild(defaultStyle);
+
+    const fullscreenStyle = document.createElement('style');
+    fullscreenStyle.textContent = ".mermaid-container {\n    position: relative;\n    display: flex;\n    flex-direction: row;\n    width: 100%;\n}\n\n.mermaid-container > pre {\n    display: block;\n    width: 100%;\n}\n\n.mermaid-container > pre > svg {\n    height: 500px;\n    width: 100%;\n    max-width: 100% !important;\n}\n\n.mermaid-fullscreen-btn {\n    position: absolute;\n    width: 28px;\n    height: 28px;\n    background: rgba(255, 255, 255, 0.95);\n    border: 1px solid rgba(0, 0, 0, 0.3);\n    border-radius: 4px;\n    cursor: pointer;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n    transition: all 0.2s;\n    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);\n    font-size: 14px;\n    line-height: 1;\n    padding: 0;\n    color: #333;\n}\n\n.mermaid-fullscreen-btn:hover {\n    opacity: 100% !important;\n    background: rgba(255, 255, 255, 1);\n    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);\n    transform: scale(1.1);\n}\n\n.mermaid-fullscreen-btn.dark-theme {\n    background: rgba(50, 50, 50, 0.95);\n    border: 1px solid rgba(255, 255, 255, 0.3);\n    color: #e0e0e0;\n}\n\n.mermaid-fullscreen-btn.dark-theme:hover {\n    background: rgba(60, 60, 60, 1);\n    box-shadow: 0 3px 10px rgba(255, 255, 255, 0.2);\n}\n\n.mermaid-fullscreen-modal {\n    display: none;\n    position: fixed !important;\n    top: 0 !important;\n    left: 0 !important;\n    width: 95vw;\n    height: 100vh;\n    background: rgba(255, 255, 255, 0.98);\n    z-index: 9999;\n    padding: 20px;\n    overflow: auto;\n}\n\n.mermaid-fullscreen-modal.dark-theme {\n    background: rgba(0, 0, 0, 0.98);\n}\n\n.mermaid-fullscreen-modal.active {\n    display: flex;\n    align-items: center;\n    justify-content: center;\n}\n\n.mermaid-container-fullscreen {\n    position: relative;\n    width: 95vw;\n    height: 90vh;\n    max-width: 95vw;\n    max-height: 90vh;\n    background: white;\n    border-radius: 8px;\n    padding: 20px;\n    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);\n    overflow: auto;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n}\n\n.mermaid-container-fullscreen.dark-theme {\n    background: #1a1a1a;\n    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.8);\n}\n\n.mermaid-container-fullscreen pre.mermaid {\n    width: 100%;\n    height: 100%;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n}\n\n.mermaid-container-fullscreen .mermaid svg {\n    height: 100% !important;\n    width: 100% !important;\n    cursor: grab;\n}\n\n.mermaid-fullscreen-close {\n    position: fixed !important;\n    top: 20px !important;\n    right: 20px !important;\n    width: 40px;\n    height: 40px;\n    background: rgba(255, 255, 255, 0.95);\n    border: 1px solid rgba(0, 0, 0, 0.2);\n    border-radius: 50%;\n    cursor: pointer;\n    z-index: 10000;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);\n    transition: all 0.2s;\n    font-size: 24px;\n    line-height: 1;\n    color: #333;\n}\n\n.mermaid-fullscreen-close:hover {\n    background: white;\n    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);\n    transform: scale(1.1);\n}\n\n.mermaid-fullscreen-close.dark-theme {\n    background: rgba(50, 50, 50, 0.95);\n    border: 1px solid rgba(255, 255, 255, 0.2);\n    color: #e0e0e0;\n}\n\n.mermaid-fullscreen-close.dark-theme:hover {\n    background: rgba(60, 60, 60, 1);\n    box-shadow: 0 6px 16px rgba(255, 255, 255, 0.2);\n}\n\n.mermaid-fullscreen-modal .mermaid-fullscreen-btn {\n    display: none !important;\n}";
+    document.head.appendChild(fullscreenStyle);
+}
+
+// Detect if page has dark background
+const isDarkTheme = () => {
+    // We use a set of heuristics:
+    // 1. Check for common dark mode classes or attributes
+    // 2. Check computed background color brightness
+    if (document.documentElement.classList.contains('dark') ||
+        document.documentElement.getAttribute('data-theme') === 'dark' ||
+        document.body.classList.contains('dark') ||
+        document.body.getAttribute('data-theme') === 'dark') {
+        // console.log("Dark theme detected via class/attribute");
+        return true;
+    }
+    if (document.documentElement.classList.contains('light') ||
+        document.documentElement.getAttribute('data-theme') === 'light' ||
+        document.body.classList.contains('light') ||
+        document.body.getAttribute('data-theme') === 'light') {
+        // console.log("Light theme detected via class/attribute");
+        return false;
+    }
+    if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        // console.log("Dark theme detected via prefers-color-scheme");
+        return true;
+    }
+    const bgColor = window.getComputedStyle(document.body).backgroundColor;
+    const match = bgColor.match(/rgb\((\d+),\s*(\d+),\s*(\d+)/);
+    if (match) {
+        const r = parseInt(match[1]);
+        const g = parseInt(match[2]);
+        const b = parseInt(match[3]);
+        const brightness = (r * 299 + g * 587 + b * 114) / 1000;
+        // console.log("Background color brightness:", brightness);
+        return brightness < 128;
+    }
+    // console.log("No dark or light theme detected, defaulting to light theme");
+    return false;
+};
+
+let darkTheme = isDarkTheme();
+let modal = null;
+let modalContent = null;
+let previousScrollOffset = [window.scrollX, window.scrollY];
+let _lazyObserver = null;
+let _renderQueue = Promise.resolve();
+let closeModal = () => {};
+
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && modal?.classList.contains('active')) {
+        closeModal();
+    }
+});
+
+// Apply d3 zoom to each SVG. Idempotent: an SVG already wrapped is skipped,
+// so this is safe to call both for the initial batch and for diagrams that
+// render lazily once they become visible.
+const addZoomToSvgs = (svgs) => {
+    svgs.each(function() {
+        if (this.getAttribute('data-zoom-applied') === 'true') return;
+        var svg = d3.select(this);
+        svg.html("<g class='wrapper'>" + svg.html() + "</g>");
+        var inner = svg.select("g");
+        var zoom = d3.zoom().on("zoom", function(event) {
+            inner.attr("transform", event.transform);
+        });
+        svg.call(zoom);
+        this.setAttribute('data-zoom-applied', 'true');
+    });
+};
+
+const runMermaid = async (rerun) => {
+    console.log("Running mermaid diagrams, rerun =", rerun);
+    // clear all existing mermaid charts
+    let all_mermaids = document.querySelectorAll(".mermaid");
+
+    if (rerun) {
+        // Disconnect any previous lazy rendering observer
+        if (_lazyObserver) {
+            _lazyObserver.disconnect();
+            _lazyObserver = null;
+        }
+
+        all_mermaids.forEach((el) => {
+            el.removeAttribute('data-mermaid-deferred');
+            el.removeAttribute('data-mermaid-render-failed');
+            if(!el.hasAttribute("data-original-code")) {
+                // store original code
+                // console.log(`Storing original code for first run: `, el.innerHTML);
+                el.setAttribute('data-original-code', el.innerHTML);
+            }
+            if(el.getAttribute("data-processed") === "true") {
+                // remove and restore original
+                el.removeAttribute("data-processed");
+                // console.log(`Restoring original code for re-run: `, el.getAttribute('data-original-code'));
+                el.innerHTML = el.getAttribute('data-original-code');
+            } else {
+                // store original code
+                // console.log(`Storing original code for re-run: `, el.innerHTML);
+                el.setAttribute('data-original-code', el.innerHTML);
+            }
+        });
+
+        // Separate visible and hidden elements. Mermaid's layout engine measures
+        // text dimensions via the DOM, which fails for elements hidden by a parent
+        // (e.g., Reveal.js non-active slides, sphinx-design unopened tabs),
+        // producing broken SVGs. Render visible elements now, defer hidden ones.
+        const visible = [];
+        const hidden = [];
+        all_mermaids.forEach((el) => {
+            // offsetParent is null for display:none ancestors.
+            // getClientRects().length > 0 catches position:fixed elements
+            // (which also have null offsetParent but are still visible).
+            if (el.offsetParent !== null || el.getClientRects().length > 0) {
+                visible.push(el);
+            } else {
+                hidden.push(el);
+                el.setAttribute('data-mermaid-deferred', 'true');
+            }
+        });
+
+        if (visible.length > 0) {
+            try {
+                await mermaid.run({ nodes: visible });
+            } catch (e) {
+                console.error("Mermaid rendering failed:", e);
+            }
+        }
+
+        // Lazily render hidden elements when they become visible.
+        // Uses a promise chain (_renderQueue) to serialize rendering,
+        // since IntersectionObserver may report multiple entries at once
+        // and mermaid.run() is not safe to call concurrently.
+        if (hidden.length > 0) {
+            if (typeof IntersectionObserver === 'undefined') {
+                console.warn("IntersectionObserver not available; hidden mermaid diagrams will not render.");
+            } else {
+                _renderQueue = Promise.resolve();
+                _lazyObserver = new IntersectionObserver((entries) => {
+                    for (const entry of entries) {
+                        if (entry.isIntersecting && entry.target.getAttribute("data-processed") !== "true") {
+                            _lazyObserver.unobserve(entry.target);
+                            const el = entry.target;
+                            _renderQueue = _renderQueue.then(async () => {
+                                try {
+                                    await mermaid.run({ nodes: [el] });
+                                    el.removeAttribute('data-mermaid-deferred');
+                                    // Apply zoom to the now-rendered diagram, matching
+                                    // the decoration visible diagrams receive.
+                                    if (false) {
+                                        addZoomToSvgs(d3.selectAll("").select(function() {
+                                            return this.querySelector("svg");
+                                        }));
+                                    }
+                                } catch (e) {
+                                    console.error("Mermaid deferred rendering failed:", e);
+                                    el.removeAttribute('data-mermaid-deferred');
+                                    el.setAttribute('data-mermaid-render-failed', 'true');
+                                }
+                            });
+                        }
+                    }
+                });
+                hidden.forEach((el) => _lazyObserver.observe(el));
+            }
+        }
+    }
+
+    all_mermaids = document.querySelectorAll(".mermaid");
+    // Exclude deferred (hidden) and render-failed elements from completion checks
+    const mermaids_active = document.querySelectorAll(".mermaid:not([data-mermaid-deferred]):not([data-mermaid-render-failed])");
+    const mermaids_processed = document.querySelectorAll(".mermaid:not([data-mermaid-deferred]):not([data-mermaid-render-failed])[data-processed='true']");
+
+    if (false) {
+        const mermaids_to_add_zoom = 0 === -1 ? mermaids_active.length : 0;
+        if(mermaids_to_add_zoom > 0) {
+            var svgs = d3.selectAll("").select(function() {
+                return this.querySelector("svg");
+            });
+            // Wait until every active (visible) diagram has rendered. Deferred
+            // diagrams are excluded, so a fixed d3_node_count that counts a
+            // hidden diagram no longer loops forever waiting for its SVG.
+            if(mermaids_active.length !== mermaids_processed.length) {
+                setTimeout(() => runMermaid(false), 200);
+                return;
+            }
+            addZoomToSvgs(svgs);
+        }
+    } else if(mermaids_active.length !== mermaids_processed.length) {
+        // Wait for mermaid to process all diagrams
+        setTimeout(() => runMermaid(false), 200);
+        return;
+    }
+
+    // Stop here if not adding fullscreen capability
+    if (!true) return;
+
+    if (modal !== null ) {
+        // Destroy existing modal
+        modal.remove();
+        modal = null;
+        modalContent = null;
+    }
+
+    modal = document.createElement('div');
+    modal.className = 'mermaid-fullscreen-modal' + (darkTheme ? ' dark-theme' : '');
+    modal.setAttribute('role', 'dialog');
+    modal.setAttribute('aria-modal', 'true');
+    modal.setAttribute('aria-label', 'Fullscreen diagram viewer');
+    modal.innerHTML = `
+        <button class="mermaid-fullscreen-close${darkTheme ? ' dark-theme' : ''}" aria-label="Close fullscreen">✕</button>
+        <div class="mermaid-container-fullscreen${darkTheme ? ' dark-theme' : ''}"></div>
+    `;
+    document.body.appendChild(modal);
+
+    modalContent = modal.querySelector('.mermaid-container-fullscreen');
+    const closeBtn = modal.querySelector('.mermaid-fullscreen-close');
+
+    closeModal = () => {
+        modal.classList.remove('active');
+        modalContent.innerHTML = '';
+        document.body.style.overflow = ''
+        window.scrollTo({left: previousScrollOffset[0], top: previousScrollOffset[1], behavior: 'instant'});
+    };
+
+    closeBtn.addEventListener('click', closeModal);
+    modal.addEventListener('click', (e) => {
+        if (e.target === modal) closeModal();
+    });
+    document.querySelectorAll('.mermaid').forEach((mermaidDiv) => {
+        if (mermaidDiv.parentNode.classList.contains('mermaid-container') ||
+            mermaidDiv.closest('.mermaid-fullscreen-modal')) {
+            // Already processed, adjust button class if needed
+            const existingBtn = mermaidDiv.parentNode.querySelector('.mermaid-fullscreen-btn');
+            if (existingBtn) {
+                existingBtn.className = 'mermaid-fullscreen-btn' + (darkTheme ? ' dark-theme' : '');
+            }
+            return;
+        }
+
+        const container = document.createElement('div');
+        container.className = 'mermaid-container';
+        mermaidDiv.parentNode.insertBefore(container, mermaidDiv);
+        container.appendChild(mermaidDiv);
+
+        const fullscreenBtn = document.createElement('button');
+        fullscreenBtn.className = 'mermaid-fullscreen-btn' + (darkTheme ? ' dark-theme' : '');
+        fullscreenBtn.setAttribute('aria-label', 'View diagram in fullscreen');
+        fullscreenBtn.textContent = "\u26f6";
+        fullscreenBtn.style.opacity = "50%";
+
+        // Calculate dynamic position based on diagram's margin and padding
+        const diagramStyle = window.getComputedStyle(mermaidDiv);
+        const marginTop = parseFloat(diagramStyle.marginTop) || 0;
+        const marginRight = parseFloat(diagramStyle.marginRight) || 0;
+        const paddingTop = parseFloat(diagramStyle.paddingTop) || 0;
+        const paddingRight = parseFloat(diagramStyle.paddingRight) || 0;
+        fullscreenBtn.style.top = `${marginTop + paddingTop + 4}px`;
+        fullscreenBtn.style.right = `${marginRight + paddingRight + 4}px`;
+
+        fullscreenBtn.addEventListener('click', () => {
+            previousScrollOffset = [window.scrollX, window.scrollY];
+            const clone = mermaidDiv.cloneNode(true);
+            modalContent.innerHTML = '';
+            modalContent.appendChild(clone);
+
+            const svg = clone.querySelector('svg');
+            if (svg) {
+                svg.removeAttribute('width');
+                svg.removeAttribute('height');
+                svg.style.width = '100%';
+                svg.style.height = 'auto';
+                svg.style.maxWidth = '100%';
+                svg.style.display = 'block';
+
+                if (false) {
+                    setTimeout(() => {
+                        const g = svg.querySelector('g');
+                        if (g) {
+                            var svgD3 = d3.select(svg);
+                            svgD3.html("<g class='wrapper'>" + svgD3.html() + "</g>");
+                            var inner = svgD3.select("g");
+                            var zoom = d3.zoom().on("zoom", function(event) {
+                                inner.attr("transform", event.transform);
+                            });
+                            svgD3.call(zoom);
+                        }
+                    }, 100);
+                }
+            }
+
+            modal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        });
+        container.appendChild(fullscreenBtn);
+    });
+};
+
+
+
+const load = async () => {
+    initStyles();
+
+
+    await runMermaid(true);
+
+    const reRunIfThemeChanges = async () => {
+        const newDarkTheme = isDarkTheme();
+        if (newDarkTheme !== darkTheme) {
+            darkTheme = newDarkTheme;
+            console.log("Theme change detected, re-running mermaid with", darkTheme ? "dark" : "default", "theme");
+            await mermaid.initialize(
+                {...{"startOnLoad": false},
+                ...{ darkMode: darkTheme, theme: darkTheme ? "dark" : "default" },
+                }
+            );
+            await runMermaid(true);
+        }
+    };
+
+    // Update theme classes when theme changes
+    const themeObserver = new MutationObserver(reRunIfThemeChanges);
+    themeObserver.observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ['class', 'style', 'data-theme']
+    });
+    themeObserver.observe(document.body, {
+        attributes: true,
+        attributeFilter: ['class', 'style', 'data-theme']
+    });
+};
+
+
+
+
+
+console.log("Initializing mermaid with", darkTheme ? "dark" : "default", "theme");
+mermaid.initialize(
+    {...{"startOnLoad": false},
+    ...{ darkMode: darkTheme, theme: darkTheme ? "dark" : "default" },
+    }
+);
+
+window.addEventListener("load", load);
+window.runMermaid = runMermaid;</script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" /> 
+  </head><body>
+    <div class="related" role="navigation" aria-label="Related">
+      <h3>Navigation</h3>
+      <ul>
+        <li class="right" style="margin-right: 10px">
+          <a href="../../genindex.html" title="General Index"
+             accesskey="I">index</a></li>
+        <li class="right" >
+          <a href="../../py-modindex.html" title="Python Module Index"
+             >modules</a> |</li>
+        <li class="nav-item nav-item-0"><a href="../../index.html">TOIREx  documentation</a> &#187;</li>
+          <li class="nav-item nav-item-1"><a href="../index.html" accesskey="U">Module code</a> &#187;</li>
+        <li class="nav-item nav-item-this"><a href="">toirex.toirex_main</a></li> 
+      </ul>
+    </div>  
+
+    <div class="document">
+      <div class="documentwrapper">
+        <div class="bodywrapper">
+          <div class="body" role="main">
+            
+  <h1>Source code for toirex.toirex_main</h1><div class="highlight"><pre>
+<span></span><span class="ch">#!/usr/bin/env python3</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">.setups</span><span class="w"> </span><span class="kn">import</span> <span class="n">read_config</span><span class="p">,</span> <span class="n">create_config</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.setups</span><span class="w"> </span><span class="kn">import</span> <span class="n">read_args</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.setups</span><span class="w"> </span><span class="kn">import</span> <span class="n">print_banner</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.setups</span><span class="w"> </span><span class="kn">import</span> <span class="n">create_dir</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.setups</span><span class="w"> </span><span class="kn">import</span> <span class="n">read_dirs</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.instrument</span><span class="w"> </span><span class="kn">import</span> <span class="n">add_dict_keywords</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.instrument</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_instrument_dir</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.setups</span><span class="w"> </span><span class="kn">import</span> <span class="n">setup_logger_from_config</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.setups</span><span class="w"> </span><span class="kn">import</span> <span class="n">log_separator</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.setups</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_logger</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">.obscatalog</span><span class="w"> </span><span class="kn">import</span> <span class="n">create_catalog</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.grouping_frames</span><span class="w"> </span><span class="kn">import</span> <span class="n">grouping_items</span><span class="p">,</span> <span class="n">grouping_with_re</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.selecting_frames</span><span class="w"> </span><span class="kn">import</span> <span class="n">feed_to_txt_file</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.manual_inspection</span><span class="w"> </span><span class="kn">import</span> <span class="n">manual_inspection_obj</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.manual_inspection</span><span class="w"> </span><span class="kn">import</span> <span class="n">manual_inspection_flats</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.manual_inspection</span><span class="w"> </span><span class="kn">import</span> <span class="n">manual_inspection_cals</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.clean_frame</span><span class="w"> </span><span class="kn">import</span> <span class="n">frame_correction</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.dithering</span><span class="w"> </span><span class="kn">import</span> <span class="n">subtract_dithers</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.dithering</span><span class="w"> </span><span class="kn">import</span> <span class="n">combine_dithers</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.spectral_reduction</span><span class="w"> </span><span class="kn">import</span> <span class="n">spectral_reduction</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.photometry</span><span class="w"> </span><span class="kn">import</span> <span class="n">photometry_extraction</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">open_in_editor</span>
+
+
+<div class="viewcode-block" id="get_directories">
+<a class="viewcode-back" href="../../toirex.html#toirex.toirex_main.get_directories">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">get_directories</span><span class="p">(</span><span class="n">config</span><span class="p">,</span> <span class="n">required</span><span class="o">=</span><span class="s1">'list'</span><span class="p">):</span>
+    <span class="k">if</span> <span class="n">required</span> <span class="o">==</span> <span class="s1">'string'</span><span class="p">:</span>
+        <span class="n">datadirs</span> <span class="o">=</span> <span class="n">config</span><span class="p">[</span><span class="s1">'inits'</span><span class="p">][</span><span class="s1">'DATA'</span><span class="p">]</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">datadirs</span> <span class="o">=</span> <span class="n">config</span><span class="p">[</span><span class="s1">'inits'</span><span class="p">][</span><span class="s1">'DATA'</span><span class="p">]</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">","</span><span class="p">)</span>
+    <span class="n">opdir</span> <span class="o">=</span> <span class="n">config</span><span class="p">[</span><span class="s1">'outputs'</span><span class="p">][</span><span class="s1">'OP_DIR'</span><span class="p">]</span>
+    <span class="k">return</span> <span class="n">opdir</span><span class="p">,</span> <span class="n">datadirs</span></div>
+
+
+
+<div class="viewcode-block" id="create_fileslog">
+<a class="viewcode-back" href="../../toirex.html#toirex.toirex_main.create_fileslog">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">create_fileslog</span><span class="p">(</span><span class="n">config</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">'''</span>
+<span class="sd">    Task 0.</span>
+<span class="sd">    Creation of log of data files.</span>
+<span class="sd">    Input</span>
+<span class="sd">    -------</span>
+<span class="sd">    Main config.</span>
+<span class="sd">    '''</span>
+    <span class="n">opdir</span><span class="p">,</span> <span class="n">all_datadirs</span> <span class="o">=</span> <span class="n">get_directories</span><span class="p">(</span><span class="n">config</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"Running Task 0"</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">datadir</span> <span class="ow">in</span> <span class="n">all_datadirs</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"Running for the directory </span><span class="si">{}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">datadir</span><span class="p">))</span>
+        <span class="n">create_catalog</span><span class="p">(</span><span class="n">datadir</span><span class="p">,</span> <span class="n">config</span><span class="p">)</span>
+        <span class="c1"># Ask again after editing, because some editors return before</span>
+        <span class="c1"># the file is closed.</span>
+        <span class="n">catalog</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">opdir</span><span class="p">)</span> <span class="o">/</span> <span class="n">datadir</span> <span class="o">/</span> <span class="n">config</span><span class="p">[</span><span class="s1">'outputs'</span><span class="p">][</span><span class="s1">'CATALOGUE_NAME'</span><span class="p">]</span>
+        <span class="k">while</span> <span class="nb">input</span><span class="p">(</span><span class="s2">"Enter 'y' to edit the catalog, or press Enter to "</span>
+                    <span class="s2">"continue:"</span><span class="p">)</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="o">==</span> <span class="s1">'y'</span><span class="p">:</span>
+            <span class="n">open_in_editor</span><span class="p">(</span><span class="n">catalog</span><span class="p">,</span> <span class="n">config</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"Check and edit the catalog if needed, before running Task 1."</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="select_files">
+<a class="viewcode-back" href="../../toirex.html#toirex.toirex_main.select_files">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">select_files</span><span class="p">(</span><span class="n">config</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">'''</span>
+<span class="sd">    Task 1.</span>
+<span class="sd">    Selection of files for reduction.</span>
+<span class="sd">    Input</span>
+<span class="sd">    -------</span>
+<span class="sd">    Main config.</span>
+<span class="sd">    '''</span>
+    <span class="n">opdir</span><span class="p">,</span> <span class="n">all_datadirs</span> <span class="o">=</span> <span class="n">get_directories</span><span class="p">(</span><span class="n">config</span><span class="p">)</span>
+    <span class="n">logger</span> <span class="o">=</span> <span class="n">get_logger</span><span class="p">(</span><span class="s2">"main"</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"Running Task 1"</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">datadir</span> <span class="ow">in</span> <span class="n">all_datadirs</span><span class="p">:</span>
+        <span class="c1"># Grouping files</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"Running for the directory </span><span class="si">{}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">datadir</span><span class="p">))</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Running Task 1 for the directory </span><span class="si">{</span><span class="n">datadir</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="n">groups_dict</span> <span class="o">=</span> <span class="n">grouping_items</span><span class="p">(</span><span class="n">config</span><span class="p">,</span> <span class="n">datadir</span><span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"Use a space if you have more than one group."</span><span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"Press 'n' if you want to enter the filename regular expression"</span><span class="p">)</span>
+        <span class="n">selected_groups</span> <span class="o">=</span> <span class="nb">input</span><span class="p">(</span><span class="s2">"Enter the group number you want to reduce:"</span><span class="p">)</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"User entered </span><span class="si">{</span><span class="n">selected_groups</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">selected_groups</span> <span class="o">==</span> <span class="s1">'n'</span><span class="p">:</span>
+            <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Selecting files using regular expression"</span><span class="p">)</span>
+            <span class="n">groups_dict</span> <span class="o">=</span> <span class="n">grouping_with_re</span><span class="p">(</span><span class="n">config</span><span class="p">,</span> <span class="n">datadir</span><span class="p">)</span>
+            <span class="n">selected_groups</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">groups_dict</span><span class="o">.</span><span class="n">keys</span><span class="p">())</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">selected_groups</span> <span class="o">=</span> <span class="n">selected_groups</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">" "</span><span class="p">)</span>
+            <span class="nb">print</span><span class="p">(</span><span class="s2">"You selected the group(s)"</span><span class="p">,</span> <span class="s2">" "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">selected_groups</span><span class="p">))</span>
+        <span class="k">for</span> <span class="n">group</span> <span class="ow">in</span> <span class="n">selected_groups</span><span class="p">:</span>
+            <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Running for group </span><span class="si">{</span><span class="n">group</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+            <span class="n">selected_group_fnames</span> <span class="o">=</span> <span class="n">groups_dict</span><span class="p">[</span><span class="nb">int</span><span class="p">(</span><span class="n">group</span><span class="p">)]</span>
+            <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">selected_group_fnames</span><span class="p">[</span><span class="s1">'OBJECT'</span><span class="p">])</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+                <span class="n">feed_to_txt_file</span><span class="p">(</span><span class="n">selected_group_fnames</span><span class="p">,</span> <span class="n">config</span><span class="p">,</span> <span class="n">datadir</span><span class="p">,</span> <span class="n">group</span><span class="p">)</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Selection of frames DONE"</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="manual_inspect_obj">
+<a class="viewcode-back" href="../../toirex.html#toirex.toirex_main.manual_inspect_obj">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">manual_inspect_obj</span><span class="p">(</span><span class="n">config</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Task 2.</span>
+<span class="sd">    Visually inspect the object files.</span>
+<span class="sd">    """</span>
+    <span class="n">opdir</span><span class="p">,</span> <span class="n">all_datadirs</span> <span class="o">=</span> <span class="n">get_directories</span><span class="p">(</span><span class="n">config</span><span class="p">)</span>
+    <span class="n">logger</span> <span class="o">=</span> <span class="n">get_logger</span><span class="p">(</span><span class="s2">"main"</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"Running Task 2"</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">datadir</span> <span class="ow">in</span> <span class="n">all_datadirs</span><span class="p">:</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Running Task 2 for the directory </span><span class="si">{</span><span class="n">datadir</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"Working on "</span><span class="p">,</span> <span class="n">datadir</span><span class="p">)</span>
+        <span class="n">manual_inspection_obj</span><span class="p">(</span><span class="n">config</span><span class="p">,</span> <span class="n">datadir</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">config</span><span class="p">[</span><span class="s1">'inputs'</span><span class="p">][</span><span class="s1">'SKY'</span><span class="p">]</span> <span class="o">==</span> <span class="s1">'Y'</span><span class="p">:</span>
+            <span class="n">manual_inspection_flats</span><span class="p">(</span><span class="n">config</span><span class="p">,</span> <span class="n">datadir</span><span class="p">,</span>
+                                    <span class="n">framecat</span><span class="o">=</span><span class="s2">"SKY"</span><span class="p">)</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Manual inspection of frames DONE"</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="manual_inspect_cal">
+<a class="viewcode-back" href="../../toirex.html#toirex.toirex_main.manual_inspect_cal">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">manual_inspect_cal</span><span class="p">(</span><span class="n">config</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Task 3</span>
+<span class="sd">    Visually inspect the flat/cal files.</span>
+<span class="sd">    """</span>
+    <span class="n">opdir</span><span class="p">,</span> <span class="n">all_datadirs</span> <span class="o">=</span> <span class="n">get_directories</span><span class="p">(</span><span class="n">config</span><span class="p">)</span>
+    <span class="n">logger</span> <span class="o">=</span> <span class="n">get_logger</span><span class="p">(</span><span class="s2">"main"</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"Running Task 3"</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">datadir</span> <span class="ow">in</span> <span class="n">all_datadirs</span><span class="p">:</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Running Task 3 for the directory </span><span class="si">{</span><span class="n">datadir</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"Working on "</span><span class="p">,</span> <span class="n">datadir</span><span class="p">)</span>
+        <span class="n">manual_inspection_flats</span><span class="p">(</span><span class="n">config</span><span class="p">,</span> <span class="n">datadir</span><span class="p">)</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Manual inspection of flats DONE"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">config</span><span class="p">[</span><span class="s1">'inits'</span><span class="p">][</span><span class="s1">'TODO'</span><span class="p">]</span> <span class="o">==</span> <span class="s1">'S'</span><span class="p">:</span>
+            <span class="n">manual_inspection_cals</span><span class="p">(</span><span class="n">config</span><span class="p">,</span> <span class="n">datadir</span><span class="p">)</span>
+            <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Manual inspection of lamps DONE"</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="combframe_flatcorr">
+<a class="viewcode-back" href="../../toirex.html#toirex.toirex_main.combframe_flatcorr">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">combframe_flatcorr</span><span class="p">(</span><span class="n">config</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Task 4</span>
+<span class="sd">    Flat correction and dither combination</span>
+<span class="sd">    If specified in config file,</span>
+<span class="sd">    sky subtrction will be done before</span>
+<span class="sd">    flat correction.</span>
+<span class="sd">    """</span>
+    <span class="n">opdir</span><span class="p">,</span> <span class="n">all_datadirs</span> <span class="o">=</span> <span class="n">get_directories</span><span class="p">(</span><span class="n">config</span><span class="p">)</span>
+    <span class="n">logger</span> <span class="o">=</span> <span class="n">get_logger</span><span class="p">(</span><span class="s2">"main"</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"Running Task 4"</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">datadir</span> <span class="ow">in</span> <span class="n">all_datadirs</span><span class="p">:</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Running Task 4 for the directory </span><span class="si">{</span><span class="n">datadir</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"Working on "</span><span class="p">,</span> <span class="n">datadir</span><span class="p">)</span>
+        <span class="n">frame_correction</span><span class="p">(</span><span class="n">config</span><span class="p">,</span> <span class="n">datadir</span><span class="p">)</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Frame Cleaning DONE"</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="frame_dithercombine">
+<a class="viewcode-back" href="../../toirex.html#toirex.toirex_main.frame_dithercombine">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">frame_dithercombine</span><span class="p">(</span><span class="n">config</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Task 5</span>
+<span class="sd">    Dither combination and nameing</span>
+<span class="sd">    the output files</span>
+<span class="sd">    """</span>
+    <span class="n">opdir</span><span class="p">,</span> <span class="n">all_datadirs</span> <span class="o">=</span> <span class="n">get_directories</span><span class="p">(</span><span class="n">config</span><span class="p">)</span>
+    <span class="n">logger</span> <span class="o">=</span> <span class="n">get_logger</span><span class="p">(</span><span class="s2">"main"</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"Running Task 5"</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">datadir</span> <span class="ow">in</span> <span class="n">all_datadirs</span><span class="p">:</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Running Task 5 for the directory </span><span class="si">{</span><span class="n">datadir</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">config</span><span class="p">[</span><span class="s1">'inits'</span><span class="p">][</span><span class="s1">'TODO'</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"S"</span><span class="p">:</span>
+            <span class="n">subtract_dithers</span><span class="p">(</span><span class="n">config</span><span class="p">,</span> <span class="n">datadir</span><span class="p">)</span>
+        <span class="k">elif</span> <span class="n">config</span><span class="p">[</span><span class="s1">'inits'</span><span class="p">][</span><span class="s1">'TODO'</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"P"</span><span class="p">:</span>
+            <span class="c1"># print("Function to combine dither frames")</span>
+            <span class="n">combine_dithers</span><span class="p">(</span><span class="n">config</span><span class="p">,</span> <span class="n">datadir</span><span class="p">)</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Dither combination DONE"</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="data_extraction">
+<a class="viewcode-back" href="../../toirex.html#toirex.toirex_main.data_extraction">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">data_extraction</span><span class="p">(</span><span class="n">config</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Task 6</span>
+<span class="sd">    Data extraction</span>
+<span class="sd">    """</span>
+    <span class="n">opdir</span><span class="p">,</span> <span class="n">all_datadirs</span> <span class="o">=</span> <span class="n">get_directories</span><span class="p">(</span><span class="n">config</span><span class="p">)</span>
+    <span class="n">logger</span> <span class="o">=</span> <span class="n">get_logger</span><span class="p">(</span><span class="s2">"main"</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"Running Task 6"</span><span class="p">)</span>
+    <span class="c1"># data_dir = resources.files("toirex").joinpath("data")</span>
+    <span class="c1"># print(data_dir / "TANSPEC")</span>
+    <span class="k">for</span> <span class="n">datadir</span> <span class="ow">in</span> <span class="n">all_datadirs</span><span class="p">:</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Running Task 6 for the directory </span><span class="si">{</span><span class="n">datadir</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">config</span><span class="p">[</span><span class="s1">'inits'</span><span class="p">][</span><span class="s1">'TODO'</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"S"</span><span class="p">:</span>
+            <span class="n">spectral_reduction</span><span class="p">(</span><span class="n">config</span><span class="p">,</span> <span class="n">datadir</span><span class="p">)</span>
+        <span class="k">elif</span> <span class="n">config</span><span class="p">[</span><span class="s1">'inits'</span><span class="p">][</span><span class="s1">'TODO'</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"P"</span><span class="p">:</span>
+            <span class="n">photometry_extraction</span><span class="p">(</span><span class="n">config</span><span class="p">,</span> <span class="n">datadir</span><span class="p">)</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Data Reduction DONE"</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="main">
+<a class="viewcode-back" href="../../toirex.html#toirex.toirex_main.main">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">():</span>
+    <span class="n">parser</span> <span class="o">=</span> <span class="n">read_args</span><span class="p">()</span>
+    <span class="n">args</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">parse_args</span><span class="p">()</span>
+    <span class="n">configfilename</span> <span class="o">=</span> <span class="n">args</span><span class="o">.</span><span class="n">config</span>
+    <span class="n">config</span> <span class="o">=</span> <span class="n">read_config</span><span class="p">(</span><span class="n">configfilename</span><span class="p">)</span>
+    <span class="n">config</span> <span class="o">=</span> <span class="n">add_dict_keywords</span><span class="p">(</span><span class="n">config</span><span class="p">)</span>
+    <span class="n">instrument</span> <span class="o">=</span> <span class="n">config</span><span class="p">[</span><span class="s1">'inits'</span><span class="p">][</span><span class="s1">'INSTRUMENT'</span><span class="p">]</span>
+
+    <span class="n">logger</span> <span class="o">=</span> <span class="n">setup_logger_from_config</span><span class="p">(</span><span class="n">config</span><span class="p">)</span>
+    <span class="n">logger</span> <span class="o">=</span> <span class="n">get_logger</span><span class="p">(</span><span class="s2">"main"</span><span class="p">)</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Pipeline started"</span><span class="p">)</span>
+
+    <span class="n">print_banner</span><span class="p">()</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2"> You are reducting data observed with </span><span class="si">{}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">instrument</span><span class="p">))</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"="</span><span class="o">*</span><span class="mi">50</span><span class="p">)</span>
+    <span class="n">get_instrument_dir</span><span class="p">(</span><span class="n">instrument</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2"> *** Very Very Important: Backup your RAW data first."</span><span class="p">,</span> <span class="n">end</span><span class="o">=</span><span class="s2">""</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"Don't proceed without backup *** </span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span>
+
+    <span class="c1"># Reading the name of output directory from config file.</span>
+    <span class="n">opdir</span><span class="p">,</span> <span class="n">config_data</span> <span class="o">=</span> <span class="n">get_directories</span><span class="p">(</span><span class="n">config</span><span class="p">,</span> <span class="n">required</span><span class="o">=</span><span class="s1">'string'</span><span class="p">)</span>
+    <span class="n">create_dir</span><span class="p">(</span><span class="n">opdir</span><span class="p">)</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="n">opdir</span><span class="p">)</span> <span class="o">/</span> <span class="s2">"StepsFinished"</span><span class="p">,</span> <span class="s1">'r'</span><span class="p">)</span> <span class="k">as</span> <span class="n">stepsover</span><span class="p">:</span>
+            <span class="n">StepsOver</span> <span class="o">=</span> <span class="n">stepsover</span><span class="o">.</span><span class="n">read</span><span class="p">()</span>
+    <span class="k">except</span> <span class="ne">IOError</span><span class="p">:</span>
+        <span class="n">StepsOver</span> <span class="o">=</span> <span class="s2">"Nothing..."</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">Steps you have already finished: "</span> <span class="o">+</span> <span class="n">StepsOver</span> <span class="o">+</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span>
+    <span class="c1"># Reading the directory config file.</span>
+    <span class="c1"># This config does not exist if the pipeline is running for the first time.</span>
+    <span class="c1"># Then this config file will be created, and write the name of data</span>
+    <span class="c1"># directory into it. So the user do not have to enter it multiple times.</span>
+    <span class="c1"># Data directories are selecting in the following order.</span>
+    <span class="c1"># 1. If the dirconfig exists, read from that, and enter it to the main</span>
+    <span class="c1"># config.</span>
+    <span class="c1"># 2. If not exist in dirconfig, read from main config.</span>
+    <span class="c1"># If exists in dirconfig, overwrite the main config.</span>
+    <span class="c1"># 3. If both does not exist, take manual entry.</span>
+
+    <span class="n">dirconfig</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">opdir</span><span class="p">)</span> <span class="o">/</span> <span class="s2">"dirconfig.config"</span>
+    <span class="k">if</span> <span class="n">dirconfig</span><span class="o">.</span><span class="n">exists</span><span class="p">():</span>
+        <span class="n">dconfig</span> <span class="o">=</span> <span class="n">read_config</span><span class="p">(</span><span class="n">dirconfig</span><span class="p">)</span>
+        <span class="n">nights</span> <span class="o">=</span> <span class="n">dconfig</span><span class="p">[</span><span class="s1">'inits'</span><span class="p">][</span><span class="s1">'DATA'</span><span class="p">]</span>
+        <span class="c1"># Updating the main config dict with the entried from</span>
+        <span class="c1"># data config</span>
+        <span class="n">config</span><span class="p">[</span><span class="s1">'inits'</span><span class="p">][</span><span class="s1">'DATA'</span><span class="p">]</span> <span class="o">=</span> <span class="n">nights</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"Nights selected in previous step: </span><span class="si">{}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">nights</span><span class="p">))</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="c1"># If the data config does not exist, taking the entry from</span>
+        <span class="c1"># main config.</span>
+        <span class="n">nights</span> <span class="o">=</span> <span class="n">config_data</span>
+
+    <span class="n">nights</span> <span class="o">=</span> <span class="n">config</span><span class="p">[</span><span class="s1">'inits'</span><span class="p">][</span><span class="s1">'DATA'</span><span class="p">]</span>
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">nights</span><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="c1"># Since no entries in main config and data config,</span>
+        <span class="c1"># taking manual entry.</span>
+
+        <span class="n">dirs_avl</span> <span class="o">=</span> <span class="n">read_dirs</span><span class="p">()</span>  <span class="c1"># Listing the available directories</span>
+        <span class="n">dirs_avl</span><span class="o">.</span><span class="n">remove</span><span class="p">(</span><span class="n">opdir</span><span class="p">)</span>  <span class="c1"># Removing the output directory.</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"Available nights are:"</span><span class="p">,</span> <span class="s2">", "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">dirs_avl</span><span class="p">))</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"Use comma to separate multiple entries"</span><span class="p">)</span>
+        <span class="n">ip_dirs</span> <span class="o">=</span> <span class="nb">input</span><span class="p">(</span>
+            <span class="s2">"Enter the names of data directories from the above list:"</span><span class="p">)</span>
+        <span class="n">dirs</span> <span class="o">=</span> <span class="n">ip_dirs</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">","</span><span class="p">)</span>
+        <span class="c1"># Adding the input directories to config.</span>
+        <span class="n">dirs_str</span> <span class="o">=</span> <span class="s2">""</span>
+        <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="n">dirs</span><span class="p">:</span>
+            <span class="n">dirs_str</span> <span class="o">+=</span> <span class="n">j</span><span class="o">+</span><span class="s2">","</span>
+        <span class="c1"># Enter the directories to main config file.</span>
+        <span class="c1"># This entry will stay in the memory to use later.</span>
+        <span class="n">config</span><span class="p">[</span><span class="s1">'inits'</span><span class="p">][</span><span class="s1">'DATA'</span><span class="p">]</span> <span class="o">=</span> <span class="n">dirs_str</span><span class="p">[:</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">nights</span><span class="p">,</span> <span class="nb">list</span><span class="p">):</span>
+            <span class="n">dirs</span> <span class="o">=</span> <span class="n">nights</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">dirs</span> <span class="o">=</span> <span class="n">nights</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">","</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"The data are in:"</span><span class="p">,</span> <span class="s2">", "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">dirs</span><span class="p">))</span>
+
+    <span class="c1"># If the directory config file does not exist, it will be created here.</span>
+    <span class="c1"># This will be read if the pipeline is running multiple times.</span>
+    <span class="c1"># So the user do not have to enter the name of directory always.</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">dirconfig</span><span class="o">.</span><span class="n">exists</span><span class="p">():</span>
+        <span class="n">dirs_str</span> <span class="o">=</span> <span class="s2">""</span>
+        <span class="n">dconfig</span> <span class="o">=</span> <span class="p">{}</span>
+        <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="n">dirs</span><span class="p">:</span>
+            <span class="n">dirs_str</span> <span class="o">+=</span> <span class="n">j</span><span class="o">+</span><span class="s2">","</span>
+        <span class="n">dconfig</span><span class="p">[</span><span class="s1">'inits'</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span><span class="s1">'DATA'</span><span class="p">:</span> <span class="n">dirs_str</span><span class="p">[:</span><span class="o">-</span><span class="mi">1</span><span class="p">]}</span>
+        <span class="n">config</span><span class="p">[</span><span class="s1">'inits'</span><span class="p">][</span><span class="s1">'DATA'</span><span class="p">]</span> <span class="o">=</span> <span class="n">dirs_str</span><span class="p">[:</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+        <span class="n">create_config</span><span class="p">(</span><span class="n">dirconfig</span><span class="p">,</span> <span class="n">dconfig</span><span class="p">)</span>
+
+    <span class="c1"># Creating the directories to save the output.</span>
+    <span class="k">for</span> <span class="n">subdir</span> <span class="ow">in</span> <span class="n">dirs</span><span class="p">:</span>
+        <span class="n">create_dir</span><span class="p">(</span><span class="n">opdir</span><span class="o">+</span><span class="s2">"/"</span><span class="o">+</span><span class="n">subdir</span><span class="p">)</span>
+
+    <span class="n">tasks_list</span> <span class="o">=</span> <span class="n">tasks_dict</span><span class="o">.</span><span class="n">keys</span><span class="p">()</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s1">'-'</span><span class="o">*</span><span class="mi">50</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s1">'</span><span class="se">\n</span><span class="s1"> The following are the tasks'</span><span class="p">)</span>
+
+    <span class="k">for</span> <span class="n">tasks</span> <span class="ow">in</span> <span class="n">tasks_list</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s1">'</span><span class="se">\n</span><span class="s1">Task </span><span class="si">{}</span><span class="s1">: </span><span class="si">{}</span><span class="s1">'</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">tasks</span><span class="p">,</span> <span class="n">tasks_dict</span><span class="p">[</span><span class="nb">int</span><span class="p">(</span><span class="n">tasks</span><span class="p">)][</span><span class="s1">'menu'</span><span class="p">]))</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s1">'-'</span><span class="o">*</span><span class="mi">50</span><span class="p">)</span>
+    <span class="c1"># Calling tasks.</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s1">'</span><span class="se">\n</span><span class="s1">'</span><span class="p">)</span>
+
+    <span class="k">try</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">config</span><span class="p">[</span><span class="s1">'inits'</span><span class="p">][</span><span class="s1">'MODE'</span><span class="p">]</span> <span class="o">==</span> <span class="s1">'MANUAL'</span><span class="p">:</span>
+            <span class="nb">print</span><span class="p">(</span><span class="s2">"Enter the serial numbers"</span><span class="p">,</span> <span class="n">end</span><span class="o">=</span><span class="s2">""</span><span class="p">)</span>
+            <span class="nb">print</span><span class="p">(</span><span class="s2">"(Space separated if more than one task in succession)."</span><span class="p">)</span>
+            <span class="n">task</span> <span class="o">=</span> <span class="nb">input</span><span class="p">(</span><span class="s2">"Enter the tasks you want to run:"</span><span class="p">)</span>
+            <span class="n">task_list</span> <span class="o">=</span> <span class="n">task</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s1">' '</span><span class="p">)</span>
+        <span class="k">elif</span> <span class="n">config</span><span class="p">[</span><span class="s1">'inits'</span><span class="p">][</span><span class="s1">'MODE'</span><span class="p">]</span> <span class="o">==</span> <span class="s1">'AUTO'</span><span class="p">:</span>
+            <span class="nb">print</span><span class="p">(</span><span class="s2">"The pipeline running in automatic mode"</span><span class="p">)</span>
+            <span class="n">task_list</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">tasks_dict</span><span class="o">.</span><span class="n">keys</span><span class="p">())</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span>
+            <span class="s2">"Entered task(s):</span><span class="si">{}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span>
+                <span class="s2">" "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="nb">map</span><span class="p">(</span><span class="nb">str</span><span class="p">,</span> <span class="n">task_list</span><span class="p">))</span>
+            <span class="p">)</span>
+        <span class="p">)</span>
+        <span class="k">for</span> <span class="n">onetask</span> <span class="ow">in</span> <span class="n">task_list</span><span class="p">:</span>
+            <span class="nb">print</span><span class="p">(</span><span class="s1">'</span><span class="se">\n</span><span class="s1">'</span><span class="p">)</span>
+            <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Starting task </span><span class="si">{</span><span class="n">onetask</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+            <span class="n">tasks_dict</span><span class="p">[</span><span class="nb">int</span><span class="p">(</span><span class="n">onetask</span><span class="p">)][</span><span class="s1">'function'</span><span class="p">](</span><span class="n">config</span><span class="p">)</span>
+            <span class="nb">print</span><span class="p">(</span><span class="s1">'</span><span class="se">\n</span><span class="s1">Task </span><span class="si">{}</span><span class="s1"> over'</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">onetask</span><span class="p">))</span>
+            <span class="nb">print</span><span class="p">(</span><span class="s1">'*'</span><span class="o">*</span><span class="mi">50</span><span class="p">)</span>
+            <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="n">opdir</span><span class="p">)</span> <span class="o">/</span> <span class="s2">"StepsFinished"</span><span class="p">,</span> <span class="s1">'a'</span><span class="p">)</span> <span class="k">as</span> <span class="n">stepsover</span><span class="p">:</span>
+                <span class="n">stepsover</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">onetask</span><span class="p">)</span> <span class="o">+</span> <span class="s2">" "</span><span class="p">)</span>
+            <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Finished task </span><span class="si">{</span><span class="n">onetask</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+            <span class="n">log_separator</span><span class="p">(</span><span class="s2">"-"</span><span class="p">)</span>
+
+    <span class="k">except</span> <span class="ne">KeyboardInterrupt</span><span class="p">:</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="s2">"Pipeline interrupted by user (Ctrl+C)."</span><span class="p">)</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Process stopped."</span><span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">Pipeline interrupted by user by pressing Ctrl+C"</span><span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"Stopping the reduction abruptly..."</span><span class="p">)</span>
+
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Finished all given tasks"</span><span class="p">)</span>
+        <span class="n">log_separator</span><span class="p">()</span></div>
+
+
+
+<span class="n">tasks_dict</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="mi">0</span><span class="p">:</span> <span class="p">{</span><span class="s1">'function'</span><span class="p">:</span> <span class="n">create_fileslog</span><span class="p">,</span>
+        <span class="s1">'menu'</span><span class="p">:</span> <span class="s2">"Generate the catalog of fits files in each directory"</span>
+        <span class="p">},</span>
+    <span class="mi">1</span><span class="p">:</span> <span class="p">{</span><span class="s1">'function'</span><span class="p">:</span> <span class="n">select_files</span><span class="p">,</span>
+        <span class="s1">'menu'</span><span class="p">:</span> <span class="s2">"Selection of object frames, flats, lamps etc to reduce"</span>
+        <span class="p">},</span>
+    <span class="mi">2</span><span class="p">:</span> <span class="p">{</span><span class="s1">'function'</span><span class="p">:</span> <span class="n">manual_inspect_obj</span><span class="p">,</span>
+        <span class="s1">'menu'</span><span class="p">:</span> <span class="s2">"Visually inspect and/or reject object images one by one"</span>
+        <span class="p">},</span>
+    <span class="mi">3</span><span class="p">:</span> <span class="p">{</span><span class="s1">'function'</span><span class="p">:</span> <span class="n">manual_inspect_cal</span><span class="p">,</span>
+        <span class="s1">'menu'</span><span class="p">:</span> <span class="s2">"Visually inspect and/or reject flat/cal images one by one"</span>
+        <span class="p">},</span>
+    <span class="mi">4</span><span class="p">:</span> <span class="p">{</span><span class="s1">'function'</span><span class="p">:</span> <span class="n">combframe_flatcorr</span><span class="p">,</span>
+        <span class="s1">'menu'</span><span class="p">:</span> <span class="s2">"Apply Flat Correction and/or CR removal"</span>
+        <span class="p">},</span>
+    <span class="mi">5</span><span class="p">:</span> <span class="p">{</span><span class="s1">'function'</span><span class="p">:</span> <span class="n">frame_dithercombine</span><span class="p">,</span>
+        <span class="s1">'menu'</span><span class="p">:</span> <span class="s2">"Combine/Subtracting dither frames"</span>
+        <span class="p">},</span>
+    <span class="mi">6</span><span class="p">:</span> <span class="p">{</span><span class="s1">'function'</span><span class="p">:</span> <span class="n">data_extraction</span><span class="p">,</span>
+        <span class="s1">'menu'</span><span class="p">:</span> <span class="s2">"Data extraction"</span>
+        <span class="p">}</span>
+    <span class="p">}</span>
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
+    <span class="n">main</span><span class="p">()</span>
+</pre></div>
+
+            <div class="clearer"></div>
+          </div>
+        </div>
+      </div>
+      <div class="sphinxsidebar" role="navigation" aria-label="Main">
+        <div class="sphinxsidebarwrapper">
+            <p class="logo"><a href="../../index.html">
+              <img class="logo" src="../../_static/toirex_logo.png" alt="Logo of TOIREx"/>
+            </a></p>
+<search id="searchbox" style="display: none" role="search">
+  <h3 id="searchlabel">Quick search</h3>
+    <div class="searchformwrapper">
+    <form class="search" action="../../search.html" method="get">
+      <input type="text" name="q" aria-labelledby="searchlabel" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"/>
+      <input type="submit" value="Go" />
+    </form>
+    </div>
+</search>
+<script>document.getElementById('searchbox').style.display = "block"</script>
+        </div>
+      </div>
+      <div class="clearer"></div>
+    </div>
+    <div class="related" role="navigation" aria-label="Related">
+      <h3>Navigation</h3>
+      <ul>
+        <li class="right" style="margin-right: 10px">
+          <a href="../../genindex.html" title="General Index"
+             >index</a></li>
+        <li class="right" >
+          <a href="../../py-modindex.html" title="Python Module Index"
+             >modules</a> |</li>
+        <li class="nav-item nav-item-0"><a href="../../index.html">TOIREx  documentation</a> &#187;</li>
+          <li class="nav-item nav-item-1"><a href="../index.html" >Module code</a> &#187;</li>
+        <li class="nav-item nav-item-this"><a href="">toirex.toirex_main</a></li> 
+      </ul>
+    </div>
+    <div class="footer" role="contentinfo">
+    &#169; Copyright 2025, Varghese Reji.
+      Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.0.4.
+    </div>
+  </body>
+</html>

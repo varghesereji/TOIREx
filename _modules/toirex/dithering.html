@@ -1,0 +1,1771 @@
+<!DOCTYPE html>
+
+<html lang="en" data-content_root="../../">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>toirex.dithering &#8212; TOIREx  documentation</title>
+    <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../../_static/nature.css?v=279e0f84" />
+    <script src="../../_static/documentation_options.js?v=5929fcd5"></script>
+    <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script type="module">import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.12.1/dist/mermaid.esm.min.mjs";
+
+
+
+
+
+const initStyles = () => {
+    const defaultStyle = document.createElement('style');
+    defaultStyle.textContent = "pre.mermaid {\n    /* Same as .mermaid-container > pre */\n    display: block;\n    width: 100%;\n}\n\npre.mermaid > svg {\n    /* Same as .mermaid-container > pre > svg */\n    height: 500px;\n    width: 100%;\n    max-width: 100% !important;\n}";
+    document.head.appendChild(defaultStyle);
+
+    const fullscreenStyle = document.createElement('style');
+    fullscreenStyle.textContent = ".mermaid-container {\n    position: relative;\n    display: flex;\n    flex-direction: row;\n    width: 100%;\n}\n\n.mermaid-container > pre {\n    display: block;\n    width: 100%;\n}\n\n.mermaid-container > pre > svg {\n    height: 500px;\n    width: 100%;\n    max-width: 100% !important;\n}\n\n.mermaid-fullscreen-btn {\n    position: absolute;\n    width: 28px;\n    height: 28px;\n    background: rgba(255, 255, 255, 0.95);\n    border: 1px solid rgba(0, 0, 0, 0.3);\n    border-radius: 4px;\n    cursor: pointer;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n    transition: all 0.2s;\n    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);\n    font-size: 14px;\n    line-height: 1;\n    padding: 0;\n    color: #333;\n}\n\n.mermaid-fullscreen-btn:hover {\n    opacity: 100% !important;\n    background: rgba(255, 255, 255, 1);\n    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);\n    transform: scale(1.1);\n}\n\n.mermaid-fullscreen-btn.dark-theme {\n    background: rgba(50, 50, 50, 0.95);\n    border: 1px solid rgba(255, 255, 255, 0.3);\n    color: #e0e0e0;\n}\n\n.mermaid-fullscreen-btn.dark-theme:hover {\n    background: rgba(60, 60, 60, 1);\n    box-shadow: 0 3px 10px rgba(255, 255, 255, 0.2);\n}\n\n.mermaid-fullscreen-modal {\n    display: none;\n    position: fixed !important;\n    top: 0 !important;\n    left: 0 !important;\n    width: 95vw;\n    height: 100vh;\n    background: rgba(255, 255, 255, 0.98);\n    z-index: 9999;\n    padding: 20px;\n    overflow: auto;\n}\n\n.mermaid-fullscreen-modal.dark-theme {\n    background: rgba(0, 0, 0, 0.98);\n}\n\n.mermaid-fullscreen-modal.active {\n    display: flex;\n    align-items: center;\n    justify-content: center;\n}\n\n.mermaid-container-fullscreen {\n    position: relative;\n    width: 95vw;\n    height: 90vh;\n    max-width: 95vw;\n    max-height: 90vh;\n    background: white;\n    border-radius: 8px;\n    padding: 20px;\n    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);\n    overflow: auto;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n}\n\n.mermaid-container-fullscreen.dark-theme {\n    background: #1a1a1a;\n    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.8);\n}\n\n.mermaid-container-fullscreen pre.mermaid {\n    width: 100%;\n    height: 100%;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n}\n\n.mermaid-container-fullscreen .mermaid svg {\n    height: 100% !important;\n    width: 100% !important;\n    cursor: grab;\n}\n\n.mermaid-fullscreen-close {\n    position: fixed !important;\n    top: 20px !important;\n    right: 20px !important;\n    width: 40px;\n    height: 40px;\n    background: rgba(255, 255, 255, 0.95);\n    border: 1px solid rgba(0, 0, 0, 0.2);\n    border-radius: 50%;\n    cursor: pointer;\n    z-index: 10000;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);\n    transition: all 0.2s;\n    font-size: 24px;\n    line-height: 1;\n    color: #333;\n}\n\n.mermaid-fullscreen-close:hover {\n    background: white;\n    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);\n    transform: scale(1.1);\n}\n\n.mermaid-fullscreen-close.dark-theme {\n    background: rgba(50, 50, 50, 0.95);\n    border: 1px solid rgba(255, 255, 255, 0.2);\n    color: #e0e0e0;\n}\n\n.mermaid-fullscreen-close.dark-theme:hover {\n    background: rgba(60, 60, 60, 1);\n    box-shadow: 0 6px 16px rgba(255, 255, 255, 0.2);\n}\n\n.mermaid-fullscreen-modal .mermaid-fullscreen-btn {\n    display: none !important;\n}";
+    document.head.appendChild(fullscreenStyle);
+}
+
+// Detect if page has dark background
+const isDarkTheme = () => {
+    // We use a set of heuristics:
+    // 1. Check for common dark mode classes or attributes
+    // 2. Check computed background color brightness
+    if (document.documentElement.classList.contains('dark') ||
+        document.documentElement.getAttribute('data-theme') === 'dark' ||
+        document.body.classList.contains('dark') ||
+        document.body.getAttribute('data-theme') === 'dark') {
+        // console.log("Dark theme detected via class/attribute");
+        return true;
+    }
+    if (document.documentElement.classList.contains('light') ||
+        document.documentElement.getAttribute('data-theme') === 'light' ||
+        document.body.classList.contains('light') ||
+        document.body.getAttribute('data-theme') === 'light') {
+        // console.log("Light theme detected via class/attribute");
+        return false;
+    }
+    if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        // console.log("Dark theme detected via prefers-color-scheme");
+        return true;
+    }
+    const bgColor = window.getComputedStyle(document.body).backgroundColor;
+    const match = bgColor.match(/rgb\((\d+),\s*(\d+),\s*(\d+)/);
+    if (match) {
+        const r = parseInt(match[1]);
+        const g = parseInt(match[2]);
+        const b = parseInt(match[3]);
+        const brightness = (r * 299 + g * 587 + b * 114) / 1000;
+        // console.log("Background color brightness:", brightness);
+        return brightness < 128;
+    }
+    // console.log("No dark or light theme detected, defaulting to light theme");
+    return false;
+};
+
+let darkTheme = isDarkTheme();
+let modal = null;
+let modalContent = null;
+let previousScrollOffset = [window.scrollX, window.scrollY];
+let _lazyObserver = null;
+let _renderQueue = Promise.resolve();
+let closeModal = () => {};
+
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && modal?.classList.contains('active')) {
+        closeModal();
+    }
+});
+
+// Apply d3 zoom to each SVG. Idempotent: an SVG already wrapped is skipped,
+// so this is safe to call both for the initial batch and for diagrams that
+// render lazily once they become visible.
+const addZoomToSvgs = (svgs) => {
+    svgs.each(function() {
+        if (this.getAttribute('data-zoom-applied') === 'true') return;
+        var svg = d3.select(this);
+        svg.html("<g class='wrapper'>" + svg.html() + "</g>");
+        var inner = svg.select("g");
+        var zoom = d3.zoom().on("zoom", function(event) {
+            inner.attr("transform", event.transform);
+        });
+        svg.call(zoom);
+        this.setAttribute('data-zoom-applied', 'true');
+    });
+};
+
+const runMermaid = async (rerun) => {
+    console.log("Running mermaid diagrams, rerun =", rerun);
+    // clear all existing mermaid charts
+    let all_mermaids = document.querySelectorAll(".mermaid");
+
+    if (rerun) {
+        // Disconnect any previous lazy rendering observer
+        if (_lazyObserver) {
+            _lazyObserver.disconnect();
+            _lazyObserver = null;
+        }
+
+        all_mermaids.forEach((el) => {
+            el.removeAttribute('data-mermaid-deferred');
+            el.removeAttribute('data-mermaid-render-failed');
+            if(!el.hasAttribute("data-original-code")) {
+                // store original code
+                // console.log(`Storing original code for first run: `, el.innerHTML);
+                el.setAttribute('data-original-code', el.innerHTML);
+            }
+            if(el.getAttribute("data-processed") === "true") {
+                // remove and restore original
+                el.removeAttribute("data-processed");
+                // console.log(`Restoring original code for re-run: `, el.getAttribute('data-original-code'));
+                el.innerHTML = el.getAttribute('data-original-code');
+            } else {
+                // store original code
+                // console.log(`Storing original code for re-run: `, el.innerHTML);
+                el.setAttribute('data-original-code', el.innerHTML);
+            }
+        });
+
+        // Separate visible and hidden elements. Mermaid's layout engine measures
+        // text dimensions via the DOM, which fails for elements hidden by a parent
+        // (e.g., Reveal.js non-active slides, sphinx-design unopened tabs),
+        // producing broken SVGs. Render visible elements now, defer hidden ones.
+        const visible = [];
+        const hidden = [];
+        all_mermaids.forEach((el) => {
+            // offsetParent is null for display:none ancestors.
+            // getClientRects().length > 0 catches position:fixed elements
+            // (which also have null offsetParent but are still visible).
+            if (el.offsetParent !== null || el.getClientRects().length > 0) {
+                visible.push(el);
+            } else {
+                hidden.push(el);
+                el.setAttribute('data-mermaid-deferred', 'true');
+            }
+        });
+
+        if (visible.length > 0) {
+            try {
+                await mermaid.run({ nodes: visible });
+            } catch (e) {
+                console.error("Mermaid rendering failed:", e);
+            }
+        }
+
+        // Lazily render hidden elements when they become visible.
+        // Uses a promise chain (_renderQueue) to serialize rendering,
+        // since IntersectionObserver may report multiple entries at once
+        // and mermaid.run() is not safe to call concurrently.
+        if (hidden.length > 0) {
+            if (typeof IntersectionObserver === 'undefined') {
+                console.warn("IntersectionObserver not available; hidden mermaid diagrams will not render.");
+            } else {
+                _renderQueue = Promise.resolve();
+                _lazyObserver = new IntersectionObserver((entries) => {
+                    for (const entry of entries) {
+                        if (entry.isIntersecting && entry.target.getAttribute("data-processed") !== "true") {
+                            _lazyObserver.unobserve(entry.target);
+                            const el = entry.target;
+                            _renderQueue = _renderQueue.then(async () => {
+                                try {
+                                    await mermaid.run({ nodes: [el] });
+                                    el.removeAttribute('data-mermaid-deferred');
+                                    // Apply zoom to the now-rendered diagram, matching
+                                    // the decoration visible diagrams receive.
+                                    if (false) {
+                                        addZoomToSvgs(d3.selectAll("").select(function() {
+                                            return this.querySelector("svg");
+                                        }));
+                                    }
+                                } catch (e) {
+                                    console.error("Mermaid deferred rendering failed:", e);
+                                    el.removeAttribute('data-mermaid-deferred');
+                                    el.setAttribute('data-mermaid-render-failed', 'true');
+                                }
+                            });
+                        }
+                    }
+                });
+                hidden.forEach((el) => _lazyObserver.observe(el));
+            }
+        }
+    }
+
+    all_mermaids = document.querySelectorAll(".mermaid");
+    // Exclude deferred (hidden) and render-failed elements from completion checks
+    const mermaids_active = document.querySelectorAll(".mermaid:not([data-mermaid-deferred]):not([data-mermaid-render-failed])");
+    const mermaids_processed = document.querySelectorAll(".mermaid:not([data-mermaid-deferred]):not([data-mermaid-render-failed])[data-processed='true']");
+
+    if (false) {
+        const mermaids_to_add_zoom = 0 === -1 ? mermaids_active.length : 0;
+        if(mermaids_to_add_zoom > 0) {
+            var svgs = d3.selectAll("").select(function() {
+                return this.querySelector("svg");
+            });
+            // Wait until every active (visible) diagram has rendered. Deferred
+            // diagrams are excluded, so a fixed d3_node_count that counts a
+            // hidden diagram no longer loops forever waiting for its SVG.
+            if(mermaids_active.length !== mermaids_processed.length) {
+                setTimeout(() => runMermaid(false), 200);
+                return;
+            }
+            addZoomToSvgs(svgs);
+        }
+    } else if(mermaids_active.length !== mermaids_processed.length) {
+        // Wait for mermaid to process all diagrams
+        setTimeout(() => runMermaid(false), 200);
+        return;
+    }
+
+    // Stop here if not adding fullscreen capability
+    if (!true) return;
+
+    if (modal !== null ) {
+        // Destroy existing modal
+        modal.remove();
+        modal = null;
+        modalContent = null;
+    }
+
+    modal = document.createElement('div');
+    modal.className = 'mermaid-fullscreen-modal' + (darkTheme ? ' dark-theme' : '');
+    modal.setAttribute('role', 'dialog');
+    modal.setAttribute('aria-modal', 'true');
+    modal.setAttribute('aria-label', 'Fullscreen diagram viewer');
+    modal.innerHTML = `
+        <button class="mermaid-fullscreen-close${darkTheme ? ' dark-theme' : ''}" aria-label="Close fullscreen">✕</button>
+        <div class="mermaid-container-fullscreen${darkTheme ? ' dark-theme' : ''}"></div>
+    `;
+    document.body.appendChild(modal);
+
+    modalContent = modal.querySelector('.mermaid-container-fullscreen');
+    const closeBtn = modal.querySelector('.mermaid-fullscreen-close');
+
+    closeModal = () => {
+        modal.classList.remove('active');
+        modalContent.innerHTML = '';
+        document.body.style.overflow = ''
+        window.scrollTo({left: previousScrollOffset[0], top: previousScrollOffset[1], behavior: 'instant'});
+    };
+
+    closeBtn.addEventListener('click', closeModal);
+    modal.addEventListener('click', (e) => {
+        if (e.target === modal) closeModal();
+    });
+    document.querySelectorAll('.mermaid').forEach((mermaidDiv) => {
+        if (mermaidDiv.parentNode.classList.contains('mermaid-container') ||
+            mermaidDiv.closest('.mermaid-fullscreen-modal')) {
+            // Already processed, adjust button class if needed
+            const existingBtn = mermaidDiv.parentNode.querySelector('.mermaid-fullscreen-btn');
+            if (existingBtn) {
+                existingBtn.className = 'mermaid-fullscreen-btn' + (darkTheme ? ' dark-theme' : '');
+            }
+            return;
+        }
+
+        const container = document.createElement('div');
+        container.className = 'mermaid-container';
+        mermaidDiv.parentNode.insertBefore(container, mermaidDiv);
+        container.appendChild(mermaidDiv);
+
+        const fullscreenBtn = document.createElement('button');
+        fullscreenBtn.className = 'mermaid-fullscreen-btn' + (darkTheme ? ' dark-theme' : '');
+        fullscreenBtn.setAttribute('aria-label', 'View diagram in fullscreen');
+        fullscreenBtn.textContent = "\u26f6";
+        fullscreenBtn.style.opacity = "50%";
+
+        // Calculate dynamic position based on diagram's margin and padding
+        const diagramStyle = window.getComputedStyle(mermaidDiv);
+        const marginTop = parseFloat(diagramStyle.marginTop) || 0;
+        const marginRight = parseFloat(diagramStyle.marginRight) || 0;
+        const paddingTop = parseFloat(diagramStyle.paddingTop) || 0;
+        const paddingRight = parseFloat(diagramStyle.paddingRight) || 0;
+        fullscreenBtn.style.top = `${marginTop + paddingTop + 4}px`;
+        fullscreenBtn.style.right = `${marginRight + paddingRight + 4}px`;
+
+        fullscreenBtn.addEventListener('click', () => {
+            previousScrollOffset = [window.scrollX, window.scrollY];
+            const clone = mermaidDiv.cloneNode(true);
+            modalContent.innerHTML = '';
+            modalContent.appendChild(clone);
+
+            const svg = clone.querySelector('svg');
+            if (svg) {
+                svg.removeAttribute('width');
+                svg.removeAttribute('height');
+                svg.style.width = '100%';
+                svg.style.height = 'auto';
+                svg.style.maxWidth = '100%';
+                svg.style.display = 'block';
+
+                if (false) {
+                    setTimeout(() => {
+                        const g = svg.querySelector('g');
+                        if (g) {
+                            var svgD3 = d3.select(svg);
+                            svgD3.html("<g class='wrapper'>" + svgD3.html() + "</g>");
+                            var inner = svgD3.select("g");
+                            var zoom = d3.zoom().on("zoom", function(event) {
+                                inner.attr("transform", event.transform);
+                            });
+                            svgD3.call(zoom);
+                        }
+                    }, 100);
+                }
+            }
+
+            modal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        });
+        container.appendChild(fullscreenBtn);
+    });
+};
+
+
+
+const load = async () => {
+    initStyles();
+
+
+    await runMermaid(true);
+
+    const reRunIfThemeChanges = async () => {
+        const newDarkTheme = isDarkTheme();
+        if (newDarkTheme !== darkTheme) {
+            darkTheme = newDarkTheme;
+            console.log("Theme change detected, re-running mermaid with", darkTheme ? "dark" : "default", "theme");
+            await mermaid.initialize(
+                {...{"startOnLoad": false},
+                ...{ darkMode: darkTheme, theme: darkTheme ? "dark" : "default" },
+                }
+            );
+            await runMermaid(true);
+        }
+    };
+
+    // Update theme classes when theme changes
+    const themeObserver = new MutationObserver(reRunIfThemeChanges);
+    themeObserver.observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ['class', 'style', 'data-theme']
+    });
+    themeObserver.observe(document.body, {
+        attributes: true,
+        attributeFilter: ['class', 'style', 'data-theme']
+    });
+};
+
+
+
+
+
+console.log("Initializing mermaid with", darkTheme ? "dark" : "default", "theme");
+mermaid.initialize(
+    {...{"startOnLoad": false},
+    ...{ darkMode: darkTheme, theme: darkTheme ? "dark" : "default" },
+    }
+);
+
+window.addEventListener("load", load);
+window.runMermaid = runMermaid;</script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" /> 
+  </head><body>
+    <div class="related" role="navigation" aria-label="Related">
+      <h3>Navigation</h3>
+      <ul>
+        <li class="right" style="margin-right: 10px">
+          <a href="../../genindex.html" title="General Index"
+             accesskey="I">index</a></li>
+        <li class="right" >
+          <a href="../../py-modindex.html" title="Python Module Index"
+             >modules</a> |</li>
+        <li class="nav-item nav-item-0"><a href="../../index.html">TOIREx  documentation</a> &#187;</li>
+          <li class="nav-item nav-item-1"><a href="../index.html" accesskey="U">Module code</a> &#187;</li>
+        <li class="nav-item nav-item-this"><a href="">toirex.dithering</a></li> 
+      </ul>
+    </div>  
+
+    <div class="document">
+      <div class="documentwrapper">
+        <div class="bodywrapper">
+          <div class="body" role="main">
+            
+  <h1>Source code for toirex.dithering</h1><div class="highlight"><pre>
+<span></span><span class="ch">#!/usr/bin/env python3</span>
+<span class="c1"># -*- coding: utf-8 -*-</span>
+
+<span class="sd">"""</span>
+<span class="sd">Utilities for identifying, aligning, subtracting, and combining dithered</span>
+<span class="sd">astronomical observations.</span>
+
+<span class="sd">This module provides routines for processing dithered imaging and</span>
+<span class="sd">spectroscopic observations within the TOIREx pipeline.</span>
+
+<span class="sd">For spectroscopic observations, frames are grouped by dither position, the</span>
+<span class="sd">user specifies which dither pairs to subtract, the pairs are subtracted,</span>
+<span class="sd">and input lists are written for spectral extraction.</span>
+
+<span class="sd">For imaging observations, the shift of each dithered frame is measured</span>
+<span class="sd">either interactively from user-selected sources or automatically with</span>
+<span class="sd">``find_shift()``. The automatic method is designed for infrared detectors</span>
+<span class="sd">with many bad pixels and fixed detector patterns: it applies a bad-pixel</span>
+<span class="sd">mask, flags isolated outlier pixels, can subtract the detector-fixed</span>
+<span class="sd">pattern estimated by ``fixed_pattern()``, and registers the frames with</span>
+<span class="sd">masked normalized cross-correlation followed by a masked sub-pixel</span>
+<span class="sd">refinement. The aligned frames are combined into a single image, after</span>
+<span class="sd">which an interactive World Coordinate System (WCS) calibration is</span>
+<span class="sd">performed.</span>
+
+<span class="sd">Notes</span>
+<span class="sd">-----</span>
+<span class="sd">Most high-level routines in this module are interactive and may prompt the</span>
+<span class="sd">user for input, including dither subtraction instructions, reference target</span>
+<span class="sd">selection, editing of dither positions, WCS target identification, and</span>
+<span class="sd">editing of WCS catalogues.</span>
+<span class="sd">"""</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">defaultdict</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">scipy.optimize</span><span class="w"> </span><span class="kn">import</span> <span class="n">minimize</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">scipy</span><span class="w"> </span><span class="kn">import</span> <span class="n">ndimage</span> <span class="k">as</span> <span class="n">ndi</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">skimage</span><span class="w"> </span><span class="kn">import</span> <span class="n">registration</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">shutil</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">ariastrotools</span><span class="w"> </span><span class="kn">import</span> <span class="n">operate_process</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">ariastrotools</span><span class="w"> </span><span class="kn">import</span> <span class="n">combine_process</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">ariastrotools</span><span class="w"> </span><span class="kn">import</span> <span class="n">shifting_frame</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">ariastrotools</span><span class="w"> </span><span class="kn">import</span> <span class="n">masking_frame</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">.setups</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_logger</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">.utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">read_fits_data</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">text_to_dict</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">extract_number_from_fname</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">read_txt_file</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_filename</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">.utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">open_in_editor</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">.image_utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">blank_wrapped_edges</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">.plottings</span><span class="w"> </span><span class="kn">import</span> <span class="n">align_dithers</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">.wcs_corrections</span><span class="w"> </span><span class="kn">import</span> <span class="n">wcs_correction_subrot</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">.instrument</span><span class="w"> </span><span class="kn">import</span> <span class="n">instruments</span>
+
+<span class="c1"># ----------------#</span>
+<span class="c1"># Identify dither #</span>
+<span class="c1"># ----------------#</span>
+
+<span class="c1"># Helper functions</span>
+
+
+<div class="viewcode-block" id="resolve_badpixelmask">
+<a class="viewcode-back" href="../../toirex.html#toirex.dithering.resolve_badpixelmask">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">resolve_badpixelmask</span><span class="p">(</span><span class="n">config</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Return the bad-pixel mask selected in the pipeline configuration.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    config : dict or configparser.ConfigParser</span>
+<span class="sd">        Pipeline configuration. ``config['inputs']['BADPIXMASK']`` selects</span>
+<span class="sd">        the mask: ``'N'`` for no mask, ``'Y'`` for the instrument's default</span>
+<span class="sd">        mask (loaded with ``instruments[DICTKW]['badpixelmask']``, where</span>
+<span class="sd">        ``DICTKW`` is ``config['inits']['DICTKW']``), or any other value,</span>
+<span class="sd">        which is taken as the filename of a mask.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    ndarray, str, or None</span>
+<span class="sd">        The loaded instrument mask for ``'Y'``, the configured filename for</span>
+<span class="sd">        any other value, or None for ``'N'``. All three forms are accepted</span>
+<span class="sd">        by the ``badpixelmask`` argument of ``find_shift``.</span>
+
+<span class="sd">    Notes</span>
+<span class="sd">    -----</span>
+<span class="sd">    The instrument mask is loaded once here, so callers can reuse the result</span>
+<span class="sd">    for many frames without reading the mask again.</span>
+<span class="sd">    """</span>
+    <span class="n">mask_cfg</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">config</span><span class="p">[</span><span class="s1">'inputs'</span><span class="p">][</span><span class="s1">'BADPIXMASK'</span><span class="p">])</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
+    <span class="k">if</span> <span class="n">mask_cfg</span> <span class="o">==</span> <span class="s1">'N'</span><span class="p">:</span>
+        <span class="k">return</span> <span class="kc">None</span>
+    <span class="k">if</span> <span class="n">mask_cfg</span> <span class="o">==</span> <span class="s1">'Y'</span><span class="p">:</span>
+        <span class="n">dictkw</span> <span class="o">=</span> <span class="n">config</span><span class="p">[</span><span class="s1">'inits'</span><span class="p">][</span><span class="s1">'DICTKW'</span><span class="p">]</span>
+        <span class="n">loader</span> <span class="o">=</span> <span class="n">instruments</span><span class="p">[</span><span class="n">dictkw</span><span class="p">][</span><span class="s1">'badpixelmask'</span><span class="p">]</span>
+        <span class="k">return</span> <span class="n">loader</span><span class="p">()</span> <span class="k">if</span> <span class="nb">callable</span><span class="p">(</span><span class="n">loader</span><span class="p">)</span> <span class="k">else</span> <span class="n">loader</span>
+    <span class="k">return</span> <span class="n">mask_cfg</span>   <span class="c1"># filename or Path given in the config</span></div>
+
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_nan_gauss</span><span class="p">(</span><span class="n">im</span><span class="p">,</span> <span class="n">sigma</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Gaussian-smooth an image while ignoring NaN and infinite pixels.</span>
+
+<span class="sd">    Ordinary convolution propagates a single NaN to every output pixel</span>
+<span class="sd">    within the kernel footprint, so a few bad pixels can turn the whole</span>
+<span class="sd">    image into NaN. This function uses normalized convolution instead:</span>
+<span class="sd">    invalid pixels are given zero weight, and each output pixel is the</span>
+<span class="sd">    Gaussian-weighted mean of only the valid pixels around it.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    im : ndarray</span>
+<span class="sd">        2D input image. NaN and ``inf`` values are treated as invalid.</span>
+<span class="sd">    sigma : float</span>
+<span class="sd">        Standard deviation of the Gaussian kernel, in pixels.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    ndarray</span>
+<span class="sd">        Smoothed image of the same shape as ``im``. Pixels whose</span>
+<span class="sd">        neighbourhood contains almost no valid data (total valid weight</span>
+<span class="sd">        below ``1e-3``) are set to NaN. Invalid input pixels that do have</span>
+<span class="sd">        enough valid neighbours receive an interpolated value; callers</span>
+<span class="sd">        that must keep them flagged should re-apply the mask.</span>
+
+<span class="sd">    Notes</span>
+<span class="sd">    -----</span>
+<span class="sd">    The result is computed as::</span>
+
+<span class="sd">        num = G * (im with invalid pixels set to 0)</span>
+<span class="sd">        den = G * (validity map, 1 = valid, 0 = invalid)</span>
+<span class="sd">        out = num / den</span>
+
+<span class="sd">    where ``G *`` denotes convolution with the Gaussian kernel. ``den`` is</span>
+<span class="sd">    the fraction of kernel weight that falls on valid pixels, so the ratio</span>
+<span class="sd">    is a correctly normalized local mean even near bad pixels and edges.</span>
+<span class="sd">    """</span>
+    <span class="n">valid</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">im</span><span class="p">)</span>
+    <span class="n">num</span> <span class="o">=</span> <span class="n">ndi</span><span class="o">.</span><span class="n">gaussian_filter</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">valid</span><span class="p">,</span> <span class="n">im</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">),</span> <span class="n">sigma</span><span class="p">)</span>
+    <span class="n">den</span> <span class="o">=</span> <span class="n">ndi</span><span class="o">.</span><span class="n">gaussian_filter</span><span class="p">(</span><span class="n">valid</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">float</span><span class="p">),</span> <span class="n">sigma</span><span class="p">)</span>
+    <span class="k">with</span> <span class="n">np</span><span class="o">.</span><span class="n">errstate</span><span class="p">(</span><span class="n">invalid</span><span class="o">=</span><span class="s1">'ignore'</span><span class="p">,</span> <span class="n">divide</span><span class="o">=</span><span class="s1">'ignore'</span><span class="p">):</span>
+        <span class="n">out</span> <span class="o">=</span> <span class="n">num</span> <span class="o">/</span> <span class="n">den</span>
+    <span class="n">out</span><span class="p">[</span><span class="n">den</span> <span class="o">&lt;</span> <span class="mf">1e-3</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span>
+    <span class="k">return</span> <span class="n">out</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_flag_spikes</span><span class="p">(</span><span class="n">img</span><span class="p">,</span> <span class="n">nsigma</span><span class="o">=</span><span class="mf">6.0</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Flag isolated single-pixel outliers that are not in the bad-pixel mask.</span>
+
+<span class="sd">    Hot, cold, and flickering pixels missing from the supplied mask, and</span>
+<span class="sd">    most cosmic-ray hits, are single pixels that differ strongly from</span>
+<span class="sd">    their surroundings while their neighbours do not. Stars differ from</span>
+<span class="sd">    the local background too, but their neighbouring pixels are also</span>
+<span class="sd">    elevated. This function flags only the isolated kind.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    img : ndarray</span>
+<span class="sd">        2D image. NaN and ``inf`` pixels are treated as already invalid</span>
+<span class="sd">        and are never flagged again.</span>
+<span class="sd">    nsigma : float, optional</span>
+<span class="sd">        Detection threshold, in units of the robust (MAD-based) standard</span>
+<span class="sd">        deviation of the residual image. Default is 6.0.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    ndarray of bool</span>
+<span class="sd">        True for pixels that are valid in ``img`` but are isolated</span>
+<span class="sd">        outliers and should be excluded.</span>
+
+<span class="sd">    Notes</span>
+<span class="sd">    -----</span>
+<span class="sd">    A pixel is flagged when both hold:</span>
+
+<span class="sd">    1. Its residual from a 5x5 median filter exceeds ``nsigma`` robust</span>
+<span class="sd">       standard deviations (positive or negative).</span>
+<span class="sd">    2. The median residual of its 8 neighbours is below 20% of its own</span>
+<span class="sd">       residual, i.e. the excess is confined to that one pixel.</span>
+
+<span class="sd">    One-pixel-wide bad columns or rows are also caught, because at most</span>
+<span class="sd">    2 of the 8 neighbours lie along the defect. Defects two or more pixels</span>
+<span class="sd">    wide are not; put those in the bad-pixel mask. With strongly</span>
+<span class="sd">    undersampled stars (FWHM below about 2 pixels), star peaks can look</span>
+<span class="sd">    isolated and may be flagged; raise ``nsigma`` or disable the</span>
+<span class="sd">    auto-masking in that case.</span>
+<span class="sd">    """</span>
+    <span class="n">valid</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">img</span><span class="p">)</span>
+    <span class="n">filled</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">valid</span><span class="p">,</span> <span class="n">img</span><span class="p">,</span> <span class="n">_nan_gauss</span><span class="p">(</span><span class="n">img</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">))</span>
+    <span class="n">filled</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">nan_to_num</span><span class="p">(</span><span class="n">filled</span><span class="p">,</span> <span class="n">nan</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">nanmedian</span><span class="p">(</span><span class="n">img</span><span class="p">))</span>
+    <span class="n">resid</span> <span class="o">=</span> <span class="n">filled</span> <span class="o">-</span> <span class="n">ndi</span><span class="o">.</span><span class="n">median_filter</span><span class="p">(</span><span class="n">filled</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="mi">5</span><span class="p">)</span>
+    <span class="n">ring</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">ones</span><span class="p">((</span><span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">),</span> <span class="nb">bool</span><span class="p">)</span>
+    <span class="n">ring</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="kc">False</span>
+    <span class="n">nbr</span> <span class="o">=</span> <span class="n">ndi</span><span class="o">.</span><span class="n">median_filter</span><span class="p">(</span><span class="n">resid</span><span class="p">,</span> <span class="n">footprint</span><span class="o">=</span><span class="n">ring</span><span class="p">)</span>
+    <span class="n">r</span> <span class="o">=</span> <span class="n">resid</span><span class="p">[</span><span class="n">valid</span><span class="p">]</span>
+    <span class="n">sig</span> <span class="o">=</span> <span class="mf">1.4826</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">median</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">r</span> <span class="o">-</span> <span class="n">np</span><span class="o">.</span><span class="n">median</span><span class="p">(</span><span class="n">r</span><span class="p">)))</span>
+    <span class="k">return</span> <span class="p">(</span><span class="n">valid</span>
+            <span class="o">&amp;</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">resid</span><span class="p">)</span> <span class="o">&gt;</span> <span class="n">nsigma</span> <span class="o">*</span> <span class="n">sig</span><span class="p">)</span>
+            <span class="o">&amp;</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">nbr</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mf">0.2</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">resid</span><span class="p">)))</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_prep</span><span class="p">(</span><span class="n">img</span><span class="p">,</span> <span class="n">smooth</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">bg_sigma</span><span class="o">=</span><span class="mf">25.0</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Prepare an image for cross-correlation: remove background, then smooth.</span>
+
+<span class="sd">    The large-scale background (sky gradients, residual sky level,</span>
+<span class="sd">    large-scale flat-field errors) is estimated with a wide NaN-aware</span>
+<span class="sd">    Gaussian and subtracted, leaving compact sources such as stars. The</span>
+<span class="sd">    result is then lightly smoothed to suppress pixel-to-pixel noise.</span>
+<span class="sd">    Invalid pixels stay flagged as NaN.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    img : ndarray</span>
+<span class="sd">        2D input image. NaN and ``inf`` values mark bad pixels.</span>
+<span class="sd">    smooth : float, optional</span>
+<span class="sd">        Sigma, in pixels, of the light smoothing applied after background</span>
+<span class="sd">        removal. Should be small compared with the stellar FWHM.</span>
+<span class="sd">        Default is 1.0.</span>
+<span class="sd">    bg_sigma : float, optional</span>
+<span class="sd">        Sigma, in pixels, of the Gaussian used to estimate the background.</span>
+<span class="sd">        Should be several times larger than the stellar FWHM so that stars</span>
+<span class="sd">        are not removed with the background. Default is 25.0.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    ndarray</span>
+<span class="sd">        High-pass filtered, smoothed image of the same shape as ``img``.</span>
+<span class="sd">        Every pixel that was invalid in ``img`` is NaN in the output, and</span>
+<span class="sd">        pixels with too few valid neighbours may also be NaN.</span>
+
+<span class="sd">    Notes</span>
+<span class="sd">    -----</span>
+<span class="sd">    Background that does not move with the dither (gradients, fixed</span>
+<span class="sd">    large-scale patterns) would otherwise dominate the correlation and bias</span>
+<span class="sd">    the measured shift toward zero.</span>
+<span class="sd">    """</span>
+    <span class="n">valid</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">img</span><span class="p">)</span>
+    <span class="n">out</span> <span class="o">=</span> <span class="n">_nan_gauss</span><span class="p">(</span><span class="n">img</span> <span class="o">-</span> <span class="n">_nan_gauss</span><span class="p">(</span><span class="n">img</span><span class="p">,</span> <span class="n">bg_sigma</span><span class="p">),</span> <span class="n">smooth</span><span class="p">)</span>
+    <span class="n">out</span><span class="p">[</span><span class="o">~</span><span class="n">valid</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span>      <span class="c1"># Keep bad pixels masked</span>
+    <span class="k">return</span> <span class="n">out</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_masked_integer_shift</span><span class="p">(</span><span class="n">f1</span><span class="p">,</span> <span class="n">f2</span><span class="p">,</span> <span class="n">m1</span><span class="p">,</span> <span class="n">m2</span><span class="p">,</span> <span class="n">overlap_ratio</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Integer-pixel shift from masked normalized cross-correlation.</span>
+
+<span class="sd">    Thin wrapper around ``skimage.registration.phase_cross_correlation``</span>
+<span class="sd">    with masks, which makes the result independent of the scikit-image</span>
+<span class="sd">    version.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    f1, f2 : ndarray</span>
+<span class="sd">        Reference and moving images, with invalid pixels set to 0.</span>
+<span class="sd">    m1, m2 : ndarray of bool</span>
+<span class="sd">        Validity masks (True = valid) for ``f1`` and ``f2``.</span>
+<span class="sd">    overlap_ratio : float</span>
+<span class="sd">        Minimum overlap fraction between the images for a shift to be</span>
+<span class="sd">        considered.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    ndarray</span>
+<span class="sd">        Integer shift ``(dy, dx)`` that registers ``f2`` with ``f1``.</span>
+
+<span class="sd">    Notes</span>
+<span class="sd">    -----</span>
+<span class="sd">    With masks, scikit-image 0.21 and earlier return only the shift array</span>
+<span class="sd">    (unless ``return_error="always"`` is passed in 0.21), while later</span>
+<span class="sd">    versions return a 3-tuple ``(shift, error, phasediff)``. Both forms</span>
+<span class="sd">    are accepted here.</span>
+<span class="sd">    """</span>
+    <span class="n">res</span> <span class="o">=</span> <span class="n">registration</span><span class="o">.</span><span class="n">phase_cross_correlation</span><span class="p">(</span>
+        <span class="n">f1</span><span class="p">,</span> <span class="n">f2</span><span class="p">,</span> <span class="n">reference_mask</span><span class="o">=</span><span class="n">m1</span><span class="p">,</span> <span class="n">moving_mask</span><span class="o">=</span><span class="n">m2</span><span class="p">,</span>
+        <span class="n">overlap_ratio</span><span class="o">=</span><span class="n">overlap_ratio</span><span class="p">)</span>
+    <span class="n">shift</span> <span class="o">=</span> <span class="n">res</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">res</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">)</span> <span class="k">else</span> <span class="n">res</span>
+    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">shift</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_masked_ncc</span><span class="p">(</span><span class="n">f1</span><span class="p">,</span> <span class="n">m1</span><span class="p">,</span> <span class="n">f2</span><span class="p">,</span> <span class="n">m2</span><span class="p">,</span> <span class="n">shift</span><span class="p">,</span> <span class="n">min_pixels</span><span class="o">=</span><span class="mi">50</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Masked normalized cross-correlation at one, possibly fractional, shift.</span>
+
+<span class="sd">    ``f2`` and its validity mask are shifted by ``shift`` with bilinear</span>
+<span class="sd">    interpolation, and the Pearson correlation coefficient with ``f1`` is</span>
+<span class="sd">    computed over pixels that are valid in both. Any output pixel whose</span>
+<span class="sd">    interpolation touched an invalid pixel is excluded, so bad pixels</span>
+<span class="sd">    never contribute to the result.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    f1, f2 : ndarray</span>
+<span class="sd">        Reference and moving images, with invalid pixels set to 0.</span>
+<span class="sd">    m1, m2 : ndarray of bool</span>
+<span class="sd">        Validity masks (True = valid) for ``f1`` and ``f2``.</span>
+<span class="sd">    shift : array_like</span>
+<span class="sd">        Shift ``(dy, dx)`` applied to ``f2``, in pixels.</span>
+<span class="sd">    min_pixels : int, optional</span>
+<span class="sd">        Minimum number of common valid pixels required. Default is 50.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    ncc : float</span>
+<span class="sd">        Correlation coefficient in [-1, 1]; 1 is a perfect match. NaN if</span>
+<span class="sd">        too few common valid pixels remain or either image is constant</span>
+<span class="sd">        over them.</span>
+<span class="sd">    n_used : int</span>
+<span class="sd">        Number of pixels used.</span>
+<span class="sd">    """</span>
+    <span class="n">g2</span> <span class="o">=</span> <span class="n">ndi</span><span class="o">.</span><span class="n">shift</span><span class="p">(</span><span class="n">f2</span><span class="p">,</span> <span class="n">shift</span><span class="p">,</span> <span class="n">order</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">mode</span><span class="o">=</span><span class="s1">'constant'</span><span class="p">,</span> <span class="n">cval</span><span class="o">=</span><span class="mf">0.0</span><span class="p">)</span>
+    <span class="n">w2</span> <span class="o">=</span> <span class="n">ndi</span><span class="o">.</span><span class="n">shift</span><span class="p">(</span><span class="n">m2</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">float</span><span class="p">),</span> <span class="n">shift</span><span class="p">,</span> <span class="n">order</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
+                   <span class="n">mode</span><span class="o">=</span><span class="s1">'constant'</span><span class="p">,</span> <span class="n">cval</span><span class="o">=</span><span class="mf">0.0</span><span class="p">)</span>
+
+    <span class="n">use</span> <span class="o">=</span> <span class="n">m1</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">w2</span> <span class="o">&gt;</span> <span class="mf">0.999</span><span class="p">)</span>
+    <span class="n">n_used</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">use</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span>
+    <span class="k">if</span> <span class="n">n_used</span> <span class="o">&lt;</span> <span class="n">min_pixels</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">,</span> <span class="n">n_used</span>
+    <span class="n">a</span> <span class="o">=</span> <span class="n">f1</span><span class="p">[</span><span class="n">use</span><span class="p">]</span> <span class="o">-</span> <span class="n">f1</span><span class="p">[</span><span class="n">use</span><span class="p">]</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
+    <span class="n">b</span> <span class="o">=</span> <span class="n">g2</span><span class="p">[</span><span class="n">use</span><span class="p">]</span> <span class="o">-</span> <span class="n">g2</span><span class="p">[</span><span class="n">use</span><span class="p">]</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
+    <span class="n">den</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">((</span><span class="n">a</span><span class="o">*</span><span class="n">a</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span> <span class="o">*</span> <span class="p">(</span><span class="n">b</span><span class="o">*</span><span class="n">b</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span>
+    <span class="k">return</span> <span class="p">((</span><span class="n">a</span><span class="o">*</span><span class="n">b</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span> <span class="o">/</span> <span class="n">den</span> <span class="k">if</span> <span class="n">den</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">),</span> <span class="n">n_used</span>
+
+
+<div class="viewcode-block" id="fixed_pattern">
+<a class="viewcode-back" href="../../toirex.html#toirex.dithering.fixed_pattern">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">fixed_pattern</span><span class="p">(</span><span class="n">fnames</span><span class="p">,</span> <span class="n">flatframe</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">nmax</span><span class="o">=</span><span class="mi">15</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Estimate the detector-fixed pattern from unaligned dithered frames.</span>
+
+<span class="sd">    Stars move between dithered frames, while thermal glow, residual dark</span>
+<span class="sd">    current and flat-field errors stay at the same detector pixels. A low</span>
+<span class="sd">    percentile of the unaligned frames, taken pixel by pixel, therefore</span>
+<span class="sd">    contains only the fixed part. The result can be passed to ``find_shift``</span>
+<span class="sd">    as ``fixedpattern``.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    fnames : list of str or pathlib.Path</span>
+<span class="sd">        FITS files of the dithered frames, in any order.</span>
+<span class="sd">    flatframe : str, pathlib.Path, ndarray, callable, or None, optional</span>
+<span class="sd">        Flat-field image, handled as in ``find_shift``. It must be the same</span>
+<span class="sd">        flat that is later passed to ``find_shift``. If a callable is</span>
+<span class="sd">        supplied, it is called with each filename. Default is None (frames</span>
+<span class="sd">        used as they are, e.g. when already flat-fielded).</span>
+<span class="sd">    nmax : int, optional</span>
+<span class="sd">        Maximum number of frames used, spread evenly through ``fnames``, to</span>
+<span class="sd">        limit memory use. Default is 15.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    ndarray or None</span>
+<span class="sd">        Fixed pattern, in the same units as the flat-fielded frames, or None</span>
+<span class="sd">        if fewer than 3 frames are given.</span>
+
+<span class="sd">    Notes</span>
+<span class="sd">    -----</span>
+<span class="sd">    - Each frame's median level is removed before combining, so changes in</span>
+<span class="sd">      sky level between frames do not leak into the pattern.</span>
+<span class="sd">    - The 25th percentile of the stack (index ``(n - 1) // 4`` of the sorted</span>
+<span class="sd">      values) is used instead of the median. A star is kept out of the</span>
+<span class="sd">      pattern as long as it covers a given pixel in fewer than about 75% of</span>
+<span class="sd">      the selected frames, so groups with several frames at the same dither</span>
+<span class="sd">      position are handled. If more of the frames than that share a single</span>
+<span class="sd">      position, their stars leak into the pattern; do not subtract it then.</span>
+<span class="sd">    - The slight negative offset of a low percentile is uniform across the</span>
+<span class="sd">      detector and is removed by the background subtraction in</span>
+<span class="sd">      ``find_shift``.</span>
+<span class="sd">    - The dither steps must be larger than the stellar images.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    &gt;&gt;&gt; pattern = fixed_pattern(list_of_files, flatframe=masterflat)</span>
+<span class="sd">    &gt;&gt;&gt; shift, error, _ = find_shift(list_of_files[0], list_of_files[1],</span>
+<span class="sd">    ...                              config, flatframe=masterflat,</span>
+<span class="sd">    ...                              fixedpattern=pattern)</span>
+<span class="sd">    """</span>
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">fnames</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mi">3</span><span class="p">:</span>
+        <span class="k">return</span> <span class="kc">None</span>
+    <span class="n">pick</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">fnames</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span><span class="p">,</span> <span class="nb">min</span><span class="p">(</span><span class="n">nmax</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">fnames</span><span class="p">)))</span>
+    <span class="n">stack</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">pick</span><span class="p">:</span>
+        <span class="n">fname</span> <span class="o">=</span> <span class="n">fnames</span><span class="p">[</span><span class="nb">int</span><span class="p">(</span><span class="nb">round</span><span class="p">(</span><span class="n">i</span><span class="p">))]</span>
+        <span class="n">im</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">read_fits_data</span><span class="p">(</span><span class="n">fname</span><span class="p">),</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
+        <span class="n">flat</span> <span class="o">=</span> <span class="n">flatframe</span><span class="p">(</span><span class="n">fname</span><span class="p">)</span> <span class="k">if</span> <span class="nb">callable</span><span class="p">(</span><span class="n">flatframe</span><span class="p">)</span> <span class="k">else</span> <span class="n">flatframe</span>
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">flat</span><span class="p">,</span> <span class="p">(</span><span class="nb">str</span><span class="p">,</span> <span class="n">Path</span><span class="p">)):</span>
+            <span class="n">flat</span> <span class="o">=</span> <span class="n">read_fits_data</span><span class="p">(</span><span class="n">flat</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">flat</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">with</span> <span class="n">np</span><span class="o">.</span><span class="n">errstate</span><span class="p">(</span><span class="n">divide</span><span class="o">=</span><span class="s1">'ignore'</span><span class="p">,</span> <span class="n">invalid</span><span class="o">=</span><span class="s1">'ignore'</span><span class="p">):</span>
+                <span class="n">im</span> <span class="o">=</span> <span class="n">im</span> <span class="o">/</span> <span class="n">flat</span>
+        <span class="n">stack</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">im</span> <span class="o">-</span> <span class="n">np</span><span class="o">.</span><span class="n">nanmedian</span><span class="p">(</span><span class="n">im</span><span class="p">))</span>
+    <span class="n">stack</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">stack</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">sort</span><span class="p">(</span><span class="n">stack</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)[(</span><span class="nb">len</span><span class="p">(</span><span class="n">stack</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="o">//</span> <span class="mi">4</span><span class="p">]</span></div>
+
+<span class="c1"># Finding shift</span>
+
+
+<div class="viewcode-block" id="find_shift">
+<a class="viewcode-back" href="../../toirex.html#toirex.dithering.find_shift">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">find_shift</span><span class="p">(</span><span class="n">frame_1</span><span class="p">,</span> <span class="n">frame_2</span><span class="p">,</span> <span class="n">config</span><span class="p">,</span>
+               <span class="n">flatframe</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+               <span class="n">badpixelmask</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+               <span class="n">auto_mask</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+               <span class="n">overlap_ratio</span><span class="o">=</span><span class="mf">0.5</span><span class="p">,</span>
+               <span class="n">fixedpattern</span><span class="o">=</span><span class="kc">None</span>
+               <span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Compute the relative shift between two dithered images.</span>
+
+<span class="sd">    The shift is measured in two stages, both of which exclude bad pixels.</span>
+<span class="sd">    First, masked normalized cross-correlation (Padfield 2012) finds an</span>
+<span class="sd">    integer-pixel shift using only pixels valid in both images, so fixed</span>
+<span class="sd">    detector defects cannot create a spurious peak at zero shift. Second,</span>
+<span class="sd">    the masked normalized cross-correlation coefficient is maximized over</span>
+<span class="sd">    fractional shifts near that integer result, again using only pixels</span>
+<span class="sd">    valid in both images, to give a sub-pixel shift. The sub-pixel value is</span>
+<span class="sd">    accepted only if the optimizer converges within 1 pixel of the</span>
+<span class="sd">    integer result; otherwise the integer result is returned.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    frame_1 : str, pathlib.Path, or ndarray</span>
+<span class="sd">        Reference image or path to the reference FITS file.</span>
+<span class="sd">    frame_2 : str, pathlib.Path, or ndarray</span>
+<span class="sd">        Moving image or path to the FITS file to be aligned with</span>
+<span class="sd">        ``frame_1``.</span>
+<span class="sd">    config : dict</span>
+<span class="sd">        Pipeline configuration dictionary. The crop region is read from</span>
+<span class="sd">        ``config['dither']['CROP']`` as a string ``"y_bottom y_top x_left</span>
+<span class="sd">        x_right"`` (pixel indices, Python slice convention). The sub-pixel</span>
+<span class="sd">        tolerance is ``1 / config['dither']['UPSAMPLE']`` pixel, so</span>
+<span class="sd">        ``UPSAMPLE`` keeps its meaning as the inverse precision.</span>
+<span class="sd">    flatframe : str, pathlib.Path, ndarray, callable, or None, optional</span>
+<span class="sd">        Flat-field image used to normalize both input frames. If a</span>
+<span class="sd">        callable is supplied, it must return the flat frame corresponding</span>
+<span class="sd">        to ``frame_1``. If a filename is supplied, the FITS file is read</span>
+<span class="sd">        automatically. Zero-valued flat pixels produce ``inf`` or NaN and</span>
+<span class="sd">        are excluded automatically. If ``None`` (default), no flat-field</span>
+<span class="sd">        correction is applied. Do not supply a flat if the frames are</span>
+<span class="sd">        already flat-fielded.</span>
+<span class="sd">    badpixelmask : str, pathlib.Path, ndarray, callable, or None, optional</span>
+<span class="sd">        Detector bad-pixel mask applied to both images. Masked pixels are</span>
+<span class="sd">        set to NaN and excluded from both correlation stages. If a callable</span>
+<span class="sd">        is supplied, it must return the mask. Strongly recommended: bad</span>
+<span class="sd">        pixels left unmasked sit at the same detector position in both</span>
+<span class="sd">        frames and pull the result toward zero shift. If ``None``</span>
+<span class="sd">        (default), only non-finite pixels and, when ``auto_mask`` is True,</span>
+<span class="sd">        automatically detected isolated outliers are excluded.</span>
+<span class="sd">    auto_mask : bool, optional</span>
+<span class="sd">        If True (default), additionally flag isolated single-pixel outliers</span>
+<span class="sd">        in each frame (see ``_flag_spikes``). This catches hot pixels</span>
+<span class="sd">        missing from ``badpixelmask`` and most cosmic rays. It is a safety</span>
+<span class="sd">        net, not a replacement for a proper bad-pixel mask.</span>
+<span class="sd">    overlap_ratio : float, optional</span>
+<span class="sd">        Minimum fraction of overlap between the images for a shift to be</span>
+<span class="sd">        considered in the integer-pixel stage. Higher values reduce</span>
+<span class="sd">        spurious matches at large shifts. Default is 0.5.</span>
+<span class="sd">    fixedpattern : str, pathlib.Path, ndarray, callable, or None, optional</span>
+<span class="sd">        Detector-fixed pattern (thermal glow, residual dark, flat-field</span>
+<span class="sd">        errors) subtracted from both frames after flat-fielding, e.g. from</span>
+<span class="sd">        ``fixed_pattern()``. If a callable is supplied, it must return the</span>
+<span class="sd">        pattern. If ``None`` (default), nothing is subtracted.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    shift : ndarray</span>
+<span class="sd">        Shift ``(dy, dx)`` in pixels that must be applied to ``frame_2``</span>
+<span class="sd">        to align it with ``frame_1``; for example,</span>
+<span class="sd">        ``scipy.ndimage.shift(frame_2, shift)`` registers ``frame_2`` onto</span>
+<span class="sd">        ``frame_1``. Equivalently, a star at ``(y2, x2)`` in ``frame_2`` is</span>
+<span class="sd">        at ``(y2 + dy, x2 + dx)`` in ``frame_1``, so the stars in</span>
+<span class="sd">        ``frame_2`` have moved by ``-shift`` relative to ``frame_1``.</span>
+<span class="sd">        Values are sub-pixel when the refinement is accepted and integers</span>
+<span class="sd">        when it falls back to the integer-pixel result.</span>
+<span class="sd">    error : float</span>
+<span class="sd">        ``1 - NCC`` at the refined shift, where NCC is the masked</span>
+<span class="sd">        normalized cross-correlation coefficient. 0 is a perfect match;</span>
+<span class="sd">        values near 1 mean the images barely agree. NaN if the refinement</span>
+<span class="sd">        was rejected. (This is not the same quantity as the ``error``</span>
+<span class="sd">        returned by ``phase_cross_correlation``.)</span>
+<span class="sd">    diffphase : float</span>
+<span class="sd">        Always NaN. Kept so that existing callers that unpack three values</span>
+<span class="sd">        keep working; the global phase difference is not used for dither</span>
+<span class="sd">        measurement.</span>
+
+<span class="sd">    Notes</span>
+<span class="sd">    -----</span>
+<span class="sd">    - Processing order: flat-field division, fixed-pattern subtraction,</span>
+<span class="sd">      bad-pixel masking, cropping, automatic outlier flagging, background</span>
+<span class="sd">      removal and smoothing (NaN-aware, see ``_prep``), integer-pixel masked</span>
+<span class="sd">      correlation, then masked sub-pixel refinement.</span>
+<span class="sd">    - Validity masks are built with ``np.isfinite``, so both NaN (masked</span>
+<span class="sd">      pixels) and ``inf`` (division by zero in the flat) are excluded.</span>
+<span class="sd">    - Bad pixels are never treated as data. In the refinement, any pixel</span>
+<span class="sd">      whose interpolated value touched a bad pixel is excluded (see</span>
+<span class="sd">      ``_masked_ncc``). An unmasked sub-pixel correlation of zero-filled</span>
+<span class="sd">      images was found to bias results by up to about 0.06 pixel.</span>
+<span class="sd">    - ``skimage.registration.phase_cross_correlation`` ignores</span>
+<span class="sd">      ``upsample_factor`` when masks are given, which is why the</span>
+<span class="sd">      sub-pixel stage is implemented separately. The integer stage works</span>
+<span class="sd">      with both the 1-value (scikit-image &lt;= 0.21) and 3-value (&gt;= 0.22)</span>
+<span class="sd">      masked return forms.</span>
+<span class="sd">    - The same crop is applied to both frames, so it does not change the</span>
+<span class="sd">      measured shift.</span>
+<span class="sd">    - Pass ``flatframe``, ``badpixelmask`` and ``fixedpattern`` by keyword.</span>
+<span class="sd">      Passed by position, a mask can end up in the ``flatframe`` slot.</span>
+
+<span class="sd">    References</span>
+<span class="sd">    ----------</span>
+<span class="sd">    .. [1] D. Padfield, "Masked object registration in the Fourier</span>
+<span class="sd">           domain," IEEE Transactions on Image Processing 21(5), 2706-2718</span>
+<span class="sd">           (2012). :DOI:`10.1109/TIP.2011.2181402`</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    &gt;&gt;&gt; config = {</span>
+<span class="sd">    ...     'dither': {</span>
+<span class="sd">    ...         'CROP': '10 100 20 200',</span>
+<span class="sd">    ...         'UPSAMPLE': '50'</span>
+<span class="sd">    ...     }</span>
+<span class="sd">    ... }</span>
+<span class="sd">    &gt;&gt;&gt; shift, error, _ = find_shift(</span>
+<span class="sd">    ...     "image1.fits",</span>
+<span class="sd">    ...     "image2.fits",</span>
+<span class="sd">    ...     config,</span>
+<span class="sd">    ...     badpixelmask=bpm</span>
+<span class="sd">    ... )</span>
+<span class="sd">    &gt;&gt;&gt; dy, dx = shift</span>
+<span class="sd">    """</span>
+    <span class="k">if</span> <span class="n">flatframe</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">if</span> <span class="nb">callable</span><span class="p">(</span><span class="n">flatframe</span><span class="p">):</span>
+            <span class="n">flatframe</span> <span class="o">=</span> <span class="n">flatframe</span><span class="p">(</span><span class="n">frame_1</span><span class="p">)</span>
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">flatframe</span><span class="p">,</span> <span class="p">(</span><span class="nb">str</span><span class="p">,</span> <span class="n">Path</span><span class="p">)):</span>
+            <span class="n">flatframe</span> <span class="o">=</span> <span class="n">read_fits_data</span><span class="p">(</span><span class="n">flatframe</span><span class="p">)</span>
+
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">frame_1</span><span class="p">,</span> <span class="p">(</span><span class="nb">str</span><span class="p">,</span> <span class="n">Path</span><span class="p">)):</span>
+        <span class="n">frame_1</span> <span class="o">=</span> <span class="n">read_fits_data</span><span class="p">(</span><span class="n">frame_1</span><span class="p">)</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">frame_2</span><span class="p">,</span> <span class="p">(</span><span class="nb">str</span><span class="p">,</span> <span class="n">Path</span><span class="p">)):</span>
+        <span class="n">frame_2</span> <span class="o">=</span> <span class="n">read_fits_data</span><span class="p">(</span><span class="n">frame_2</span><span class="p">)</span>
+
+    <span class="c1"># Float copies: needed to hold NaN, and the caller's arrays stay intact.</span>
+    <span class="n">frame_1</span> <span class="o">=</span> <span class="n">frame_1</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">float</span><span class="p">)</span>
+    <span class="n">frame_2</span> <span class="o">=</span> <span class="n">frame_2</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">float</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">flatframe</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">with</span> <span class="n">np</span><span class="o">.</span><span class="n">errstate</span><span class="p">(</span><span class="n">divide</span><span class="o">=</span><span class="s1">'ignore'</span><span class="p">,</span> <span class="n">invalid</span><span class="o">=</span><span class="s1">'ignore'</span><span class="p">):</span>
+            <span class="n">frame_1</span> <span class="o">=</span> <span class="n">frame_1</span> <span class="o">/</span> <span class="n">flatframe</span>  <span class="c1"># zeros in flat -&gt; inf</span>
+            <span class="n">frame_2</span> <span class="o">=</span> <span class="n">frame_2</span> <span class="o">/</span> <span class="n">flatframe</span>
+
+    <span class="k">if</span> <span class="n">fixedpattern</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">if</span> <span class="nb">callable</span><span class="p">(</span><span class="n">fixedpattern</span><span class="p">):</span>
+            <span class="n">fixedpattern</span> <span class="o">=</span> <span class="n">fixedpattern</span><span class="p">()</span>
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">fixedpattern</span><span class="p">,</span> <span class="p">(</span><span class="nb">str</span><span class="p">,</span> <span class="n">Path</span><span class="p">)):</span>
+            <span class="n">fixedpattern</span> <span class="o">=</span> <span class="n">read_fits_data</span><span class="p">(</span><span class="n">fixedpattern</span><span class="p">)</span>
+        <span class="n">frame_1</span> <span class="o">=</span> <span class="n">frame_1</span> <span class="o">-</span> <span class="n">fixedpattern</span>
+        <span class="n">frame_2</span> <span class="o">=</span> <span class="n">frame_2</span> <span class="o">-</span> <span class="n">fixedpattern</span>
+
+    <span class="k">if</span> <span class="n">badpixelmask</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">if</span> <span class="nb">callable</span><span class="p">(</span><span class="n">badpixelmask</span><span class="p">):</span>
+            <span class="n">badpixelmask</span> <span class="o">=</span> <span class="n">badpixelmask</span><span class="p">()</span>
+
+        <span class="n">frame_1</span> <span class="o">=</span> <span class="n">masking_frame</span><span class="p">(</span><span class="n">frame_1</span><span class="p">,</span> <span class="n">badpixelmask</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="s1">'nan'</span><span class="p">)</span>
+        <span class="n">frame_2</span> <span class="o">=</span> <span class="n">masking_frame</span><span class="p">(</span><span class="n">frame_2</span><span class="p">,</span> <span class="n">badpixelmask</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="s1">'nan'</span><span class="p">)</span>
+
+    <span class="n">yb</span><span class="p">,</span> <span class="n">yt</span><span class="p">,</span> <span class="n">xl</span><span class="p">,</span> <span class="n">xr</span> <span class="o">=</span> <span class="nb">map</span><span class="p">(</span><span class="nb">int</span><span class="p">,</span> <span class="n">config</span><span class="p">[</span><span class="s1">'dither'</span><span class="p">][</span><span class="s1">'CROP'</span><span class="p">]</span><span class="o">.</span><span class="n">split</span><span class="p">())</span>
+    <span class="n">tol</span> <span class="o">=</span> <span class="mf">1.0</span> <span class="o">/</span> <span class="nb">int</span><span class="p">(</span><span class="n">config</span><span class="p">[</span><span class="s1">'dither'</span><span class="p">][</span><span class="s1">'UPSAMPLE'</span><span class="p">])</span>
+    <span class="n">crop_1</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">frame_1</span><span class="p">[</span><span class="n">yb</span><span class="p">:</span><span class="n">yt</span><span class="p">,</span> <span class="n">xl</span><span class="p">:</span><span class="n">xr</span><span class="p">])</span>
+    <span class="n">crop_2</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">frame_2</span><span class="p">[</span><span class="n">yb</span><span class="p">:</span><span class="n">yt</span><span class="p">,</span> <span class="n">xl</span><span class="p">:</span><span class="n">xr</span><span class="p">])</span>
+
+    <span class="k">if</span> <span class="n">auto_mask</span><span class="p">:</span>  <span class="c1"># safety net</span>
+        <span class="n">crop_1</span><span class="p">[</span><span class="n">_flag_spikes</span><span class="p">(</span><span class="n">crop_1</span><span class="p">)]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span>
+        <span class="n">crop_2</span><span class="p">[</span><span class="n">_flag_spikes</span><span class="p">(</span><span class="n">crop_2</span><span class="p">)]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span>
+
+    <span class="n">img1</span><span class="p">,</span> <span class="n">img2</span> <span class="o">=</span> <span class="n">_prep</span><span class="p">(</span><span class="n">crop_1</span><span class="p">),</span> <span class="n">_prep</span><span class="p">(</span><span class="n">crop_2</span><span class="p">)</span>
+    <span class="n">m1</span><span class="p">,</span> <span class="n">m2</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">img1</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">img2</span><span class="p">)</span>  <span class="c1"># rejects NaN and inf</span>
+    <span class="n">f1</span><span class="p">,</span> <span class="n">f2</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">m1</span><span class="p">,</span> <span class="n">img1</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">m2</span><span class="p">,</span> <span class="n">img2</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">)</span>
+
+    <span class="c1"># Stage 1: robust integer shift, bad pixels excluded</span>
+    <span class="n">coarse</span> <span class="o">=</span> <span class="n">_masked_integer_shift</span><span class="p">(</span><span class="n">f1</span><span class="p">,</span> <span class="n">f2</span><span class="p">,</span> <span class="n">m1</span><span class="p">,</span> <span class="n">m2</span><span class="p">,</span> <span class="n">overlap_ratio</span><span class="p">)</span>
+
+    <span class="c1"># Stage 2: sub-pixel refinement (bad pixels still excluded).</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">cost</span><span class="p">(</span><span class="n">s</span><span class="p">):</span>
+        <span class="n">ncc</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">_masked_ncc</span><span class="p">(</span><span class="n">f1</span><span class="p">,</span> <span class="n">m1</span><span class="p">,</span> <span class="n">f2</span><span class="p">,</span> <span class="n">m2</span><span class="p">,</span> <span class="n">s</span><span class="p">)</span>
+        <span class="k">return</span> <span class="mf">1.0</span> <span class="k">if</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">ncc</span><span class="p">)</span> <span class="k">else</span> <span class="o">-</span><span class="n">ncc</span>
+
+    <span class="n">simplex</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">coarse</span><span class="p">,</span> <span class="n">coarse</span> <span class="o">+</span> <span class="p">[</span><span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">],</span> <span class="n">coarse</span> <span class="o">+</span> <span class="p">[</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">]])</span>
+    <span class="n">res</span> <span class="o">=</span> <span class="n">minimize</span><span class="p">(</span><span class="n">cost</span><span class="p">,</span> <span class="n">coarse</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="s1">'Nelder-Mead'</span><span class="p">,</span>
+                   <span class="n">options</span><span class="o">=</span><span class="nb">dict</span><span class="p">(</span><span class="n">initial_simplex</span><span class="o">=</span><span class="n">simplex</span><span class="p">,</span>
+                                <span class="n">xatol</span><span class="o">=</span><span class="n">tol</span><span class="p">,</span>
+                                <span class="n">fatol</span><span class="o">=</span><span class="mf">1e-8</span><span class="p">,</span> <span class="n">maxiter</span><span class="o">=</span><span class="mi">200</span><span class="p">))</span>
+
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">res</span><span class="o">.</span><span class="n">success</span> <span class="ow">or</span> <span class="n">np</span><span class="o">.</span><span class="n">any</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">res</span><span class="o">.</span><span class="n">x</span> <span class="o">-</span> <span class="n">coarse</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mf">1.0</span><span class="p">):</span>
+        <span class="k">return</span> <span class="n">coarse</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span>  <span class="c1"># refinement unreliable: keep integer</span>
+    <span class="k">return</span> <span class="n">res</span><span class="o">.</span><span class="n">x</span><span class="p">,</span> <span class="mf">1.0</span> <span class="o">+</span> <span class="n">res</span><span class="o">.</span><span class="n">fun</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span></div>
+
+
+<span class="c1"># ---------------------------- #</span>
+<span class="c1"># Common functions for dithers #</span>
+<span class="c1"># ---------------------------- #</span>
+
+
+<div class="viewcode-block" id="dithers_and_groups">
+<a class="viewcode-back" href="../../toirex.html#toirex.dithering.dithers_and_groups">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">dithers_and_groups</span><span class="p">(</span><span class="n">groups_dithers_list</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Organize ``[group, dither]`` pairs into a mapping from group to dithers.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    groups_dithers_list : list of sequence</span>
+<span class="sd">        Two-element lists or tuples ``[group, dither]``.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    collections.defaultdict</span>
+<span class="sd">        Mapping from each group identifier to the list of its dither</span>
+<span class="sd">        numbers, in input order.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    &gt;&gt;&gt; dithers_and_groups([[1, 0], [1, 1], [2, 0]])</span>
+<span class="sd">    defaultdict(&lt;class 'list'&gt;, {1: [0, 1], 2: [0]})</span>
+<span class="sd">    """</span>
+    <span class="n">groups_dithers_dict</span> <span class="o">=</span> <span class="n">defaultdict</span><span class="p">(</span><span class="nb">list</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">sublist</span> <span class="ow">in</span> <span class="n">groups_dithers_list</span><span class="p">:</span>
+        <span class="n">groups_dithers_dict</span><span class="p">[</span><span class="n">sublist</span><span class="p">[</span><span class="mi">0</span><span class="p">]]</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">sublist</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
+    <span class="k">return</span> <span class="n">groups_dithers_dict</span></div>
+
+
+
+<div class="viewcode-block" id="get_dithers">
+<a class="viewcode-back" href="../../toirex.html#toirex.dithering.get_dithers">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">get_dithers</span><span class="p">(</span><span class="n">opdir</span><span class="p">,</span> <span class="n">mode</span><span class="o">=</span><span class="s2">"S"</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Find the observing groups, and their dithers, from the dither text files.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    opdir : pathlib.Path</span>
+<span class="sd">        Output directory containing the ``Clean_frame_group*`` text files.</span>
+<span class="sd">    mode : {'S', 'P'}, optional</span>
+<span class="sd">        ``'S'`` (spectroscopy, default) reads files matching</span>
+<span class="sd">        ``Clean_frame_group*_d*.txt``, one per group and dither position.</span>
+<span class="sd">        ``'P'`` (photometry) reads files matching</span>
+<span class="sd">        ``Clean_frame_group*_dFull.txt``, one per group.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    collections.defaultdict or list</span>
+<span class="sd">        For ``mode='S'``, a mapping from group number to the list of its</span>
+<span class="sd">        dither numbers (see ``dithers_and_groups``). For ``mode='P'``, a</span>
+<span class="sd">        list of group numbers.</span>
+
+<span class="sd">    Notes</span>
+<span class="sd">    -----</span>
+<span class="sd">    Group and dither numbers are parsed from the filenames with</span>
+<span class="sd">    ``extract_number_from_fname``.</span>
+<span class="sd">    """</span>
+    <span class="k">if</span> <span class="n">mode</span> <span class="o">==</span> <span class="s2">"P"</span><span class="p">:</span>
+        <span class="n">dithertxt_fname</span> <span class="o">=</span> <span class="s2">"Clean_frame_group*_dFull.txt"</span>
+    <span class="k">elif</span> <span class="n">mode</span> <span class="o">==</span> <span class="s2">"S"</span><span class="p">:</span>
+        <span class="n">dithertxt_fname</span> <span class="o">=</span> <span class="s2">"Clean_frame_group*_d*.txt"</span>
+    <span class="n">dither_txtfiles</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">opdir</span><span class="o">.</span><span class="n">glob</span><span class="p">(</span><span class="n">dithertxt_fname</span><span class="p">))</span>
+    <span class="n">groups_dithers</span> <span class="o">=</span> <span class="p">[]</span>
+
+    <span class="k">for</span> <span class="n">group</span> <span class="ow">in</span> <span class="n">dither_txtfiles</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">mode</span> <span class="o">==</span> <span class="s2">"S"</span> <span class="ow">and</span> <span class="n">group</span><span class="o">.</span><span class="n">name</span><span class="o">.</span><span class="n">endswith</span><span class="p">(</span><span class="s2">"_dFull.txt"</span><span class="p">):</span>
+            <span class="k">continue</span>
+        <span class="c1"># Extract the group and dither indices from the filename.</span>
+        <span class="c1"># For phtometry, there will be only group number.</span>
+        <span class="n">numbers</span> <span class="o">=</span> <span class="n">extract_number_from_fname</span><span class="p">(</span><span class="n">group</span><span class="o">.</span><span class="n">name</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">mode</span> <span class="o">==</span> <span class="s2">"P"</span><span class="p">:</span>
+            <span class="n">groups_dithers</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">numbers</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+        <span class="k">elif</span> <span class="n">mode</span> <span class="o">==</span> <span class="s2">"S"</span><span class="p">:</span>
+            <span class="n">groups_dithers</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">numbers</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">mode</span> <span class="o">==</span> <span class="s2">"P"</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">groups_dithers</span>
+    <span class="k">elif</span> <span class="n">mode</span> <span class="o">==</span> <span class="s2">"S"</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">dithers_and_groups</span><span class="p">(</span><span class="n">groups_dithers</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="show_ditherpos">
+<a class="viewcode-back" href="../../toirex.html#toirex.dithering.show_ditherpos">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">show_ditherpos</span><span class="p">(</span><span class="n">dither_dict</span><span class="p">,</span> <span class="n">shift_dict</span><span class="p">,</span>
+                   <span class="n">txtfilename</span><span class="p">,</span> <span class="n">config</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Write the dither positions and shifts to a text file, let the user edit</span>
+<span class="sd">    them, and read them back.</span>
+
+<span class="sd">    Each line of the file has the form::</span>
+
+<span class="sd">        dither_id filename y_shift x_shift</span>
+
+<span class="sd">    with the shifts rounded to the nearest integer pixel. If</span>
+<span class="sd">    ``config['dither']['SHOW_DITHERPOS']`` is ``'Y'``, the file is opened in</span>
+<span class="sd">    an editor with ``open_in_editor()`` before it is read back, so shifts can</span>
+<span class="sd">    be corrected, or lines deleted to drop frames. Blank lines are ignored.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    dither_dict : dict</span>
+<span class="sd">        Mapping from dither identifier to frame filename.</span>
+<span class="sd">    shift_dict : dict</span>
+<span class="sd">        Mapping from dither identifier to its ``[y_shift, x_shift]`` shift</span>
+<span class="sd">        in pixels.</span>
+<span class="sd">    txtfilename : str or pathlib.Path</span>
+<span class="sd">        Text file used to display and edit the dither positions and shifts.</span>
+<span class="sd">        It is overwritten.</span>
+<span class="sd">    config : dict or configparser.ConfigParser</span>
+<span class="sd">        Pipeline configuration; ``config['dither']['SHOW_DITHERPOS']``</span>
+<span class="sd">        controls whether the editor is opened, and the configuration is</span>
+<span class="sd">        passed to ``open_in_editor()``.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    new_dither_dict : dict</span>
+<span class="sd">        Mapping from dither identifier to filename, as read back from the</span>
+<span class="sd">        (possibly edited) file. Frames whose lines were deleted are absent.</span>
+<span class="sd">    new_shift_dict : dict</span>
+<span class="sd">        Mapping from dither identifier to ``[y_shift, x_shift]`` in integer</span>
+<span class="sd">        pixels, as read back from the file.</span>
+
+<span class="sd">    Notes</span>
+<span class="sd">    -----</span>
+<span class="sd">    Shifts are rounded, not truncated, so the error from rounding is at most</span>
+<span class="sd">    0.5 pixel per axis.</span>
+<span class="sd">    """</span>
+    <span class="n">dither_txt</span> <span class="o">=</span> <span class="nb">open</span><span class="p">(</span><span class="n">txtfilename</span><span class="p">,</span> <span class="s2">"w"</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">dpos</span><span class="p">,</span> <span class="n">dfile</span> <span class="ow">in</span> <span class="n">dither_dict</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+        <span class="c1"># print(dpos, dfile, shift_dict[dpos])</span>
+        <span class="n">dither_shifts</span> <span class="o">=</span> <span class="n">shift_dict</span><span class="p">[</span><span class="n">dpos</span><span class="p">]</span>
+        <span class="n">line</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">dpos</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">dfile</span><span class="si">}</span><span class="s2">"</span>
+        <span class="n">line</span> <span class="o">+=</span> <span class="sa">f</span><span class="s2">" </span><span class="si">{</span><span class="nb">round</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">dither_shifts</span><span class="p">[</span><span class="mi">0</span><span class="p">]))</span><span class="si">}</span><span class="s2">"</span>
+        <span class="n">line</span> <span class="o">+=</span> <span class="sa">f</span><span class="s2">" </span><span class="si">{</span><span class="nb">round</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">dither_shifts</span><span class="p">[</span><span class="mi">1</span><span class="p">]))</span><span class="si">}</span><span class="se">\n</span><span class="s2">"</span>
+        <span class="n">dither_txt</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">line</span><span class="p">)</span>
+    <span class="n">dither_txt</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
+
+    <span class="k">if</span> <span class="n">config</span><span class="p">[</span><span class="s1">'dither'</span><span class="p">][</span><span class="s1">'SHOW_DITHERPOS'</span><span class="p">]</span> <span class="o">==</span> <span class="s1">'Y'</span><span class="p">:</span>
+        <span class="n">open_in_editor</span><span class="p">(</span><span class="n">txtfilename</span><span class="p">,</span> <span class="n">config</span><span class="p">)</span>
+
+    <span class="n">new_dither_dict</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="n">new_shift_dict</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">txtfilename</span><span class="p">,</span> <span class="s2">"r"</span><span class="p">)</span> <span class="k">as</span> <span class="n">dithers</span><span class="p">:</span>
+        <span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="n">dithers</span><span class="p">:</span>
+            <span class="n">line_items</span> <span class="o">=</span> <span class="n">line</span><span class="o">.</span><span class="n">split</span><span class="p">()</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="n">line_items</span><span class="p">:</span>
+                <span class="k">continue</span>
+
+            <span class="n">new_dither_dict</span><span class="p">[</span><span class="n">line_items</span><span class="p">[</span><span class="mi">0</span><span class="p">]]</span> <span class="o">=</span> <span class="n">line_items</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
+
+            <span class="n">pos</span> <span class="o">=</span> <span class="p">[</span><span class="nb">round</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">line_items</span><span class="p">[</span><span class="mi">2</span><span class="p">])),</span>
+                   <span class="nb">round</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">line_items</span><span class="p">[</span><span class="mi">3</span><span class="p">]))]</span>
+
+            <span class="n">new_shift_dict</span><span class="p">[</span><span class="n">line_items</span><span class="p">[</span><span class="mi">0</span><span class="p">]]</span> <span class="o">=</span> <span class="n">pos</span>
+    <span class="k">return</span> <span class="n">new_dither_dict</span><span class="p">,</span> <span class="n">new_shift_dict</span></div>
+
+
+
+<span class="c1"># ----------------------------- #</span>
+<span class="c1"># Subtract dithers in spectra   #</span>
+<span class="c1"># ----------------------------- #</span>
+
+
+<div class="viewcode-block" id="read_dither_txtfile">
+<a class="viewcode-back" href="../../toirex.html#toirex.dithering.read_dither_txtfile">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">read_dither_txtfile</span><span class="p">(</span><span class="n">pairstr</span><span class="p">,</span> <span class="n">group</span><span class="p">,</span>
+                        <span class="n">opdir</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Read the dither text file of one group and dither position.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    pairstr : str or int</span>
+<span class="sd">        Dither position, either as a letter (``'A'`` is position 0, ``'B'``</span>
+<span class="sd">        is 1, and so on) or as the position number.</span>
+<span class="sd">    group : str or int</span>
+<span class="sd">        Observing group identifier.</span>
+<span class="sd">    opdir : pathlib.Path</span>
+<span class="sd">        Directory containing the dither text files.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    list</span>
+<span class="sd">        Lines of ``Clean_frame_group&lt;group&gt;_d&lt;position&gt;.txt``, as returned by</span>
+<span class="sd">        ``read_txt_file``.</span>
+<span class="sd">    """</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">pairstr</span><span class="p">,</span> <span class="nb">str</span><span class="p">):</span>
+        <span class="n">ditherpos_num</span> <span class="o">=</span> <span class="nb">ord</span><span class="p">(</span><span class="n">pairstr</span><span class="p">)</span> <span class="o">-</span> <span class="nb">ord</span><span class="p">(</span><span class="s2">"A"</span><span class="p">)</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">ditherpos_num</span> <span class="o">=</span> <span class="n">pairstr</span>
+    <span class="n">dithertxt</span> <span class="o">=</span> <span class="s2">"Clean_frame_group</span><span class="si">{}</span><span class="s2">_d</span><span class="si">{}</span><span class="s2">.txt"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">group</span><span class="p">,</span>
+                                                     <span class="n">ditherpos_num</span><span class="p">)</span>
+    <span class="n">txtlines</span> <span class="o">=</span> <span class="n">read_txt_file</span><span class="p">(</span><span class="n">opdir</span> <span class="o">/</span> <span class="n">dithertxt</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">txtlines</span></div>
+
+
+
+<div class="viewcode-block" id="copy_nopair_frames">
+<a class="viewcode-back" href="../../toirex.html#toirex.dithering.copy_nopair_frames">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">copy_nopair_frames</span><span class="p">(</span><span class="n">dither</span><span class="p">,</span> <span class="n">group</span><span class="p">,</span> <span class="n">opdir</span><span class="p">,</span>
+                       <span class="n">opfilename</span><span class="p">,</span> <span class="n">writeto</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Copy the frames of one dither position without subtraction.</span>
+
+<span class="sd">    Each frame listed in the dither text file is copied to</span>
+<span class="sd">    ``&lt;opfilename&gt;.fits`` (with the frame index appended to the name when the</span>
+<span class="sd">    file lists more than one frame), and a line describing the copy is</span>
+<span class="sd">    written to ``writeto``.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    dither : str or int</span>
+<span class="sd">        Dither position, as a letter or a number (see</span>
+<span class="sd">        ``read_dither_txtfile``).</span>
+<span class="sd">    group : str or int</span>
+<span class="sd">        Observing group identifier.</span>
+<span class="sd">    opdir : pathlib.Path</span>
+<span class="sd">        Directory containing the frames; the copies are written there too.</span>
+<span class="sd">    opfilename : str</span>
+<span class="sd">        Base name of the output files, without extension.</span>
+<span class="sd">    writeto : file object</span>
+<span class="sd">        Open text file to which one line is written per copied frame: the</span>
+<span class="sd">        new filename followed by the remaining columns of the input line.</span>
+<span class="sd">    """</span>
+    <span class="n">txtlines_full</span> <span class="o">=</span> <span class="n">read_dither_txtfile</span><span class="p">(</span><span class="n">dither</span><span class="p">,</span>
+                                        <span class="n">group</span><span class="p">,</span>
+                                        <span class="n">opdir</span><span class="p">)</span>
+
+    <span class="k">for</span> <span class="n">n</span><span class="p">,</span> <span class="n">line</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">txtlines_full</span><span class="p">):</span>
+        <span class="n">scfname</span> <span class="o">=</span> <span class="n">line</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+        <span class="n">out</span> <span class="o">=</span> <span class="n">opfilename</span>
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">txtlines_full</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">:</span>
+            <span class="n">out</span> <span class="o">=</span> <span class="n">out</span> <span class="o">+</span> <span class="nb">str</span><span class="p">(</span><span class="n">n</span><span class="p">)</span>
+        <span class="n">out</span> <span class="o">=</span> <span class="n">out</span> <span class="o">+</span> <span class="s2">".fits"</span>
+        <span class="n">shutil</span><span class="o">.</span><span class="n">copy</span><span class="p">(</span><span class="n">opdir</span> <span class="o">/</span> <span class="n">scfname</span><span class="p">,</span> <span class="n">opdir</span> <span class="o">/</span> <span class="n">out</span><span class="p">)</span>
+        <span class="n">txtline</span> <span class="o">=</span> <span class="n">line</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span>
+        <span class="n">txtline</span><span class="o">.</span><span class="n">insert</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">out</span><span class="p">)</span>
+        <span class="n">writeto</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s2">" "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">txtline</span><span class="p">)</span> <span class="o">+</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="pairsubtraction">
+<a class="viewcode-back" href="../../toirex.html#toirex.dithering.pairsubtraction">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">pairsubtraction</span><span class="p">(</span><span class="n">pair</span><span class="p">,</span> <span class="n">group</span><span class="p">,</span>
+                    <span class="n">opdir</span><span class="p">,</span> <span class="n">opf_prefix</span><span class="p">,</span>
+                    <span class="n">writeto</span><span class="p">,</span>
+                    <span class="n">fluxext</span><span class="o">=</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span>
+                    <span class="n">varext</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Subtract the frames of one dither position from those of another.</span>
+
+<span class="sd">    For the pair ``pair = 'AB'``, every frame of position A has every frame</span>
+<span class="sd">    of position B subtracted from it with ``operate_process``. Outputs are</span>
+<span class="sd">    named ``&lt;opf_prefix&gt;_A-B.fits``, with frame indices appended to ``A``</span>
+<span class="sd">    and ``B`` when a position has more than one frame. A line describing</span>
+<span class="sd">    each output is written to ``writeto``.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    pair : str</span>
+<span class="sd">        Two letters giving the dither positions, e.g. ``'AB'`` for A - B.</span>
+<span class="sd">    group : str or int</span>
+<span class="sd">        Observing group identifier.</span>
+<span class="sd">    opdir : pathlib.Path</span>
+<span class="sd">        Directory containing the frames and dither text files; outputs are</span>
+<span class="sd">        written there too.</span>
+<span class="sd">    opf_prefix : str</span>
+<span class="sd">        Prefix of the output filenames.</span>
+<span class="sd">    writeto : file object</span>
+<span class="sd">        Open text file to which one line is written per output: the output</span>
+<span class="sd">        filename followed by the remaining columns of the first frame's line.</span>
+<span class="sd">    fluxext : list of int, optional</span>
+<span class="sd">        FITS extensions holding the flux. Default is ``[0]``.</span>
+<span class="sd">    varext : list of int or None, optional</span>
+<span class="sd">        FITS extensions holding the variance. Default is None.</span>
+<span class="sd">    """</span>
+    <span class="n">logger</span> <span class="o">=</span> <span class="n">get_logger</span><span class="p">(</span><span class="s2">"dither"</span><span class="p">)</span>
+    <span class="n">first_dithers</span> <span class="o">=</span> <span class="n">read_dither_txtfile</span><span class="p">(</span><span class="n">pair</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span>
+                                        <span class="n">group</span><span class="p">,</span>
+                                        <span class="n">opdir</span><span class="p">)</span>
+    <span class="n">second_dithers</span> <span class="o">=</span> <span class="n">read_dither_txtfile</span><span class="p">(</span><span class="n">pair</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span>
+                                         <span class="n">group</span><span class="p">,</span>
+                                         <span class="n">opdir</span><span class="p">)</span>
+
+    <span class="c1"># If there is more than one line</span>
+    <span class="c1"># in each dither txtfile,</span>
+    <span class="c1"># it should go through each combination</span>
+    <span class="c1"># and do subtraction.</span>
+    <span class="c1"># In readytoreduce, the lamps</span>
+    <span class="c1"># of only first one will be written.</span>
+    <span class="k">for</span> <span class="n">n</span><span class="p">,</span> <span class="n">line_first</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">first_dithers</span><span class="p">):</span>
+        <span class="n">name_1</span> <span class="o">=</span> <span class="s2">"_"</span> <span class="o">+</span> <span class="n">pair</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">first_dithers</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">:</span>
+            <span class="n">name_1</span> <span class="o">+=</span> <span class="nb">str</span><span class="p">(</span><span class="n">n</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">m</span><span class="p">,</span> <span class="n">line_second</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">second_dithers</span><span class="p">):</span>
+            <span class="n">name_2</span> <span class="o">=</span> <span class="s2">"-"</span> <span class="o">+</span> <span class="n">pair</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
+            <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">second_dithers</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">:</span>
+                <span class="n">name_2</span> <span class="o">+=</span> <span class="nb">str</span><span class="p">(</span><span class="n">m</span><span class="p">)</span>
+            <span class="n">filename</span> <span class="o">=</span> <span class="n">opf_prefix</span> <span class="o">+</span> <span class="n">name_1</span> <span class="o">+</span> <span class="n">name_2</span> <span class="o">+</span> <span class="s2">".fits"</span>
+            <span class="n">txtline</span> <span class="o">=</span> <span class="n">line_first</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span>
+            <span class="n">txtline</span><span class="o">.</span><span class="n">insert</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">filename</span><span class="p">)</span>
+            <span class="n">writeto</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s2">" "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">txtline</span><span class="p">)</span> <span class="o">+</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span>
+            <span class="n">frame_1</span> <span class="o">=</span> <span class="n">opdir</span> <span class="o">/</span> <span class="n">line_first</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+            <span class="n">frame_2</span> <span class="o">=</span> <span class="n">opdir</span> <span class="o">/</span> <span class="n">line_second</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+            <span class="n">op_fname</span> <span class="o">=</span> <span class="n">opdir</span> <span class="o">/</span> <span class="n">filename</span>
+            <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Dither subtraction"</span><span class="p">)</span>
+            <span class="n">operate_process</span><span class="p">(</span><span class="n">frame_1</span><span class="p">,</span> <span class="n">frame_2</span><span class="p">,</span>
+                            <span class="n">op_fname</span><span class="p">,</span> <span class="s1">'-'</span><span class="p">,</span>
+                            <span class="n">fluxext</span><span class="o">=</span><span class="n">fluxext</span><span class="p">,</span>
+                            <span class="n">varext</span><span class="o">=</span><span class="n">varext</span><span class="p">)</span>
+            <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">frame_1</span><span class="si">}</span><span class="s2"> - </span><span class="si">{</span><span class="n">frame_2</span><span class="si">}</span><span class="s2"> = </span><span class="si">{</span><span class="n">op_fname</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="subtract_dithers">
+<a class="viewcode-back" href="../../toirex.html#toirex.dithering.subtract_dithers">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">subtract_dithers</span><span class="p">(</span><span class="n">config</span><span class="p">,</span> <span class="n">datadir</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Interactively subtract or copy the dithered frames of every group.</span>
+
+<span class="sd">    For each observing group, the user enters space-separated instructions:</span>
+<span class="sd">    a two-letter instruction subtracts one dither position from another</span>
+<span class="sd">    (``'AB'`` gives A - B, see ``pairsubtraction``) and a single letter copies</span>
+<span class="sd">    that position without subtraction (see ``copy_nopair_frames``). Groups</span>
+<span class="sd">    with a single dither position are copied without asking. In time-series</span>
+<span class="sd">    mode (``config['inits']['TIMESERIES'] == 'Y'``), every dither position is</span>
+<span class="sd">    copied without subtraction.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    config : dict or configparser.ConfigParser</span>
+<span class="sd">        Pipeline configuration. ``config['outputs']['OP_DIR']`` gives the</span>
+<span class="sd">        output directory and ``config['inits']['TIMESERIES']`` the</span>
+<span class="sd">        time-series mode.</span>
+<span class="sd">    datadir : str or pathlib.Path</span>
+<span class="sd">        Subdirectory of the output directory containing the data.</span>
+
+<span class="sd">    Notes</span>
+<span class="sd">    -----</span>
+<span class="sd">    Output names start with the prefix returned by ``get_filename`` for the</span>
+<span class="sd">    group. For each group, a text file ``ReadyToReduce_group&lt;group&gt;.txt`` is</span>
+<span class="sd">    written to the output directory, listing the produced frames for the</span>
+<span class="sd">    reduction steps that follow.</span>
+<span class="sd">    """</span>
+    <span class="n">logger</span> <span class="o">=</span> <span class="n">get_logger</span><span class="p">(</span><span class="s2">"dither"</span><span class="p">)</span>
+    <span class="n">opdir</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">config</span><span class="p">[</span><span class="s1">'outputs'</span><span class="p">][</span><span class="s1">'OP_DIR'</span><span class="p">])</span> <span class="o">/</span> <span class="n">datadir</span>
+    <span class="n">groups_dithers</span> <span class="o">=</span> <span class="n">get_dithers</span><span class="p">(</span><span class="n">opdir</span><span class="p">)</span>
+
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"-"</span> <span class="o">*</span> <span class="mi">30</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"Enter the pairs to subtract in space separated form"</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"For example an input: AB BA A"</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span>
+        <span class="s2">"Corresponding images produced by subtraction or not are :"</span><span class="p">,</span>
+        <span class="s2">"A-B, B-A and A"</span>
+    <span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"Note: the final A is not a subtracted image"</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"-"</span> <span class="o">*</span> <span class="mi">30</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">groups</span><span class="p">,</span> <span class="n">dithers</span> <span class="ow">in</span> <span class="n">groups_dithers</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"Running for group"</span><span class="p">,</span> <span class="n">groups</span><span class="p">)</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Running for group </span><span class="si">{</span><span class="n">groups</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="n">outfileprefix</span> <span class="o">=</span> <span class="n">get_filename</span><span class="p">(</span><span class="n">groups</span><span class="p">,</span> <span class="n">opdir</span><span class="p">)</span>
+        <span class="n">dithers</span><span class="o">.</span><span class="n">sort</span><span class="p">()</span>
+        <span class="n">writeto</span> <span class="o">=</span> <span class="nb">open</span><span class="p">(</span><span class="n">opdir</span> <span class="o">/</span> <span class="s2">"ReadyToReduce_group</span><span class="si">{}</span><span class="s2">.txt"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">groups</span><span class="p">),</span> <span class="s1">'w'</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">config</span><span class="p">[</span><span class="s1">'inits'</span><span class="p">][</span><span class="s1">'TIMESERIES'</span><span class="p">]</span> <span class="o">==</span> <span class="s1">'Y'</span><span class="p">:</span>
+            <span class="nb">print</span><span class="p">(</span><span class="s2">"Timeseries data"</span><span class="p">)</span>
+            <span class="k">for</span> <span class="n">dith</span> <span class="ow">in</span> <span class="n">dithers</span><span class="p">:</span>
+                <span class="n">instr</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">dith</span><span class="p">)</span>
+                <span class="n">opfname</span> <span class="o">=</span> <span class="n">outfileprefix</span> <span class="o">+</span> <span class="s2">"_"</span> <span class="o">+</span> <span class="nb">str</span><span class="p">(</span><span class="n">instr</span><span class="p">)</span>
+                <span class="n">copy_nopair_frames</span><span class="p">(</span><span class="n">instr</span><span class="p">,</span>
+                                   <span class="n">groups</span><span class="p">,</span>
+                                   <span class="n">opdir</span><span class="p">,</span>
+                                   <span class="n">opfname</span><span class="p">,</span>
+                                   <span class="n">writeto</span><span class="p">)</span>
+
+        <span class="k">else</span><span class="p">:</span>
+            <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">dithers</span><span class="p">)</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
+                <span class="n">opfname</span> <span class="o">=</span> <span class="n">outfileprefix</span>
+                <span class="nb">print</span><span class="p">(</span><span class="s2">"No dithers to subtract in this group"</span><span class="p">)</span>
+                <span class="n">copy_nopair_frames</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">groups</span><span class="p">,</span>
+                                   <span class="n">opdir</span><span class="p">,</span>
+                                   <span class="n">opfname</span><span class="p">,</span>
+                                   <span class="n">writeto</span><span class="p">)</span>
+                <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"No dither frames"</span><span class="p">)</span>
+                <span class="k">continue</span>
+            <span class="nb">print</span><span class="p">(</span><span class="s2">"Doing for Group </span><span class="si">{}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">groups</span><span class="p">))</span>
+            <span class="n">subpairs</span> <span class="o">=</span> <span class="nb">input</span><span class="p">(</span><span class="s2">"Pairs to process:"</span><span class="p">)</span>
+            <span class="n">subpairs</span> <span class="o">=</span> <span class="n">subpairs</span><span class="o">.</span><span class="n">split</span><span class="p">()</span>
+            <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"User entered </span><span class="si">{</span><span class="n">subpairs</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+            <span class="k">for</span> <span class="n">instr</span> <span class="ow">in</span> <span class="n">subpairs</span><span class="p">:</span>
+                <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Running for pair: </span><span class="si">{</span><span class="n">instr</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+                <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">instr</span><span class="p">)</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
+                    <span class="n">opfname</span> <span class="o">=</span> <span class="n">outfileprefix</span> <span class="o">+</span> <span class="s2">"_"</span> <span class="o">+</span> <span class="n">instr</span>
+                    <span class="n">copy_nopair_frames</span><span class="p">(</span><span class="n">instr</span><span class="p">,</span>
+                                       <span class="n">groups</span><span class="p">,</span>
+                                       <span class="n">opdir</span><span class="p">,</span>
+                                       <span class="n">opfname</span><span class="p">,</span>
+                                       <span class="n">writeto</span><span class="p">)</span>
+                <span class="k">elif</span> <span class="nb">len</span><span class="p">(</span><span class="n">instr</span><span class="p">)</span> <span class="o">==</span> <span class="mi">2</span><span class="p">:</span>
+                    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Pair subtraction: </span><span class="si">{</span><span class="n">instr</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">groups</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+                    <span class="n">pairsubtraction</span><span class="p">(</span><span class="n">instr</span><span class="p">,</span> <span class="n">groups</span><span class="p">,</span> <span class="n">opdir</span><span class="p">,</span> <span class="n">outfileprefix</span><span class="p">,</span>
+                                    <span class="n">writeto</span><span class="p">)</span>
+        <span class="n">writeto</span><span class="o">.</span><span class="n">close</span><span class="p">()</span></div>
+
+
+<span class="c1"># -----------------------------</span>
+<span class="c1"># Imaging dithers</span>
+<span class="c1"># -----------------------------</span>
+
+
+<div class="viewcode-block" id="select_reference_positions">
+<a class="viewcode-back" href="../../toirex.html#toirex.dithering.select_reference_positions">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">select_reference_positions</span><span class="p">(</span><span class="n">dither_dict</span><span class="p">,</span> <span class="n">opdir</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Interactively determine relative dither offsets from user-selected targets.</span>
+
+<span class="sd">    Launches a keyboard dither aligner and returns manually</span>
+<span class="sd">    adjusted pixel shifts.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    dither_dict : dict</span>
+<span class="sd">        Dictionary mapping dither identifiers to image filenames.</span>
+<span class="sd">    opdir : str or pathlib.Path</span>
+<span class="sd">        Directory containing the image files.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    dict</span>
+<span class="sd">        Dictionary mapping each dither identifier to a NumPy array</span>
+<span class="sd">        ``[y_shift, x_shift]`` giving its offset relative to the reference</span>
+<span class="sd">        frame. The reference frame has an offset of ``[0, 0]``.</span>
+
+<span class="sd">    Notes</span>
+<span class="sd">    -----</span>
+<span class="sd">    If multiple targets are selected in a frame, the average offset of all</span>
+<span class="sd">    selected targets is used.</span>
+<span class="sd">    """</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"Frames of each dither position will be displayed"</span><span class="p">)</span>
+    <span class="c1"># print("Follow same order to select the target in all frames")</span>
+    <span class="n">difference_positions</span> <span class="o">=</span> <span class="p">{}</span>
+
+    <span class="n">dither_frames</span> <span class="o">=</span> <span class="p">[</span>
+        <span class="n">read_fits_data</span><span class="p">(</span><span class="n">opdir</span> <span class="o">/</span> <span class="n">i</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">list</span><span class="p">(</span><span class="n">dither_dict</span><span class="o">.</span><span class="n">values</span><span class="p">())</span>
+    <span class="p">]</span>
+
+    <span class="n">aligned_values</span> <span class="o">=</span> <span class="n">align_dithers</span><span class="p">(</span><span class="n">dither_frames</span><span class="p">)</span>
+    <span class="c1"># print(aligned_values)</span>
+    <span class="n">dither_names</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">dither_dict</span><span class="o">.</span><span class="n">keys</span><span class="p">())</span>
+
+    <span class="k">for</span> <span class="n">dither</span><span class="p">,</span> <span class="n">shifts</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">dither_names</span><span class="p">,</span> <span class="n">aligned_values</span><span class="p">):</span>
+        <span class="n">difference_positions</span><span class="p">[</span><span class="n">dither</span><span class="p">]</span> <span class="o">=</span> <span class="n">shifts</span>
+
+    <span class="c1"># for dither, fname in dither_dict.items():</span>
+    <span class="c1">#     print(dither, fname)</span>
+    <span class="c1">#     centroid = imageplot(opdir / fname,</span>
+    <span class="c1">#                          title="{}:{}".format(dither, fname),</span>
+    <span class="c1">#                          line_profile='aperture')</span>
+    <span class="c1">#     if reference is None:</span>
+    <span class="c1">#         reference = centroid</span>
+    <span class="c1">#         difference_positions[dither] = np.array([0, 0])</span>
+    <span class="c1">#     else:</span>
+    <span class="c1">#         diff = centroid - reference</span>
+    <span class="c1">#         if diff.shape[0] &gt; 1:</span>
+    <span class="c1">#             diff = np.mean(diff, axis=0)</span>
+
+    <span class="c1">#         difference_positions[dither] = diff</span>
+    <span class="c1"># print(difference_positions)</span>
+
+    <span class="k">return</span> <span class="n">difference_positions</span></div>
+
+
+
+<div class="viewcode-block" id="get_dither_shift_auto">
+<a class="viewcode-back" href="../../toirex.html#toirex.dithering.get_dither_shift_auto">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">get_dither_shift_auto</span><span class="p">(</span><span class="n">dither_dict</span><span class="p">,</span> <span class="n">opdir</span><span class="p">,</span> <span class="n">config</span><span class="p">,</span>
+                          <span class="n">badpixelmask</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+                          <span class="n">remove_fixed</span><span class="o">=</span><span class="kc">True</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Automatically measure the shift of each dithered frame from a reference.</span>
+
+<span class="sd">    The reference is the file named by ``config['dither']['REF_FRAME']`` in</span>
+<span class="sd">    ``opdir`` if it exists; otherwise it is the first frame in</span>
+<span class="sd">    ``dither_dict``, which then gets a shift of ``[0, 0]``. Every other</span>
+<span class="sd">    frame is registered to the reference with ``find_shift()``. When</span>
+<span class="sd">    ``remove_fixed`` is True, the detector-fixed pattern is estimated once</span>
+<span class="sd">    from all frames with ``fixed_pattern()`` and subtracted before each</span>
+<span class="sd">    registration.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    dither_dict : dict</span>
+<span class="sd">        Mapping from dither identifier to image filename, relative to</span>
+<span class="sd">        ``opdir``.</span>
+<span class="sd">    opdir : pathlib.Path</span>
+<span class="sd">        Directory containing the image files.</span>
+<span class="sd">    config : dict or configparser.ConfigParser</span>
+<span class="sd">        Pipeline configuration, passed on to ``find_shift``. A blank or</span>
+<span class="sd">        missing ``config['dither']['REF_FRAME']`` selects the first frame as</span>
+<span class="sd">        the reference.</span>
+<span class="sd">    badpixelmask : str, pathlib.Path, ndarray, callable, or None, optional</span>
+<span class="sd">        Detector bad-pixel mask passed on to ``find_shift``, e.g. from</span>
+<span class="sd">        ``resolve_badpixelmask()``. Default is None.</span>
+<span class="sd">    remove_fixed : bool, optional</span>
+<span class="sd">        If True (default), subtract the detector-fixed pattern before</span>
+<span class="sd">        registration. It needs at least 3 frames; with fewer, nothing is</span>
+<span class="sd">        subtracted.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    dict</span>
+<span class="sd">        Mapping from dither identifier to the shift ``[y_shift, x_shift]``</span>
+<span class="sd">        in pixels that aligns that frame with the reference (see</span>
+<span class="sd">        ``find_shift``).</span>
+
+<span class="sd">    Notes</span>
+<span class="sd">    -----</span>
+<span class="sd">    The frames are expected to be flat-fielded and sky-subtracted already,</span>
+<span class="sd">    so no flat is applied here. The shift and match quality (``1 - NCC``)</span>
+<span class="sd">    are printed for each frame; values of ``1 - NCC`` above about 0.5</span>
+<span class="sd">    indicate an unreliable shift.</span>
+<span class="sd">    """</span>
+    <span class="n">fnames</span> <span class="o">=</span> <span class="p">[</span><span class="n">opdir</span> <span class="o">/</span> <span class="n">f</span> <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">dither_dict</span><span class="o">.</span><span class="n">values</span><span class="p">()]</span>
+    <span class="n">pattern</span> <span class="o">=</span> <span class="n">fixed_pattern</span><span class="p">(</span><span class="n">fnames</span><span class="p">)</span> <span class="k">if</span> <span class="n">remove_fixed</span> <span class="k">else</span> <span class="kc">None</span>
+
+    <span class="n">ref_image</span> <span class="o">=</span> <span class="n">opdir</span> <span class="o">/</span> <span class="nb">str</span><span class="p">(</span><span class="n">config</span><span class="p">[</span><span class="s1">'dither'</span><span class="p">]</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'REF_FRAME'</span><span class="p">,</span> <span class="s1">''</span><span class="p">))</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">ref_image</span><span class="o">.</span><span class="n">is_file</span><span class="p">():</span>
+        <span class="n">ref_image</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="n">shift_dict</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="k">for</span> <span class="n">dither</span><span class="p">,</span> <span class="n">fname</span> <span class="ow">in</span> <span class="n">dither_dict</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+        <span class="k">if</span> <span class="n">ref_image</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">ref_image</span> <span class="o">=</span> <span class="n">opdir</span> <span class="o">/</span> <span class="n">fname</span>
+            <span class="n">shift_dict</span><span class="p">[</span><span class="n">dither</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">0.</span><span class="p">,</span> <span class="mf">0.</span><span class="p">])</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">shift</span><span class="p">,</span> <span class="n">err</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">find_shift</span><span class="p">(</span><span class="n">ref_image</span><span class="p">,</span>
+                                       <span class="n">opdir</span> <span class="o">/</span> <span class="n">fname</span><span class="p">,</span>
+                                       <span class="n">config</span><span class="p">,</span>
+                                       <span class="n">badpixelmask</span><span class="o">=</span><span class="n">badpixelmask</span><span class="p">,</span>
+                                       <span class="n">fixedpattern</span><span class="o">=</span><span class="n">pattern</span><span class="p">)</span>
+            <span class="nb">print</span><span class="p">(</span><span class="n">dither</span><span class="p">,</span> <span class="n">shift</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"1-NCC = </span><span class="si">{</span><span class="n">err</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+            <span class="n">shift_dict</span><span class="p">[</span><span class="n">dither</span><span class="p">]</span> <span class="o">=</span> <span class="n">shift</span>
+    <span class="k">return</span> <span class="n">shift_dict</span></div>
+
+
+
+<div class="viewcode-block" id="align_frames">
+<a class="viewcode-back" href="../../toirex.html#toirex.dithering.align_frames">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">align_frames</span><span class="p">(</span><span class="n">dither_dict</span><span class="p">,</span> <span class="n">shift_dict</span><span class="p">,</span> <span class="n">opdir</span><span class="p">,</span> <span class="n">config</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Apply the measured shifts to a set of dithered images.</span>
+
+<span class="sd">    Each image is shifted by its value in ``shift_dict`` with</span>
+<span class="sd">    ``shifting_frame`` and written to a new FITS file named</span>
+<span class="sd">    ``"Shifted_" + filename`` in ``opdir``. The edges that wrapped around</span>
+<span class="sd">    during the shift are then blanked with ``blank_wrapped_edges``.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    dither_dict : dict</span>
+<span class="sd">        Mapping from dither identifier to image filename.</span>
+<span class="sd">    shift_dict : dict</span>
+<span class="sd">        Mapping from dither identifier to the shift ``[y_shift, x_shift]``</span>
+<span class="sd">        to apply, in pixels (integers as returned by ``show_ditherpos``).</span>
+<span class="sd">    opdir : pathlib.Path</span>
+<span class="sd">        Directory containing the input images; the shifted images are</span>
+<span class="sd">        written there too.</span>
+<span class="sd">    config : dict or configparser.ConfigParser</span>
+<span class="sd">        Pipeline configuration giving the flux and variance FITS extensions</span>
+<span class="sd">        in ``config['inputs']['FLUXEXT']`` and</span>
+<span class="sd">        ``config['inputs']['VAREXT']``.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    list of pathlib.Path</span>
+<span class="sd">        Paths of the shifted FITS images, in the order of ``dither_dict``.</span>
+<span class="sd">    """</span>
+    <span class="n">alighed_fnames</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="n">logger</span> <span class="o">=</span> <span class="n">get_logger</span><span class="p">(</span><span class="s2">"dither"</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">dither</span><span class="p">,</span> <span class="n">fname</span> <span class="ow">in</span> <span class="n">dither_dict</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+        <span class="n">opfname</span> <span class="o">=</span> <span class="s2">"Shifted_"</span> <span class="o">+</span> <span class="n">fname</span>
+        <span class="n">opfname</span> <span class="o">=</span> <span class="n">opdir</span> <span class="o">/</span> <span class="n">opfname</span>
+        <span class="n">alighed_fnames</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">opfname</span><span class="p">)</span>
+        <span class="n">shifting_pos</span> <span class="o">=</span> <span class="n">shift_dict</span><span class="p">[</span><span class="n">dither</span><span class="p">]</span>
+
+        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Shifting </span><span class="si">{</span><span class="n">fname</span><span class="si">}</span><span class="s2"> to </span><span class="si">{</span><span class="n">shifting_pos</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+        <span class="n">shifting_frame</span><span class="p">(</span><span class="n">opdir</span> <span class="o">/</span> <span class="n">fname</span><span class="p">,</span>
+                       <span class="n">opfname</span><span class="p">,</span>
+                       <span class="n">shifttoapply</span><span class="o">=</span><span class="n">shifting_pos</span><span class="p">,</span>
+                       <span class="n">fluxext</span><span class="o">=</span><span class="nb">list</span><span class="p">(</span><span class="n">config</span><span class="p">[</span><span class="s1">'inputs'</span><span class="p">][</span><span class="s1">'FLUXEXT'</span><span class="p">]),</span>
+                       <span class="n">varext</span><span class="o">=</span><span class="nb">list</span><span class="p">(</span><span class="n">config</span><span class="p">[</span><span class="s1">'inputs'</span><span class="p">][</span><span class="s1">'VAREXT'</span><span class="p">]))</span>
+
+        <span class="n">blank_wrapped_edges</span><span class="p">(</span><span class="n">opfname</span><span class="p">,</span>
+                            <span class="n">shifting_pos</span><span class="p">,</span>
+                            <span class="nb">list</span><span class="p">(</span><span class="n">config</span><span class="p">[</span><span class="s1">'inputs'</span><span class="p">][</span><span class="s1">'FLUXEXT'</span><span class="p">])</span>
+                            <span class="o">+</span> <span class="nb">list</span><span class="p">(</span><span class="n">config</span><span class="p">[</span><span class="s1">'inputs'</span><span class="p">][</span><span class="s1">'VAREXT'</span><span class="p">]))</span>
+
+        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"saved as </span><span class="si">{</span><span class="n">opfname</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+    <span class="k">return</span> <span class="n">alighed_fnames</span></div>
+
+
+
+<div class="viewcode-block" id="combine_dithers">
+<a class="viewcode-back" href="../../toirex.html#toirex.dithering.combine_dithers">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">combine_dithers</span><span class="p">(</span><span class="n">config</span><span class="p">,</span> <span class="n">datadir</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Align and combine the dithered frames of each group into a single image,</span>
+<span class="sd">    then run the interactive WCS correction.</span>
+
+<span class="sd">    For each observing group, the frames listed in</span>
+<span class="sd">    ``Clean_frame_group&lt;group&gt;_dFull.txt`` are aligned and mean-combined into</span>
+<span class="sd">    ``&lt;prefix&gt;.fits``. A group with a single frame is used directly. If the</span>
+<span class="sd">    combined image already exists, the user may skip the group or go on to</span>
+<span class="sd">    the WCS correction without combining again.</span>
+
+<span class="sd">    The shifts are found interactively with ``select_reference_positions``</span>
+<span class="sd">    when ``config['dither']['AUTODITHER']`` is ``'N'``, and automatically</span>
+<span class="sd">    with ``get_dither_shift_auto`` otherwise, using the bad-pixel mask</span>
+<span class="sd">    selected by ``config['inputs']['BADPIXMASK']`` (see</span>
+<span class="sd">    ``resolve_badpixelmask``). The shifts are then shown for editing with</span>
+<span class="sd">    ``show_ditherpos`` before the frames are shifted and combined.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    config : dict or configparser.ConfigParser</span>
+<span class="sd">        Pipeline configuration containing the input/output directories,</span>
+<span class="sd">        dither-combination settings, and FITS extension information.</span>
+<span class="sd">    datadir : str or pathlib.Path</span>
+<span class="sd">        Subdirectory of the output directory containing the data.</span>
+
+<span class="sd">    Notes</span>
+<span class="sd">    -----</span>
+<span class="sd">    - The final image filename is recorded in</span>
+<span class="sd">      ``Readytoextract_group&lt;group&gt;.txt`` for use by the extraction stage.</span>
+<span class="sd">    - The edited dither positions and shifts are kept in</span>
+<span class="sd">      ``ditherpos_group&lt;group&gt;.txt``.</span>
+<span class="sd">    - The WCS correction (``wcs_correction_subrot``) is interactive and lets</span>
+<span class="sd">      the user review and modify the target list before the solution is</span>
+<span class="sd">      applied.</span>
+<span class="sd">    """</span>
+    <span class="n">logger</span> <span class="o">=</span> <span class="n">get_logger</span><span class="p">(</span><span class="s2">"dither"</span><span class="p">)</span>
+    <span class="n">opdir</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">config</span><span class="p">[</span><span class="s1">'outputs'</span><span class="p">][</span><span class="s1">'OP_DIR'</span><span class="p">])</span> <span class="o">/</span> <span class="n">datadir</span>
+    <span class="n">groups_dithers</span> <span class="o">=</span> <span class="n">get_dithers</span><span class="p">(</span><span class="n">opdir</span><span class="p">,</span> <span class="n">mode</span><span class="o">=</span><span class="s2">"P"</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"-"</span> <span class="o">*</span> <span class="mi">30</span><span class="p">)</span>
+
+    <span class="n">fluxext</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">config</span><span class="p">[</span><span class="s1">'inputs'</span><span class="p">][</span><span class="s1">'FLUXEXT'</span><span class="p">])</span>
+    <span class="n">varext</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">config</span><span class="p">[</span><span class="s1">'inputs'</span><span class="p">][</span><span class="s1">'VAREXT'</span><span class="p">])</span>
+
+    <span class="k">for</span> <span class="n">groups</span> <span class="ow">in</span> <span class="n">groups_dithers</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"Running for group"</span><span class="p">,</span> <span class="n">groups</span><span class="p">)</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Running for group </span><span class="si">{</span><span class="n">groups</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="n">outfileprefix</span> <span class="o">=</span> <span class="n">get_filename</span><span class="p">(</span><span class="n">groups</span><span class="p">,</span> <span class="n">opdir</span><span class="p">)</span>
+        <span class="n">dither_dict</span> <span class="o">=</span> <span class="n">text_to_dict</span><span class="p">(</span>
+            <span class="n">txtfname</span><span class="o">=</span><span class="n">opdir</span> <span class="o">/</span> <span class="sa">f</span><span class="s2">"Clean_frame_group</span><span class="si">{</span><span class="n">groups</span><span class="si">}</span><span class="s2">_dFull.txt"</span>
+        <span class="p">)</span>
+
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">dither_dict</span><span class="p">)</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
+            <span class="nb">print</span><span class="p">(</span><span class="s2">"Single image. Nothing to combine"</span><span class="p">)</span>
+            <span class="n">ditherkey</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">dither_dict</span><span class="o">.</span><span class="n">keys</span><span class="p">())[</span><span class="mi">0</span><span class="p">]</span>
+            <span class="n">outfilename</span> <span class="o">=</span> <span class="n">opdir</span> <span class="o">/</span> <span class="n">dither_dict</span><span class="p">[</span><span class="n">ditherkey</span><span class="p">]</span>
+            <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"One frame. saved as </span><span class="si">{</span><span class="n">outfilename</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">outfilename</span> <span class="o">=</span> <span class="n">opdir</span> <span class="o">/</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">outfileprefix</span><span class="si">}</span><span class="s2">.fits"</span>
+            <span class="nb">print</span><span class="p">(</span><span class="s2">"outfilename"</span><span class="p">,</span> <span class="n">outfilename</span><span class="p">)</span>
+
+            <span class="k">if</span> <span class="n">outfilename</span><span class="o">.</span><span class="n">exists</span><span class="p">():</span>
+                <span class="nb">print</span><span class="p">(</span><span class="n">outfilename</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="s2">"already exists."</span><span class="p">)</span>
+                <span class="n">choice</span> <span class="o">=</span> <span class="nb">input</span><span class="p">(</span><span class="s2">"Continue with WCS correction? (y/n)"</span><span class="p">)</span>
+                <span class="k">if</span> <span class="n">choice</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="o">!=</span> <span class="s2">"y"</span><span class="p">:</span>
+                    <span class="nb">print</span><span class="p">(</span><span class="s2">"Skipping"</span><span class="p">)</span>
+                    <span class="k">continue</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="k">if</span> <span class="n">config</span><span class="p">[</span><span class="s1">'dither'</span><span class="p">][</span><span class="s1">'AUTODITHER'</span><span class="p">]</span> <span class="o">==</span> <span class="s1">'N'</span><span class="p">:</span>
+                    <span class="n">shift_dict</span> <span class="o">=</span> <span class="n">select_reference_positions</span><span class="p">(</span><span class="n">dither_dict</span><span class="p">,</span> <span class="n">opdir</span><span class="p">)</span>
+
+                <span class="k">else</span><span class="p">:</span>
+                    <span class="n">badpixelmask</span> <span class="o">=</span> <span class="n">resolve_badpixelmask</span><span class="p">(</span><span class="n">config</span><span class="p">)</span>
+                    <span class="n">shift_dict</span> <span class="o">=</span> <span class="n">get_dither_shift_auto</span><span class="p">(</span>
+                        <span class="n">dither_dict</span><span class="p">,</span> <span class="n">opdir</span><span class="p">,</span>
+                        <span class="n">config</span><span class="p">,</span>
+                        <span class="n">badpixelmask</span><span class="o">=</span><span class="n">badpixelmask</span><span class="p">)</span>
+
+                <span class="n">dither_txtfname</span> <span class="o">=</span> <span class="n">opdir</span> <span class="o">/</span> <span class="sa">f</span><span class="s2">"ditherpos_group</span><span class="si">{</span><span class="n">groups</span><span class="si">}</span><span class="s2">.txt"</span>
+
+                <span class="n">dither_dict</span><span class="p">,</span> <span class="n">shift_dict</span> <span class="o">=</span> <span class="n">show_ditherpos</span><span class="p">(</span>
+                    <span class="n">dither_dict</span><span class="p">,</span>
+                    <span class="n">shift_dict</span><span class="p">,</span>
+                    <span class="n">dither_txtfname</span><span class="p">,</span>
+                    <span class="n">config</span>
+                <span class="p">)</span>
+
+                <span class="n">aligned_fnames</span> <span class="o">=</span> <span class="n">align_frames</span><span class="p">(</span>
+                    <span class="n">dither_dict</span><span class="p">,</span> <span class="n">shift_dict</span><span class="p">,</span> <span class="n">opdir</span><span class="p">,</span>
+                    <span class="n">config</span><span class="p">)</span>
+
+                <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Aligned combined as </span><span class="si">{</span><span class="n">aligned_fnames</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+                <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Combining aligned frames"</span><span class="p">)</span>
+                <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Saving as </span><span class="si">{</span><span class="n">outfilename</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+                <span class="n">combine_process</span><span class="p">(</span><span class="n">aligned_fnames</span><span class="p">,</span>
+                                <span class="n">outfilename</span><span class="p">,</span>
+                                <span class="n">method</span><span class="o">=</span><span class="s1">'mean'</span><span class="p">,</span>
+                                <span class="n">fluxext</span><span class="o">=</span><span class="n">fluxext</span><span class="p">,</span>
+                                <span class="n">varext</span><span class="o">=</span><span class="n">varext</span>
+                                <span class="p">)</span>
+
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"Running WCS correction"</span><span class="p">)</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"WCS correction"</span><span class="p">)</span>
+        <span class="n">wcs_correction_subrot</span><span class="p">(</span><span class="n">outfilename</span><span class="p">,</span>
+                              <span class="n">opdir</span><span class="p">,</span>
+                              <span class="n">config</span><span class="p">)</span>
+
+        <span class="n">finalframes_fname</span> <span class="o">=</span> <span class="n">opdir</span> <span class="o">/</span> <span class="sa">f</span><span class="s2">"Readytoextract_group</span><span class="si">{</span><span class="n">groups</span><span class="si">}</span><span class="s2">.txt"</span>
+        <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">finalframes_fname</span><span class="p">,</span> <span class="s2">"w"</span><span class="p">)</span> <span class="k">as</span> <span class="n">finalframes</span><span class="p">:</span>
+            <span class="n">finalframes</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">outfilename</span><span class="o">.</span><span class="n">name</span><span class="p">)</span></div>
+
+
+<span class="c1"># End</span>
+</pre></div>
+
+            <div class="clearer"></div>
+          </div>
+        </div>
+      </div>
+      <div class="sphinxsidebar" role="navigation" aria-label="Main">
+        <div class="sphinxsidebarwrapper">
+            <p class="logo"><a href="../../index.html">
+              <img class="logo" src="../../_static/toirex_logo.png" alt="Logo of TOIREx"/>
+            </a></p>
+<search id="searchbox" style="display: none" role="search">
+  <h3 id="searchlabel">Quick search</h3>
+    <div class="searchformwrapper">
+    <form class="search" action="../../search.html" method="get">
+      <input type="text" name="q" aria-labelledby="searchlabel" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"/>
+      <input type="submit" value="Go" />
+    </form>
+    </div>
+</search>
+<script>document.getElementById('searchbox').style.display = "block"</script>
+        </div>
+      </div>
+      <div class="clearer"></div>
+    </div>
+    <div class="related" role="navigation" aria-label="Related">
+      <h3>Navigation</h3>
+      <ul>
+        <li class="right" style="margin-right: 10px">
+          <a href="../../genindex.html" title="General Index"
+             >index</a></li>
+        <li class="right" >
+          <a href="../../py-modindex.html" title="Python Module Index"
+             >modules</a> |</li>
+        <li class="nav-item nav-item-0"><a href="../../index.html">TOIREx  documentation</a> &#187;</li>
+          <li class="nav-item nav-item-1"><a href="../index.html" >Module code</a> &#187;</li>
+        <li class="nav-item nav-item-this"><a href="">toirex.dithering</a></li> 
+      </ul>
+    </div>
+    <div class="footer" role="contentinfo">
+    &#169; Copyright 2025, Varghese Reji.
+      Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.0.4.
+    </div>
+  </body>
+</html>

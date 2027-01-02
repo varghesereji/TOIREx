@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+
+<html lang="en" data-content_root="./">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Standalone Tools &#8212; TOIREx  documentation</title>
+    <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="_static/nature.css?v=279e0f84" />
+    <script src="_static/documentation_options.js?v=5929fcd5"></script>
+    <script src="_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="Module Flowchart" href="flowchart.html" />
+    <link rel="prev" title="Executing TOIREx" href="running.html" /> 
+  </head><body>
+    <div class="related" role="navigation" aria-label="Related">
+      <h3>Navigation</h3>
+      <ul>
+        <li class="right" style="margin-right: 10px">
+          <a href="genindex.html" title="General Index"
+             accesskey="I">index</a></li>
+        <li class="right" >
+          <a href="py-modindex.html" title="Python Module Index"
+             >modules</a> |</li>
+        <li class="right" >
+          <a href="flowchart.html" title="Module Flowchart"
+             accesskey="N">next</a> |</li>
+        <li class="right" >
+          <a href="running.html" title="Executing TOIREx"
+             accesskey="P">previous</a> |</li>
+        <li class="nav-item nav-item-0"><a href="index.html">TOIREx  documentation</a> &#187;</li>
+        <li class="nav-item nav-item-this"><a href="">Standalone Tools</a></li> 
+      </ul>
+    </div>  
+
+    <div class="document">
+      <div class="documentwrapper">
+        <div class="bodywrapper">
+          <div class="body" role="main">
+            
+  <section id="standalone-tools">
+<h1>Standalone Tools<a class="headerlink" href="#standalone-tools" title="Link to this heading">¶</a></h1>
+<p>TOIREx provides two commands that work without running any pipeline task:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">toview</span></code> displays FITS images and spectra.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">tophot</span></code> performs photometry on a single frame.</p></li>
+</ul>
+<p>Add <code class="docutils literal notranslate"><span class="pre">--help</span></code> to either command to list its options. To run the full reduction
+pipeline, see <a class="reference internal" href="running.html"><span class="doc">Executing TOIREx</span></a>.</p>
+<section id="viewing-images-and-spectra-toview">
+<span id="toview"></span><h2>Viewing images and spectra: <code class="docutils literal notranslate"><span class="pre">toview</span></code><a class="headerlink" href="#viewing-images-and-spectra-toview" title="Link to this heading">¶</a></h2>
+<p>Use <code class="docutils literal notranslate"><span class="pre">toview</span></code> to display a FITS file. No configuration file is needed.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>toview<span class="w"> </span>image.fits
+</pre></div>
+</div>
+<p>The window has controls for the display range, stretch and colormap. Click two
+points on the image to plot the counts along the line between them, with a
+Gaussian fit and its FWHM.</p>
+<figure class="align-center" id="id1">
+<a class="reference internal image-reference" href="_images/linecut_plot_toview.png"><img alt="The toview window showing a FITS image" src="_images/linecut_plot_toview.png" style="width: 80%;" />
+</a>
+<figcaption>
+<p><span class="caption-text">The <code class="docutils literal notranslate"><span class="pre">toview</span></code> window with the display controls, and line cut plot.</span><a class="headerlink" href="#id1" title="Link to this image">¶</a></p>
+</figcaption>
+</figure>
+<p>To browse several files in one window, give all the names. Press <code class="docutils literal notranslate"><span class="pre">n</span></code> for the
+next file and <code class="docutils literal notranslate"><span class="pre">b</span></code> for the previous one.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>toview<span class="w"> </span>image1.fits<span class="w"> </span>image2.fits<span class="w"> </span>image3.fits
+</pre></div>
+</div>
+<p>To examine the radial profile of a source, use the aperture mode:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>toview<span class="w"> </span>image.fits<span class="w"> </span>--aperture<span class="w"> </span>aperture
+</pre></div>
+</div>
+<figure class="align-center" id="id2">
+<a class="reference internal image-reference" href="_images/apertureplot_toview.png"><img alt="The toview window showing a FITS image" src="_images/apertureplot_toview.png" style="width: 80%;" />
+</a>
+<figcaption>
+<p><span class="caption-text">The <code class="docutils literal notranslate"><span class="pre">toview</span></code> window in aperture mode with the display controls, and aperture profile plots.</span><a class="headerlink" href="#id2" title="Link to this image">¶</a></p>
+</figcaption>
+</figure>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 25.0%" />
+<col style="width: 75.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Control</p></th>
+<th class="head"><p>Action</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Ctrl + click</p></td>
+<td><p>Select a source</p></td>
+</tr>
+<tr class="row-odd"><td><p>Shift + click</p></td>
+<td><p>Remove the nearest selected source</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">a</span></code></p></td>
+<td><p>Plot the radial profile of the last selected source</p></td>
+</tr>
+</tbody>
+</table>
+<p>The mouse controls do not work while the zoom or pan tool of the window is
+active.</p>
+<p>To plot a spectrum, give the extension containing the wavelength with
+<code class="docutils literal notranslate"><span class="pre">--xext</span></code>:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>toview<span class="w"> </span>spectrum.fits<span class="w"> </span>--ext<span class="w"> </span><span class="m">0</span><span class="w"> </span>--xext<span class="w"> </span><span class="m">1</span>
+</pre></div>
+</div>
+<p>In the wavelength-calibrated files written by TOIREx, the wavelength is in the
+extension named <code class="docutils literal notranslate"><span class="pre">Wavelength</span></code>. Run <code class="docutils literal notranslate"><span class="pre">fitsinfo</span> <span class="pre">spectrum.fits</span></code> to find its
+number.</p>
+<table class="docutils align-default" id="id3">
+<caption><span class="caption-text">Options of <code class="docutils literal notranslate"><span class="pre">toview</span></code></span><a class="headerlink" href="#id3" title="Link to this table">¶</a></caption>
+<colgroup>
+<col style="width: 25.0%" />
+<col style="width: 60.0%" />
+<col style="width: 15.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Option</p></th>
+<th class="head"><p>Description</p></th>
+<th class="head"><p>Default</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">--ext</span></code></p></td>
+<td><p>Extension to display</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">0</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">--xext</span></code></p></td>
+<td><p>Extension to use as the x axis. If not given, the file is displayed as
+an image. Enter “pix” to plot the spectra in pixel unit.</p></td>
+<td><p>None</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">--aperture</span></code></p></td>
+<td><p>Mouse mode for images: <code class="docutils literal notranslate"><span class="pre">drawline</span></code> or <code class="docutils literal notranslate"><span class="pre">aperture</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">drawline</span></code></p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="photometry-on-a-single-frame-tophot">
+<span id="tophot"></span><h2>Photometry on a single frame: <code class="docutils literal notranslate"><span class="pre">tophot</span></code><a class="headerlink" href="#photometry-on-a-single-frame-tophot" title="Link to this heading">¶</a></h2>
+<p>Use <code class="docutils literal notranslate"><span class="pre">tophot</span></code> to perform aperture or PSF photometry directly on a reduced
+frame:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>tophot<span class="w"> </span>&lt;frame&gt;<span class="w"> </span>&lt;config<span class="w"> </span>file<span class="w"> </span>name&gt;<span class="w"> </span>&lt;output<span class="w"> </span>file&gt;
+</pre></div>
+</div>
+<p>For example</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>tophot<span class="w"> </span>image.fits<span class="w"> </span>TOIREX_config.config<span class="w"> </span>image_phot.fits<span class="w"> </span>--var<span class="w"> </span><span class="m">1</span>
+</pre></div>
+</div>
+<p>The configuration file is the same one used by the pipeline (see
+<a class="reference internal" href="setup.html"><span class="doc">Configuration and Setup</span></a>). The main settings
+in its <code class="docutils literal notranslate"><span class="pre">[photometry]</span></code> section are:</p>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 30.0%" />
+<col style="width: 70.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Use</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">METHOD</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">Aperture</span></code> or <code class="docutils literal notranslate"><span class="pre">PSF</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">FINDSOURCE</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">AUTO</span></code> to detect sources, <code class="docutils literal notranslate"><span class="pre">MANUAL</span></code> to select them on the image</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">EDITSOURCE</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">YES</span></code> to check and edit the detected sources</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">FWHM</span></code>, <code class="docutils literal notranslate"><span class="pre">THRESHOLD</span></code></p></td>
+<td><p>Source detection settings</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">RADIUS</span></code>, <code class="docutils literal notranslate"><span class="pre">BKGWINDOWS</span></code></p></td>
+<td><p>Aperture radius and background annulus, in pixels</p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Selecting sources.</strong> With <code class="docutils literal notranslate"><span class="pre">FINDSOURCE</span> <span class="pre">=</span> <span class="pre">MANUAL</span></code> or <code class="docutils literal notranslate"><span class="pre">EDITSOURCE</span> <span class="pre">=</span> <span class="pre">YES</span></code>,
+the image opens in a window. Use Ctrl + click to add a source and Shift + click
+to remove one, then close the window to start the photometry. At least one
+source must be selected. The positions are saved in the file named by
+<code class="docutils literal notranslate"><span class="pre">SOURCELIST</span></code>, in the same directory as the frame. With
+<code class="docutils literal notranslate"><span class="pre">FINDSOURCE</span> <span class="pre">=</span> <span class="pre">MANUAL</span></code>, they are loaded again the next time.</p>
+<table class="docutils align-default" id="id4">
+<caption><span class="caption-text">Options of <code class="docutils literal notranslate"><span class="pre">tophot</span></code></span><a class="headerlink" href="#id4" title="Link to this table">¶</a></caption>
+<colgroup>
+<col style="width: 20.0%" />
+<col style="width: 60.0%" />
+<col style="width: 20.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Option</p></th>
+<th class="head"><p>Description</p></th>
+<th class="head"><p>Default</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">--flux</span></code></p></td>
+<td><p>Extension containing the image. This is used instead of <code class="docutils literal notranslate"><span class="pre">FLUXEXT</span></code> in
+the configuration file.</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">0</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">--var</span></code></p></td>
+<td><p>Extension containing the variance</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">VAREXT</span></code> in the configuration file</p></td>
+</tr>
+</tbody>
+</table>
+<p>If the frame has no variance extension, set <code class="docutils literal notranslate"><span class="pre">VAREXT</span> <span class="pre">=</span> <span class="pre">None</span></code> in the
+configuration file. The flux array is then used as the variance.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>Sources are always detected and displayed using extension 0, whatever the
+value of <code class="docutils literal notranslate"><span class="pre">--flux</span></code>. The image should therefore be in extension 0.</p>
+</div>
+<p><strong>Output.</strong> For the example above, the following files are written:</p>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 35.0%" />
+<col style="width: 65.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>File</p></th>
+<th class="head"><p>Contents</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">image_phot.fits</span></code></p></td>
+<td><p>Photometry table, in the <code class="docutils literal notranslate"><span class="pre">PHOTOMETRY</span></code> extension</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">image_phot.wcs.fits</span></code></p></td>
+<td><p>The same table with RA and Dec. Written only if the frame has a WCS.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">Photometry_plots/</span></code></p></td>
+<td><p>Plots of the selected sources and, for PSF photometry, the residuals.
+Created in the directory of the frame.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">tophot.log</span></code></p></td>
+<td><p>Log file, in the directory of the output file</p></td>
+</tr>
+</tbody>
+</table>
+<p>The table contains the position, flux and signal-to-noise ratio (<code class="docutils literal notranslate"><span class="pre">snr</span></code>) of
+each source. The net flux is in <code class="docutils literal notranslate"><span class="pre">flux_net</span></code> for aperture photometry and
+<code class="docutils literal notranslate"><span class="pre">flux_fit</span></code> for PSF photometry. If <code class="docutils literal notranslate"><span class="pre">SAVE_MAGNITUDE</span> <span class="pre">=</span> <span class="pre">Y</span></code>, the instrumental
+magnitude and its uncertainty are added as <code class="docutils literal notranslate"><span class="pre">mag</span></code> and <code class="docutils literal notranslate"><span class="pre">mag_err</span></code>.</p>
+<p>An existing output file with the same name is overwritten.</p>
+</section>
+</section>
+
+
+            <div class="clearer"></div>
+          </div>
+        </div>
+      </div>
+      <div class="sphinxsidebar" role="navigation" aria-label="Main">
+        <div class="sphinxsidebarwrapper">
+            <p class="logo"><a href="index.html">
+              <img class="logo" src="_static/toirex_logo.png" alt="Logo of TOIREx"/>
+            </a></p>
+  <div>
+    <h3><a href="index.html">Table of Contents</a></h3>
+    <ul>
+<li><a class="reference internal" href="#">Standalone Tools</a><ul>
+<li><a class="reference internal" href="#viewing-images-and-spectra-toview">Viewing images and spectra: <code class="docutils literal notranslate"><span class="pre">toview</span></code></a></li>
+<li><a class="reference internal" href="#photometry-on-a-single-frame-tophot">Photometry on a single frame: <code class="docutils literal notranslate"><span class="pre">tophot</span></code></a></li>
+</ul>
+</li>
+</ul>
+
+  </div>
+  <div>
+    <h4>Previous topic</h4>
+    <p class="topless"><a href="running.html"
+                          title="previous chapter">Executing TOIREx</a></p>
+  </div>
+  <div>
+    <h4>Next topic</h4>
+    <p class="topless"><a href="flowchart.html"
+                          title="next chapter">Module Flowchart</a></p>
+  </div>
+  <div role="note" aria-label="source link">
+    <h3>This Page</h3>
+    <ul class="this-page-menu">
+      <li><a href="_sources/standalone.rst.txt"
+            rel="nofollow">Show Source</a></li>
+    </ul>
+   </div>
+<search id="searchbox" style="display: none" role="search">
+  <h3 id="searchlabel">Quick search</h3>
+    <div class="searchformwrapper">
+    <form class="search" action="search.html" method="get">
+      <input type="text" name="q" aria-labelledby="searchlabel" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"/>
+      <input type="submit" value="Go" />
+    </form>
+    </div>
+</search>
+<script>document.getElementById('searchbox').style.display = "block"</script>
+        </div>
+      </div>
+      <div class="clearer"></div>
+    </div>
+    <div class="related" role="navigation" aria-label="Related">
+      <h3>Navigation</h3>
+      <ul>
+        <li class="right" style="margin-right: 10px">
+          <a href="genindex.html" title="General Index"
+             >index</a></li>
+        <li class="right" >
+          <a href="py-modindex.html" title="Python Module Index"
+             >modules</a> |</li>
+        <li class="right" >
+          <a href="flowchart.html" title="Module Flowchart"
+             >next</a> |</li>
+        <li class="right" >
+          <a href="running.html" title="Executing TOIREx"
+             >previous</a> |</li>
+        <li class="nav-item nav-item-0"><a href="index.html">TOIREx  documentation</a> &#187;</li>
+        <li class="nav-item nav-item-this"><a href="">Standalone Tools</a></li> 
+      </ul>
+    </div>
+    <div class="footer" role="contentinfo">
+    &#169; Copyright 2025, Varghese Reji.
+      Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.0.4.
+    </div>
+  </body>
+</html>

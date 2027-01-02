@@ -1,0 +1,1978 @@
+<!DOCTYPE html>
+
+<html lang="en" data-content_root="../../">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>toirex.photometry &#8212; TOIREx  documentation</title>
+    <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../../_static/nature.css?v=279e0f84" />
+    <script src="../../_static/documentation_options.js?v=5929fcd5"></script>
+    <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script type="module">import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.12.1/dist/mermaid.esm.min.mjs";
+
+
+
+
+
+const initStyles = () => {
+    const defaultStyle = document.createElement('style');
+    defaultStyle.textContent = "pre.mermaid {\n    /* Same as .mermaid-container > pre */\n    display: block;\n    width: 100%;\n}\n\npre.mermaid > svg {\n    /* Same as .mermaid-container > pre > svg */\n    height: 500px;\n    width: 100%;\n    max-width: 100% !important;\n}";
+    document.head.appendChild(defaultStyle);
+
+    const fullscreenStyle = document.createElement('style');
+    fullscreenStyle.textContent = ".mermaid-container {\n    position: relative;\n    display: flex;\n    flex-direction: row;\n    width: 100%;\n}\n\n.mermaid-container > pre {\n    display: block;\n    width: 100%;\n}\n\n.mermaid-container > pre > svg {\n    height: 500px;\n    width: 100%;\n    max-width: 100% !important;\n}\n\n.mermaid-fullscreen-btn {\n    position: absolute;\n    width: 28px;\n    height: 28px;\n    background: rgba(255, 255, 255, 0.95);\n    border: 1px solid rgba(0, 0, 0, 0.3);\n    border-radius: 4px;\n    cursor: pointer;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n    transition: all 0.2s;\n    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);\n    font-size: 14px;\n    line-height: 1;\n    padding: 0;\n    color: #333;\n}\n\n.mermaid-fullscreen-btn:hover {\n    opacity: 100% !important;\n    background: rgba(255, 255, 255, 1);\n    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);\n    transform: scale(1.1);\n}\n\n.mermaid-fullscreen-btn.dark-theme {\n    background: rgba(50, 50, 50, 0.95);\n    border: 1px solid rgba(255, 255, 255, 0.3);\n    color: #e0e0e0;\n}\n\n.mermaid-fullscreen-btn.dark-theme:hover {\n    background: rgba(60, 60, 60, 1);\n    box-shadow: 0 3px 10px rgba(255, 255, 255, 0.2);\n}\n\n.mermaid-fullscreen-modal {\n    display: none;\n    position: fixed !important;\n    top: 0 !important;\n    left: 0 !important;\n    width: 95vw;\n    height: 100vh;\n    background: rgba(255, 255, 255, 0.98);\n    z-index: 9999;\n    padding: 20px;\n    overflow: auto;\n}\n\n.mermaid-fullscreen-modal.dark-theme {\n    background: rgba(0, 0, 0, 0.98);\n}\n\n.mermaid-fullscreen-modal.active {\n    display: flex;\n    align-items: center;\n    justify-content: center;\n}\n\n.mermaid-container-fullscreen {\n    position: relative;\n    width: 95vw;\n    height: 90vh;\n    max-width: 95vw;\n    max-height: 90vh;\n    background: white;\n    border-radius: 8px;\n    padding: 20px;\n    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);\n    overflow: auto;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n}\n\n.mermaid-container-fullscreen.dark-theme {\n    background: #1a1a1a;\n    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.8);\n}\n\n.mermaid-container-fullscreen pre.mermaid {\n    width: 100%;\n    height: 100%;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n}\n\n.mermaid-container-fullscreen .mermaid svg {\n    height: 100% !important;\n    width: 100% !important;\n    cursor: grab;\n}\n\n.mermaid-fullscreen-close {\n    position: fixed !important;\n    top: 20px !important;\n    right: 20px !important;\n    width: 40px;\n    height: 40px;\n    background: rgba(255, 255, 255, 0.95);\n    border: 1px solid rgba(0, 0, 0, 0.2);\n    border-radius: 50%;\n    cursor: pointer;\n    z-index: 10000;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);\n    transition: all 0.2s;\n    font-size: 24px;\n    line-height: 1;\n    color: #333;\n}\n\n.mermaid-fullscreen-close:hover {\n    background: white;\n    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);\n    transform: scale(1.1);\n}\n\n.mermaid-fullscreen-close.dark-theme {\n    background: rgba(50, 50, 50, 0.95);\n    border: 1px solid rgba(255, 255, 255, 0.2);\n    color: #e0e0e0;\n}\n\n.mermaid-fullscreen-close.dark-theme:hover {\n    background: rgba(60, 60, 60, 1);\n    box-shadow: 0 6px 16px rgba(255, 255, 255, 0.2);\n}\n\n.mermaid-fullscreen-modal .mermaid-fullscreen-btn {\n    display: none !important;\n}";
+    document.head.appendChild(fullscreenStyle);
+}
+
+// Detect if page has dark background
+const isDarkTheme = () => {
+    // We use a set of heuristics:
+    // 1. Check for common dark mode classes or attributes
+    // 2. Check computed background color brightness
+    if (document.documentElement.classList.contains('dark') ||
+        document.documentElement.getAttribute('data-theme') === 'dark' ||
+        document.body.classList.contains('dark') ||
+        document.body.getAttribute('data-theme') === 'dark') {
+        // console.log("Dark theme detected via class/attribute");
+        return true;
+    }
+    if (document.documentElement.classList.contains('light') ||
+        document.documentElement.getAttribute('data-theme') === 'light' ||
+        document.body.classList.contains('light') ||
+        document.body.getAttribute('data-theme') === 'light') {
+        // console.log("Light theme detected via class/attribute");
+        return false;
+    }
+    if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        // console.log("Dark theme detected via prefers-color-scheme");
+        return true;
+    }
+    const bgColor = window.getComputedStyle(document.body).backgroundColor;
+    const match = bgColor.match(/rgb\((\d+),\s*(\d+),\s*(\d+)/);
+    if (match) {
+        const r = parseInt(match[1]);
+        const g = parseInt(match[2]);
+        const b = parseInt(match[3]);
+        const brightness = (r * 299 + g * 587 + b * 114) / 1000;
+        // console.log("Background color brightness:", brightness);
+        return brightness < 128;
+    }
+    // console.log("No dark or light theme detected, defaulting to light theme");
+    return false;
+};
+
+let darkTheme = isDarkTheme();
+let modal = null;
+let modalContent = null;
+let previousScrollOffset = [window.scrollX, window.scrollY];
+let _lazyObserver = null;
+let _renderQueue = Promise.resolve();
+let closeModal = () => {};
+
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && modal?.classList.contains('active')) {
+        closeModal();
+    }
+});
+
+// Apply d3 zoom to each SVG. Idempotent: an SVG already wrapped is skipped,
+// so this is safe to call both for the initial batch and for diagrams that
+// render lazily once they become visible.
+const addZoomToSvgs = (svgs) => {
+    svgs.each(function() {
+        if (this.getAttribute('data-zoom-applied') === 'true') return;
+        var svg = d3.select(this);
+        svg.html("<g class='wrapper'>" + svg.html() + "</g>");
+        var inner = svg.select("g");
+        var zoom = d3.zoom().on("zoom", function(event) {
+            inner.attr("transform", event.transform);
+        });
+        svg.call(zoom);
+        this.setAttribute('data-zoom-applied', 'true');
+    });
+};
+
+const runMermaid = async (rerun) => {
+    console.log("Running mermaid diagrams, rerun =", rerun);
+    // clear all existing mermaid charts
+    let all_mermaids = document.querySelectorAll(".mermaid");
+
+    if (rerun) {
+        // Disconnect any previous lazy rendering observer
+        if (_lazyObserver) {
+            _lazyObserver.disconnect();
+            _lazyObserver = null;
+        }
+
+        all_mermaids.forEach((el) => {
+            el.removeAttribute('data-mermaid-deferred');
+            el.removeAttribute('data-mermaid-render-failed');
+            if(!el.hasAttribute("data-original-code")) {
+                // store original code
+                // console.log(`Storing original code for first run: `, el.innerHTML);
+                el.setAttribute('data-original-code', el.innerHTML);
+            }
+            if(el.getAttribute("data-processed") === "true") {
+                // remove and restore original
+                el.removeAttribute("data-processed");
+                // console.log(`Restoring original code for re-run: `, el.getAttribute('data-original-code'));
+                el.innerHTML = el.getAttribute('data-original-code');
+            } else {
+                // store original code
+                // console.log(`Storing original code for re-run: `, el.innerHTML);
+                el.setAttribute('data-original-code', el.innerHTML);
+            }
+        });
+
+        // Separate visible and hidden elements. Mermaid's layout engine measures
+        // text dimensions via the DOM, which fails for elements hidden by a parent
+        // (e.g., Reveal.js non-active slides, sphinx-design unopened tabs),
+        // producing broken SVGs. Render visible elements now, defer hidden ones.
+        const visible = [];
+        const hidden = [];
+        all_mermaids.forEach((el) => {
+            // offsetParent is null for display:none ancestors.
+            // getClientRects().length > 0 catches position:fixed elements
+            // (which also have null offsetParent but are still visible).
+            if (el.offsetParent !== null || el.getClientRects().length > 0) {
+                visible.push(el);
+            } else {
+                hidden.push(el);
+                el.setAttribute('data-mermaid-deferred', 'true');
+            }
+        });
+
+        if (visible.length > 0) {
+            try {
+                await mermaid.run({ nodes: visible });
+            } catch (e) {
+                console.error("Mermaid rendering failed:", e);
+            }
+        }
+
+        // Lazily render hidden elements when they become visible.
+        // Uses a promise chain (_renderQueue) to serialize rendering,
+        // since IntersectionObserver may report multiple entries at once
+        // and mermaid.run() is not safe to call concurrently.
+        if (hidden.length > 0) {
+            if (typeof IntersectionObserver === 'undefined') {
+                console.warn("IntersectionObserver not available; hidden mermaid diagrams will not render.");
+            } else {
+                _renderQueue = Promise.resolve();
+                _lazyObserver = new IntersectionObserver((entries) => {
+                    for (const entry of entries) {
+                        if (entry.isIntersecting && entry.target.getAttribute("data-processed") !== "true") {
+                            _lazyObserver.unobserve(entry.target);
+                            const el = entry.target;
+                            _renderQueue = _renderQueue.then(async () => {
+                                try {
+                                    await mermaid.run({ nodes: [el] });
+                                    el.removeAttribute('data-mermaid-deferred');
+                                    // Apply zoom to the now-rendered diagram, matching
+                                    // the decoration visible diagrams receive.
+                                    if (false) {
+                                        addZoomToSvgs(d3.selectAll("").select(function() {
+                                            return this.querySelector("svg");
+                                        }));
+                                    }
+                                } catch (e) {
+                                    console.error("Mermaid deferred rendering failed:", e);
+                                    el.removeAttribute('data-mermaid-deferred');
+                                    el.setAttribute('data-mermaid-render-failed', 'true');
+                                }
+                            });
+                        }
+                    }
+                });
+                hidden.forEach((el) => _lazyObserver.observe(el));
+            }
+        }
+    }
+
+    all_mermaids = document.querySelectorAll(".mermaid");
+    // Exclude deferred (hidden) and render-failed elements from completion checks
+    const mermaids_active = document.querySelectorAll(".mermaid:not([data-mermaid-deferred]):not([data-mermaid-render-failed])");
+    const mermaids_processed = document.querySelectorAll(".mermaid:not([data-mermaid-deferred]):not([data-mermaid-render-failed])[data-processed='true']");
+
+    if (false) {
+        const mermaids_to_add_zoom = 0 === -1 ? mermaids_active.length : 0;
+        if(mermaids_to_add_zoom > 0) {
+            var svgs = d3.selectAll("").select(function() {
+                return this.querySelector("svg");
+            });
+            // Wait until every active (visible) diagram has rendered. Deferred
+            // diagrams are excluded, so a fixed d3_node_count that counts a
+            // hidden diagram no longer loops forever waiting for its SVG.
+            if(mermaids_active.length !== mermaids_processed.length) {
+                setTimeout(() => runMermaid(false), 200);
+                return;
+            }
+            addZoomToSvgs(svgs);
+        }
+    } else if(mermaids_active.length !== mermaids_processed.length) {
+        // Wait for mermaid to process all diagrams
+        setTimeout(() => runMermaid(false), 200);
+        return;
+    }
+
+    // Stop here if not adding fullscreen capability
+    if (!true) return;
+
+    if (modal !== null ) {
+        // Destroy existing modal
+        modal.remove();
+        modal = null;
+        modalContent = null;
+    }
+
+    modal = document.createElement('div');
+    modal.className = 'mermaid-fullscreen-modal' + (darkTheme ? ' dark-theme' : '');
+    modal.setAttribute('role', 'dialog');
+    modal.setAttribute('aria-modal', 'true');
+    modal.setAttribute('aria-label', 'Fullscreen diagram viewer');
+    modal.innerHTML = `
+        <button class="mermaid-fullscreen-close${darkTheme ? ' dark-theme' : ''}" aria-label="Close fullscreen">✕</button>
+        <div class="mermaid-container-fullscreen${darkTheme ? ' dark-theme' : ''}"></div>
+    `;
+    document.body.appendChild(modal);
+
+    modalContent = modal.querySelector('.mermaid-container-fullscreen');
+    const closeBtn = modal.querySelector('.mermaid-fullscreen-close');
+
+    closeModal = () => {
+        modal.classList.remove('active');
+        modalContent.innerHTML = '';
+        document.body.style.overflow = ''
+        window.scrollTo({left: previousScrollOffset[0], top: previousScrollOffset[1], behavior: 'instant'});
+    };
+
+    closeBtn.addEventListener('click', closeModal);
+    modal.addEventListener('click', (e) => {
+        if (e.target === modal) closeModal();
+    });
+    document.querySelectorAll('.mermaid').forEach((mermaidDiv) => {
+        if (mermaidDiv.parentNode.classList.contains('mermaid-container') ||
+            mermaidDiv.closest('.mermaid-fullscreen-modal')) {
+            // Already processed, adjust button class if needed
+            const existingBtn = mermaidDiv.parentNode.querySelector('.mermaid-fullscreen-btn');
+            if (existingBtn) {
+                existingBtn.className = 'mermaid-fullscreen-btn' + (darkTheme ? ' dark-theme' : '');
+            }
+            return;
+        }
+
+        const container = document.createElement('div');
+        container.className = 'mermaid-container';
+        mermaidDiv.parentNode.insertBefore(container, mermaidDiv);
+        container.appendChild(mermaidDiv);
+
+        const fullscreenBtn = document.createElement('button');
+        fullscreenBtn.className = 'mermaid-fullscreen-btn' + (darkTheme ? ' dark-theme' : '');
+        fullscreenBtn.setAttribute('aria-label', 'View diagram in fullscreen');
+        fullscreenBtn.textContent = "\u26f6";
+        fullscreenBtn.style.opacity = "50%";
+
+        // Calculate dynamic position based on diagram's margin and padding
+        const diagramStyle = window.getComputedStyle(mermaidDiv);
+        const marginTop = parseFloat(diagramStyle.marginTop) || 0;
+        const marginRight = parseFloat(diagramStyle.marginRight) || 0;
+        const paddingTop = parseFloat(diagramStyle.paddingTop) || 0;
+        const paddingRight = parseFloat(diagramStyle.paddingRight) || 0;
+        fullscreenBtn.style.top = `${marginTop + paddingTop + 4}px`;
+        fullscreenBtn.style.right = `${marginRight + paddingRight + 4}px`;
+
+        fullscreenBtn.addEventListener('click', () => {
+            previousScrollOffset = [window.scrollX, window.scrollY];
+            const clone = mermaidDiv.cloneNode(true);
+            modalContent.innerHTML = '';
+            modalContent.appendChild(clone);
+
+            const svg = clone.querySelector('svg');
+            if (svg) {
+                svg.removeAttribute('width');
+                svg.removeAttribute('height');
+                svg.style.width = '100%';
+                svg.style.height = 'auto';
+                svg.style.maxWidth = '100%';
+                svg.style.display = 'block';
+
+                if (false) {
+                    setTimeout(() => {
+                        const g = svg.querySelector('g');
+                        if (g) {
+                            var svgD3 = d3.select(svg);
+                            svgD3.html("<g class='wrapper'>" + svgD3.html() + "</g>");
+                            var inner = svgD3.select("g");
+                            var zoom = d3.zoom().on("zoom", function(event) {
+                                inner.attr("transform", event.transform);
+                            });
+                            svgD3.call(zoom);
+                        }
+                    }, 100);
+                }
+            }
+
+            modal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        });
+        container.appendChild(fullscreenBtn);
+    });
+};
+
+
+
+const load = async () => {
+    initStyles();
+
+
+    await runMermaid(true);
+
+    const reRunIfThemeChanges = async () => {
+        const newDarkTheme = isDarkTheme();
+        if (newDarkTheme !== darkTheme) {
+            darkTheme = newDarkTheme;
+            console.log("Theme change detected, re-running mermaid with", darkTheme ? "dark" : "default", "theme");
+            await mermaid.initialize(
+                {...{"startOnLoad": false},
+                ...{ darkMode: darkTheme, theme: darkTheme ? "dark" : "default" },
+                }
+            );
+            await runMermaid(true);
+        }
+    };
+
+    // Update theme classes when theme changes
+    const themeObserver = new MutationObserver(reRunIfThemeChanges);
+    themeObserver.observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ['class', 'style', 'data-theme']
+    });
+    themeObserver.observe(document.body, {
+        attributes: true,
+        attributeFilter: ['class', 'style', 'data-theme']
+    });
+};
+
+
+
+
+
+console.log("Initializing mermaid with", darkTheme ? "dark" : "default", "theme");
+mermaid.initialize(
+    {...{"startOnLoad": false},
+    ...{ darkMode: darkTheme, theme: darkTheme ? "dark" : "default" },
+    }
+);
+
+window.addEventListener("load", load);
+window.runMermaid = runMermaid;</script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" /> 
+  </head><body>
+    <div class="related" role="navigation" aria-label="Related">
+      <h3>Navigation</h3>
+      <ul>
+        <li class="right" style="margin-right: 10px">
+          <a href="../../genindex.html" title="General Index"
+             accesskey="I">index</a></li>
+        <li class="right" >
+          <a href="../../py-modindex.html" title="Python Module Index"
+             >modules</a> |</li>
+        <li class="nav-item nav-item-0"><a href="../../index.html">TOIREx  documentation</a> &#187;</li>
+          <li class="nav-item nav-item-1"><a href="../index.html" accesskey="U">Module code</a> &#187;</li>
+        <li class="nav-item nav-item-this"><a href="">toirex.photometry</a></li> 
+      </ul>
+    </div>  
+
+    <div class="document">
+      <div class="documentwrapper">
+        <div class="bodywrapper">
+          <div class="body" role="main">
+            
+  <h1>Source code for toirex.photometry</h1><div class="highlight"><pre>
+<span></span><span class="ch">#!/usr/bin/env python3</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">argparse</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">ast</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">warnings</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">astropy.io</span><span class="w"> </span><span class="kn">import</span> <span class="n">fits</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">astropy.table</span><span class="w"> </span><span class="kn">import</span> <span class="n">Table</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">astropy.stats</span><span class="w"> </span><span class="kn">import</span> <span class="n">sigma_clipped_stats</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">astropy.wcs</span><span class="w"> </span><span class="kn">import</span> <span class="n">WCS</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">astropy.nddata</span><span class="w"> </span><span class="kn">import</span> <span class="n">NDData</span><span class="p">,</span> <span class="n">StdDevUncertainty</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">photutils.detection</span><span class="w"> </span><span class="kn">import</span> <span class="n">DAOStarFinder</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">photutils.psf</span><span class="w"> </span><span class="kn">import</span> <span class="n">CircularGaussianPSF</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">photutils.psf</span><span class="w"> </span><span class="kn">import</span> <span class="n">CircularGaussianSigmaPRF</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">photutils.psf</span><span class="w"> </span><span class="kn">import</span> <span class="n">GaussianPSF</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">photutils.psf</span><span class="w"> </span><span class="kn">import</span> <span class="n">PSFPhotometry</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">photutils.background</span><span class="w"> </span><span class="kn">import</span> <span class="n">LocalBackground</span><span class="p">,</span> <span class="n">MMMBackground</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">photutils.background</span><span class="w"> </span><span class="kn">import</span> <span class="n">Background2D</span>
+<span class="c1"># from photutils.psf import IntegratedGaussianPRF</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">photutils.psf</span><span class="w"> </span><span class="kn">import</span> <span class="n">extract_stars</span>
+<span class="k">try</span><span class="p">:</span>
+    <span class="c1"># Support with new versions of photutils (&gt;=2.0.0)</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">photutils.psf</span><span class="w"> </span><span class="kn">import</span> <span class="n">EPSFBuilder</span>
+<span class="k">except</span> <span class="ne">ModuleNotFoundError</span><span class="p">:</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">photutils.psf.epsf</span><span class="w"> </span><span class="kn">import</span> <span class="n">EPSFBuilder</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">photutils.aperture</span><span class="w"> </span><span class="kn">import</span> <span class="n">CircularAperture</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">photutils.aperture</span><span class="w"> </span><span class="kn">import</span> <span class="n">EllipticalAperture</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">photutils.aperture</span><span class="w"> </span><span class="kn">import</span> <span class="n">CircularAnnulus</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">photutils.aperture</span><span class="w"> </span><span class="kn">import</span> <span class="n">EllipticalAnnulus</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">photutils.aperture</span><span class="w"> </span><span class="kn">import</span> <span class="n">aperture_photometry</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">inspect</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">.setups</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_logger</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.setups</span><span class="w"> </span><span class="kn">import</span> <span class="n">setup_logger_from_config</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.setups</span><span class="w"> </span><span class="kn">import</span> <span class="n">read_config</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">.utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">read_txt_file</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">table_to_centroids</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.plottings</span><span class="w"> </span><span class="kn">import</span> <span class="n">imageplot</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.plottings</span><span class="w"> </span><span class="kn">import</span> <span class="n">plot_epsf</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.plottings</span><span class="w"> </span><span class="kn">import</span> <span class="n">save_residualimg</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.io_utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">convert_radec</span>
+
+<span class="c1"># Detect whether the installed Photutils version supports the</span>
+<span class="c1"># 'n_brightest' keyword (introduced in Photutils 3.0).</span>
+<span class="n">_DAOSTARFINDER_SUPPORTS_N_BRIGHTEST</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="s2">"n_brightest"</span> <span class="ow">in</span> <span class="n">inspect</span><span class="o">.</span><span class="n">signature</span><span class="p">(</span><span class="n">DAOStarFinder</span><span class="p">)</span><span class="o">.</span><span class="n">parameters</span>
+<span class="p">)</span>
+
+
+<span class="c1"># -----------------------------</span>
+<span class="c1"># Locatinig targets</span>
+<span class="c1"># -----------------------------</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_make_daostarfinder</span><span class="p">(</span><span class="n">fwhm</span><span class="p">,</span>
+                        <span class="n">threshold</span><span class="p">,</span>
+                        <span class="n">n_brightest</span><span class="p">,</span>
+                        <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
+
+    <span class="k">if</span> <span class="n">_DAOSTARFINDER_SUPPORTS_N_BRIGHTEST</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">DAOStarFinder</span><span class="p">(</span>
+            <span class="n">fwhm</span><span class="o">=</span><span class="n">fwhm</span><span class="p">,</span>
+            <span class="n">threshold</span><span class="o">=</span><span class="n">threshold</span><span class="p">,</span>
+            <span class="n">n_brightest</span><span class="o">=</span><span class="n">n_brightest</span><span class="p">,</span>
+            <span class="o">**</span><span class="n">kwargs</span><span class="p">,</span>
+        <span class="p">)</span>
+
+    <span class="k">return</span> <span class="n">DAOStarFinder</span><span class="p">(</span>
+        <span class="n">fwhm</span><span class="o">=</span><span class="n">fwhm</span><span class="p">,</span>
+        <span class="n">threshold</span><span class="o">=</span><span class="n">threshold</span><span class="p">,</span>
+        <span class="n">brightest</span><span class="o">=</span><span class="n">n_brightest</span><span class="p">,</span>
+        <span class="o">**</span><span class="n">kwargs</span><span class="p">,</span>
+    <span class="p">)</span>
+
+
+<div class="viewcode-block" id="targetfind_auto">
+<a class="viewcode-back" href="../../toirex.html#toirex.photometry.targetfind_auto">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">targetfind_auto</span><span class="p">(</span><span class="n">fname</span><span class="p">,</span>
+                    <span class="n">fwhm</span><span class="o">=</span><span class="mf">7.0</span><span class="p">,</span>
+                    <span class="n">threshold</span><span class="o">=</span><span class="mi">50</span><span class="p">,</span>
+                    <span class="n">n_brightest</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+                    <span class="n">xycoords</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+                    <span class="n">show_plot</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+                    <span class="n">aperture_radii</span><span class="o">=</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">15</span><span class="p">,</span> <span class="mi">20</span><span class="p">),</span>
+                    <span class="n">plot_dirs</span><span class="o">=</span><span class="s2">"."</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Automatically detect point sources in an image using DAOStarFinder.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    fname : str or pathlib.Path</span>
+<span class="sd">        Path to the FITS image.</span>
+<span class="sd">    fwhm : float, optional</span>
+<span class="sd">        Full width at half maximum (FWHM) of the point sources in pixels.</span>
+<span class="sd">        Default is 7.0.</span>
+<span class="sd">    threshold : float, optional</span>
+<span class="sd">        Detection threshold in units of the background standard deviation.</span>
+<span class="sd">        The absolute threshold passed to DAOStarFinder is</span>
+<span class="sd">        ``threshold * std``, where ``std`` is the sigma-clipped standard</span>
+<span class="sd">        deviation of the image. For example, ``threshold=5`` detects</span>
+<span class="sd">        sources peaking at least 5 sigma above the background. Default</span>
+<span class="sd">        is 50.</span>
+<span class="sd">    n_brightest : int or None, optional</span>
+<span class="sd">        Maximum number of brightest sources to return. If `None`, all</span>
+<span class="sd">        detected sources are returned.</span>
+<span class="sd">    xycoords : array-like or None, optional</span>
+<span class="sd">        Initial source coordinates to use for detection. If `None`,</span>
+<span class="sd">        sources are detected over the entire image.</span>
+<span class="sd">    show_plot : bool, optional</span>
+<span class="sd">        If `True`, display the detected sources overlaid on the image.</span>
+<span class="sd">        Default is `True`.</span>
+<span class="sd">    plot_dirs : str or pathlib.Path</span>
+<span class="sd">        Path to save the plots. Default is ``.``.</span>
+<span class="sd">    aperture_radii : tuple of float, optional</span>
+<span class="sd">        Tuple specifying the source aperture radius, background inner</span>
+<span class="sd">        radius, and background outer radius as</span>
+<span class="sd">        ``(source_radius, bkg_inner, bkg_outer)``.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    astropy.table.Table</span>
+<span class="sd">        Table containing the detected source positions with columns</span>
+<span class="sd">        ``'x_0'`` and ``'y_0'`` which are the x and y coordinates.</span>
+<span class="sd">    """</span>
+    <span class="n">logger</span> <span class="o">=</span> <span class="n">get_logger</span><span class="p">(</span><span class="s2">"photometry"</span><span class="p">)</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Auto Finding sources in </span><span class="si">{</span><span class="n">fname</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="n">data</span> <span class="o">=</span> <span class="n">fits</span><span class="o">.</span><span class="n">getdata</span><span class="p">(</span><span class="n">fname</span><span class="p">,</span> <span class="n">ext</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+    <span class="n">_</span><span class="p">,</span> <span class="n">median</span><span class="p">,</span> <span class="n">std</span> <span class="o">=</span> <span class="n">sigma_clipped_stats</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
+    <span class="n">daofind</span> <span class="o">=</span> <span class="n">_make_daostarfinder</span><span class="p">(</span>
+        <span class="n">fwhm</span><span class="o">=</span><span class="n">fwhm</span><span class="p">,</span>
+        <span class="n">threshold</span><span class="o">=</span><span class="n">threshold</span> <span class="o">*</span> <span class="n">std</span><span class="p">,</span>
+        <span class="n">n_brightest</span><span class="o">=</span><span class="n">n_brightest</span><span class="p">,</span>
+        <span class="n">exclude_border</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+        <span class="n">xycoords</span><span class="o">=</span><span class="n">xycoords</span>
+    <span class="p">)</span>
+    <span class="n">cl_data</span> <span class="o">=</span> <span class="n">data</span> <span class="o">-</span> <span class="n">median</span>
+
+    <span class="n">sources</span> <span class="o">=</span> <span class="n">daofind</span><span class="p">(</span><span class="n">cl_data</span><span class="p">)</span>
+    <span class="n">x_key</span> <span class="o">=</span> <span class="s2">"x_centroid"</span> <span class="k">if</span> <span class="s2">"x_centroid"</span> <span class="ow">in</span> <span class="n">sources</span><span class="o">.</span><span class="n">colnames</span> <span class="k">else</span> <span class="s2">"xcentroid"</span>
+    <span class="n">y_key</span> <span class="o">=</span> <span class="s2">"y_centroid"</span> <span class="k">if</span> <span class="s2">"y_centroid"</span> <span class="ow">in</span> <span class="n">sources</span><span class="o">.</span><span class="n">colnames</span> <span class="k">else</span> <span class="s2">"ycentroid"</span>
+
+    <span class="n">centroids</span> <span class="o">=</span> <span class="n">table_to_centroids</span><span class="p">(</span><span class="n">sources</span><span class="p">,</span> <span class="n">keys</span><span class="o">=</span><span class="p">(</span><span class="n">y_key</span><span class="p">,</span> <span class="n">x_key</span><span class="p">))</span>
+
+    <span class="n">plot_name</span> <span class="o">=</span> <span class="n">fname</span><span class="o">.</span><span class="n">with_name</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">fname</span><span class="o">.</span><span class="n">stem</span><span class="si">}</span><span class="s2">_autoselectedsources.pdf"</span><span class="p">)</span>
+    <span class="n">plot_name</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">plot_dirs</span><span class="p">)</span> <span class="o">/</span> <span class="n">plot_name</span><span class="o">.</span><span class="n">name</span>
+
+    <span class="n">imageplot</span><span class="p">(</span>
+        <span class="n">fname</span><span class="p">,</span> <span class="n">ext</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span>
+        <span class="n">title</span><span class="o">=</span><span class="s2">"Sources found"</span><span class="p">,</span>
+        <span class="n">line_profile</span><span class="o">=</span><span class="s2">"aperture"</span><span class="p">,</span>
+        <span class="n">get_target</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+        <span class="n">centroid_list</span><span class="o">=</span><span class="n">centroids</span><span class="p">,</span>
+        <span class="n">save_plot</span><span class="o">=</span><span class="n">plot_name</span><span class="p">,</span>
+        <span class="n">show_plot</span><span class="o">=</span><span class="n">show_plot</span><span class="p">,</span>
+        <span class="n">aperture_radii</span><span class="o">=</span><span class="n">aperture_radii</span>
+    <span class="p">)</span>
+
+    <span class="n">positions</span> <span class="o">=</span> <span class="n">Table</span><span class="p">()</span>
+    <span class="n">positions</span><span class="p">[</span><span class="s1">'x_0'</span><span class="p">]</span> <span class="o">=</span> <span class="n">sources</span><span class="p">[</span><span class="n">x_key</span><span class="p">]</span>
+    <span class="n">positions</span><span class="p">[</span><span class="s1">'y_0'</span><span class="p">]</span> <span class="o">=</span> <span class="n">sources</span><span class="p">[</span><span class="n">y_key</span><span class="p">]</span>
+    <span class="k">return</span> <span class="n">positions</span></div>
+
+
+
+<div class="viewcode-block" id="targetfind_manual">
+<a class="viewcode-back" href="../../toirex.html#toirex.photometry.targetfind_manual">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">targetfind_manual</span><span class="p">(</span><span class="n">fname</span><span class="p">,</span>
+                      <span class="n">centroids_0</span><span class="p">,</span>
+                      <span class="n">aperture_radii</span><span class="o">=</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">15</span><span class="p">,</span> <span class="mi">20</span><span class="p">),</span>
+                      <span class="n">plot_dirs</span><span class="o">=</span><span class="s2">"."</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Interactively review and modify source positions in an image.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    fname : str or pathlib.Path</span>
+<span class="sd">        Path to the FITS image.</span>
+<span class="sd">    centroids_0 : array-like</span>
+<span class="sd">        Initial source positions as ``(y, x)`` coordinate pairs. These</span>
+<span class="sd">        positions are displayed on the image and can be modified</span>
+<span class="sd">        interactively.</span>
+<span class="sd">    aperture_radii : tuple of float, optional</span>
+<span class="sd">        Radii of the circular apertures, in pixels, displayed around each</span>
+<span class="sd">        source during interactive editing. Default is ``(10, 15, 20)``.</span>
+<span class="sd">    plot_dirs : str or pathlib.Path</span>
+<span class="sd">        Path to save the plots. Default is ``.``.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    astropy.table.Table</span>
+<span class="sd">        Table containing the final source positions after interactive</span>
+<span class="sd">        editing. The returned table has columns ``'x_0'`` and ``'y_0'``.</span>
+<span class="sd">    """</span>
+    <span class="n">logger</span> <span class="o">=</span> <span class="n">get_logger</span><span class="p">(</span><span class="s2">"photometry"</span><span class="p">)</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Manual finding sources in </span><span class="si">{</span><span class="nb">str</span><span class="p">(</span><span class="n">fname</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="n">plot_name</span> <span class="o">=</span> <span class="n">fname</span><span class="o">.</span><span class="n">with_name</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">fname</span><span class="o">.</span><span class="n">stem</span><span class="si">}</span><span class="s2">_selectedsources.pdf"</span><span class="p">)</span>
+    <span class="n">plot_name</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">plot_dirs</span><span class="p">)</span> <span class="o">/</span> <span class="n">plot_name</span><span class="o">.</span><span class="n">name</span>
+    <span class="n">centroids</span> <span class="o">=</span> <span class="n">imageplot</span><span class="p">(</span><span class="n">fname</span><span class="p">,</span> <span class="n">ext</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">title</span><span class="o">=</span><span class="s2">"Select sources"</span><span class="p">,</span>
+                          <span class="n">line_profile</span><span class="o">=</span><span class="s2">"aperture"</span><span class="p">,</span> <span class="n">get_target</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+                          <span class="n">centroid_list</span><span class="o">=</span><span class="n">centroids_0</span><span class="p">,</span>
+                          <span class="n">save_plot</span><span class="o">=</span><span class="n">plot_name</span><span class="p">,</span>
+                          <span class="n">aperture_radii</span><span class="o">=</span><span class="n">aperture_radii</span><span class="p">)</span>
+    <span class="n">positions</span> <span class="o">=</span> <span class="n">Table</span><span class="p">()</span>
+    <span class="n">positions</span><span class="p">[</span><span class="s1">'x_0'</span><span class="p">]</span> <span class="o">=</span> <span class="n">centroids</span><span class="p">[:,</span> <span class="mi">1</span><span class="p">]</span>
+    <span class="n">positions</span><span class="p">[</span><span class="s1">'y_0'</span><span class="p">]</span> <span class="o">=</span> <span class="n">centroids</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">]</span>
+    <span class="k">return</span> <span class="n">positions</span></div>
+
+
+
+<span class="c1"># -----------------------------</span>
+<span class="c1"># Aperture photometry</span>
+<span class="c1"># -----------------------------</span>
+
+
+<div class="viewcode-block" id="aperture_photometry_subrot">
+<a class="viewcode-back" href="../../toirex.html#toirex.photometry.aperture_photometry_subrot">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">aperture_photometry_subrot</span><span class="p">(</span><span class="n">config</span><span class="p">,</span>
+                               <span class="n">fname</span><span class="p">,</span>
+                               <span class="n">positions</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Perform aperture photometry on the specified sources.</span>
+
+<span class="sd">    Aperture and background annulus geometries are selected from the</span>
+<span class="sd">    photometry configuration. The aperture flux, background level, and</span>
+<span class="sd">    their associated variances are calculated for each source. The</span>
+<span class="sd">    resulting photometry table is returned.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    config : dict</span>
+<span class="sd">        Configuration dictionary containing the ``photometry`` and</span>
+<span class="sd">        ``inputs`` sections. The ``photometry`` section must specify</span>
+<span class="sd">        the aperture type, aperture radius or dimensions, annulus type,</span>
+<span class="sd">        and background annulus dimensions. The ``inputs`` section must</span>
+<span class="sd">        specify the FITS extensions containing the flux and variance</span>
+<span class="sd">        arrays.</span>
+
+<span class="sd">    fname : str or pathlib.Path</span>
+<span class="sd">        Path to the FITS file from which the photometry is extracted.</span>
+
+<span class="sd">    positions : astropy.table.Table</span>
+<span class="sd">        Table containing the initial source positions. The table must</span>
+<span class="sd">        contain ``x_0`` and ``y_0`` columns giving the source coordinates</span>
+<span class="sd">        in pixel units.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    astropy.table.QTable</span>
+<span class="sd">        Table containing the aperture photometry results. The output</span>
+<span class="sd">        table includes the following columns:</span>
+
+<span class="sd">        ``x_fit``, ``y_fit``</span>
+<span class="sd">            Source coordinates in pixel units.</span>
+
+<span class="sd">        ``aperture_sum``, ``aperture_sum_err``</span>
+<span class="sd">            Total flux within the source aperture and its uncertainty.</span>
+
+<span class="sd">        ``bkg``, ``bkg_var``</span>
+<span class="sd">            Estimated background level per pixel and its variance.</span>
+
+<span class="sd">        ``bkg_sum``, ``bkg_var_sum``</span>
+<span class="sd">            Estimated background contribution within the source aperture</span>
+<span class="sd">            and its variance.</span>
+
+<span class="sd">        ``flux_net``, ``var_net``</span>
+<span class="sd">            Background-subtracted source flux and its variance.</span>
+
+<span class="sd">    Notes</span>
+<span class="sd">    -----</span>
+<span class="sd">    The source background is estimated as the median of the pixels</span>
+<span class="sd">    within the configured background annulus. The background variance</span>
+<span class="sd">    is estimated from the variance array associated with those pixels.</span>
+
+<span class="sd">    The net source flux is calculated as::</span>
+
+<span class="sd">        flux_net = aperture_sum - bkg_sum</span>
+
+<span class="sd">    and its variance as::</span>
+
+<span class="sd">        var_net = aperture_sum_err**2 + bkg_var_sum</span>
+
+<span class="sd">    If no valid variance FITS extension is specified, the flux array is</span>
+<span class="sd">    used as the variance array.</span>
+
+<span class="sd">    For elliptical apertures and annuli, the configuration may include</span>
+<span class="sd">    a rotation angle. If no angle is provided for an elliptical aperture</span>
+<span class="sd">    or annulus, an angle of zero is used.</span>
+<span class="sd">    """</span>
+    <span class="n">logger</span> <span class="o">=</span> <span class="n">get_logger</span><span class="p">(</span><span class="s2">"photometry"</span><span class="p">)</span>
+    <span class="n">positions</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">positions</span><span class="p">[</span><span class="s1">'x_0'</span><span class="p">],</span>
+                          <span class="n">positions</span><span class="p">[</span><span class="s1">'y_0'</span><span class="p">]])</span><span class="o">.</span><span class="n">T</span>
+
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Doing Aperture photometry"</span><span class="p">)</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Using </span><span class="si">{</span><span class="n">config</span><span class="p">[</span><span class="s1">'photometry'</span><span class="p">][</span><span class="s1">'APERTURE'</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Annulus: </span><span class="si">{</span><span class="n">config</span><span class="p">[</span><span class="s1">'photometry'</span><span class="p">][</span><span class="s1">'ANNULUS'</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Radius: </span><span class="si">{</span><span class="n">config</span><span class="p">[</span><span class="s1">'photometry'</span><span class="p">][</span><span class="s1">'RADIUS'</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Bkg Annulus: </span><span class="si">{</span><span class="n">config</span><span class="p">[</span><span class="s1">'photometry'</span><span class="p">][</span><span class="s1">'BKGWINDOWS'</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+    <span class="c1"># Aperture</span>
+    <span class="k">if</span> <span class="n">config</span><span class="p">[</span><span class="s1">'photometry'</span><span class="p">][</span><span class="s1">'APERTURE'</span><span class="p">]</span> <span class="o">==</span> <span class="s1">'CircularAperture'</span><span class="p">:</span>
+
+        <span class="n">radius</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">config</span><span class="p">[</span><span class="s1">'photometry'</span><span class="p">][</span><span class="s1">'RADIUS'</span><span class="p">])</span>
+        <span class="n">apertures</span> <span class="o">=</span> <span class="n">CircularAperture</span><span class="p">(</span><span class="n">positions</span><span class="p">,</span> <span class="n">r</span><span class="o">=</span><span class="n">radius</span><span class="p">)</span>
+
+    <span class="k">elif</span> <span class="n">config</span><span class="p">[</span><span class="s1">'photometry'</span><span class="p">][</span><span class="s1">'APERTURE'</span><span class="p">]</span> <span class="o">==</span> <span class="s1">'EllipticalAperture'</span><span class="p">:</span>
+
+        <span class="n">aper_qtys</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
+                         <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">ast</span><span class="o">.</span><span class="n">literal_eval</span><span class="p">(</span>
+                                 <span class="n">config</span><span class="p">[</span><span class="s1">'photometry'</span><span class="p">][</span><span class="s1">'RADIUS'</span><span class="p">]</span>
+                         <span class="p">)</span>
+                         <span class="p">)</span>
+
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">aper_qtys</span><span class="p">)</span> <span class="o">==</span> <span class="mi">2</span><span class="p">:</span>
+
+            <span class="nb">print</span><span class="p">(</span><span class="s2">"Taking default value for angle, 0"</span><span class="p">)</span>
+            <span class="n">theta</span> <span class="o">=</span> <span class="mi">0</span>
+            <span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="o">=</span> <span class="n">aper_qtys</span>
+
+        <span class="k">else</span><span class="p">:</span>
+
+            <span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">,</span> <span class="n">theta</span> <span class="o">=</span> <span class="n">aper_qtys</span>
+            <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Angle </span><span class="si">{</span><span class="n">theta</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+        <span class="n">apertures</span> <span class="o">=</span> <span class="n">EllipticalAperture</span><span class="p">(</span><span class="n">positions</span><span class="p">,</span> <span class="n">a</span><span class="o">=</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="o">=</span><span class="n">b</span><span class="p">,</span> <span class="n">theta</span><span class="o">=</span><span class="n">theta</span><span class="p">)</span>
+
+    <span class="c1"># Annulus</span>
+    <span class="n">annulus</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
+                   <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">ast</span><span class="o">.</span><span class="n">literal_eval</span><span class="p">(</span>
+                           <span class="n">config</span><span class="p">[</span><span class="s1">'photometry'</span><span class="p">][</span><span class="s1">'BKGWINDOWS'</span><span class="p">]</span>
+                   <span class="p">)</span>
+                   <span class="p">)</span>
+
+    <span class="k">if</span> <span class="n">config</span><span class="p">[</span><span class="s1">'photometry'</span><span class="p">][</span><span class="s1">'ANNULUS'</span><span class="p">]</span> <span class="o">==</span> <span class="s1">'CircularAnnulus'</span><span class="p">:</span>
+
+        <span class="n">r_in</span> <span class="o">=</span> <span class="n">annulus</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+        <span class="n">r_out</span> <span class="o">=</span> <span class="n">annulus</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
+        <span class="n">annulus_apertures</span> <span class="o">=</span> <span class="n">CircularAnnulus</span><span class="p">(</span><span class="n">positions</span><span class="p">,</span> <span class="n">r_in</span><span class="o">=</span><span class="n">r_in</span><span class="p">,</span> <span class="n">r_out</span><span class="o">=</span><span class="n">r_out</span><span class="p">)</span>
+
+    <span class="k">elif</span> <span class="n">config</span><span class="p">[</span><span class="s1">'photometry'</span><span class="p">][</span><span class="s1">'ANNULUS'</span><span class="p">]</span> <span class="o">==</span> <span class="s1">'EllipticalAnnulus'</span><span class="p">:</span>
+
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">annulus</span><span class="p">)</span> <span class="o">==</span> <span class="mi">4</span><span class="p">:</span>
+
+            <span class="n">theta</span> <span class="o">=</span> <span class="mi">0</span>
+            <span class="n">a_in</span><span class="p">,</span> <span class="n">b_in</span><span class="p">,</span> <span class="n">a_out</span><span class="p">,</span> <span class="n">b_out</span> <span class="o">=</span> <span class="n">annulus</span>
+
+        <span class="k">else</span><span class="p">:</span>
+
+            <span class="n">a_in</span><span class="p">,</span> <span class="n">b_in</span><span class="p">,</span> <span class="n">a_out</span><span class="p">,</span> <span class="n">b_out</span><span class="p">,</span> <span class="n">theta</span> <span class="o">=</span> <span class="n">annulus</span>
+
+        <span class="n">annulus_apertures</span> <span class="o">=</span> <span class="n">EllipticalAnnulus</span><span class="p">(</span><span class="n">positions</span><span class="p">,</span>
+                                              <span class="n">a_in</span><span class="o">=</span><span class="n">a_in</span><span class="p">,</span>
+                                              <span class="n">a_out</span><span class="o">=</span><span class="n">a_out</span><span class="p">,</span>
+                                              <span class="n">b_in</span><span class="o">=</span><span class="n">b_in</span><span class="p">,</span>
+                                              <span class="n">b_out</span><span class="o">=</span><span class="n">b_out</span><span class="p">,</span>
+                                              <span class="n">theta</span><span class="o">=</span><span class="n">theta</span><span class="p">)</span>
+
+    <span class="n">annulus_masks</span> <span class="o">=</span> <span class="n">annulus_apertures</span><span class="o">.</span><span class="n">to_mask</span><span class="p">()</span>
+
+    <span class="n">flext</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">config</span><span class="p">[</span><span class="s1">'inputs'</span><span class="p">][</span><span class="s1">'FLUXEXT'</span><span class="p">])</span>
+    <span class="n">varext</span> <span class="o">=</span> <span class="n">config</span><span class="p">[</span><span class="s1">'inputs'</span><span class="p">][</span><span class="s1">'VAREXT'</span><span class="p">]</span>
+
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">varext</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">varext</span><span class="p">)</span>
+
+    <span class="k">except</span> <span class="ne">ValueError</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"Using flux array as variance"</span><span class="p">)</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="s2">"No variance array. Using flux array as variance"</span><span class="p">)</span>
+        <span class="n">varext</span> <span class="o">=</span> <span class="n">flext</span>
+
+    <span class="n">data</span> <span class="o">=</span> <span class="n">fits</span><span class="o">.</span><span class="n">getdata</span><span class="p">(</span><span class="n">fname</span><span class="p">,</span> <span class="n">ext</span><span class="o">=</span><span class="n">flext</span><span class="p">)</span>
+    <span class="n">var</span> <span class="o">=</span> <span class="n">fits</span><span class="o">.</span><span class="n">getdata</span><span class="p">(</span><span class="n">fname</span><span class="p">,</span> <span class="n">ext</span><span class="o">=</span><span class="n">varext</span><span class="p">)</span>
+
+    <span class="c1"># Aperture</span>
+    <span class="n">phot</span> <span class="o">=</span> <span class="n">aperture_photometry</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">apertures</span><span class="p">,</span>
+                               <span class="n">error</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">var</span><span class="p">))</span>
+
+    <span class="c1"># Background</span>
+    <span class="n">bkg_median</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="n">bkg_var</span> <span class="o">=</span> <span class="p">[]</span>
+
+    <span class="k">for</span> <span class="n">mask</span> <span class="ow">in</span> <span class="n">annulus_masks</span><span class="p">:</span>
+        <span class="n">annulus_data</span> <span class="o">=</span> <span class="n">mask</span><span class="o">.</span><span class="n">multiply</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
+        <span class="n">annulus_var</span> <span class="o">=</span> <span class="n">mask</span><span class="o">.</span><span class="n">multiply</span><span class="p">(</span><span class="n">var</span><span class="p">)</span>
+        <span class="n">annulus_data_1d</span> <span class="o">=</span> <span class="n">annulus_data</span><span class="p">[</span><span class="n">mask</span><span class="o">.</span><span class="n">data</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">]</span>
+        <span class="n">annulus_var_1d</span> <span class="o">=</span> <span class="n">annulus_var</span><span class="p">[</span><span class="n">mask</span><span class="o">.</span><span class="n">data</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">]</span>
+        <span class="n">median_sigclip</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">median</span><span class="p">(</span><span class="n">annulus_data_1d</span><span class="p">)</span>
+        <span class="n">var_clip</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">annulus_var_1d</span><span class="p">)</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">size</span><span class="p">(</span><span class="n">annulus_var_1d</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span>
+        <span class="n">bkg_median</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">median_sigclip</span><span class="p">)</span>
+        <span class="n">bkg_var</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">var_clip</span><span class="p">)</span>
+
+    <span class="n">bkg_median</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">bkg_median</span><span class="p">)</span>
+    <span class="n">bkg_var</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">bkg_var</span><span class="p">)</span>
+
+    <span class="n">phot</span><span class="p">[</span><span class="s1">'bkg'</span><span class="p">]</span> <span class="o">=</span> <span class="n">bkg_median</span>
+    <span class="n">phot</span><span class="p">[</span><span class="s1">'bkg_var'</span><span class="p">]</span> <span class="o">=</span> <span class="n">bkg_var</span>
+    <span class="n">phot</span><span class="p">[</span><span class="s1">'bkg_sum'</span><span class="p">]</span> <span class="o">=</span> <span class="n">bkg_median</span> <span class="o">*</span> <span class="n">apertures</span><span class="o">.</span><span class="n">area</span>
+    <span class="n">phot</span><span class="p">[</span><span class="s1">'bkg_var_sum'</span><span class="p">]</span> <span class="o">=</span> <span class="n">bkg_var</span> <span class="o">*</span> <span class="n">apertures</span><span class="o">.</span><span class="n">area</span>
+    <span class="n">phot</span><span class="p">[</span><span class="s1">'flux_net'</span><span class="p">]</span> <span class="o">=</span> <span class="n">phot</span><span class="p">[</span><span class="s1">'aperture_sum'</span><span class="p">]</span> <span class="o">-</span> <span class="n">phot</span><span class="p">[</span><span class="s1">'bkg_sum'</span><span class="p">]</span>
+    <span class="n">phot</span><span class="p">[</span><span class="s1">'var_net'</span><span class="p">]</span> <span class="o">=</span> <span class="n">phot</span><span class="p">[</span><span class="s1">'aperture_sum_err'</span><span class="p">]</span> <span class="o">**</span> <span class="mi">2</span> <span class="o">+</span> <span class="n">phot</span><span class="p">[</span><span class="s1">'bkg_var_sum'</span><span class="p">]</span>
+    <span class="n">phot</span><span class="o">.</span><span class="n">rename_column</span><span class="p">(</span><span class="s1">'xcenter'</span><span class="p">,</span> <span class="s1">'x_fit'</span><span class="p">)</span>
+    <span class="n">phot</span><span class="o">.</span><span class="n">rename_column</span><span class="p">(</span><span class="s1">'ycenter'</span><span class="p">,</span> <span class="s1">'y_fit'</span><span class="p">)</span>
+
+    <span class="k">return</span> <span class="n">phot</span></div>
+
+
+
+<span class="c1"># -----------------------------</span>
+<span class="c1"># PSF photometry</span>
+<span class="c1"># -----------------------------</span>
+
+
+<div class="viewcode-block" id="make_epsf">
+<a class="viewcode-back" href="../../toirex.html#toirex.photometry.make_epsf">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">make_epsf</span><span class="p">(</span>
+        <span class="n">frame</span><span class="p">,</span>
+        <span class="n">err</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">star_positions</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">aperture_radius</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span>
+        <span class="n">fwhm</span><span class="o">=</span><span class="mf">7.0</span><span class="p">,</span>
+        <span class="n">threshold</span><span class="o">=</span><span class="mi">50</span><span class="p">,</span>
+        <span class="n">cutout_size</span><span class="o">=</span><span class="mi">25</span><span class="p">,</span>
+        <span class="n">fit_shape</span><span class="o">=</span><span class="p">(</span><span class="mi">15</span><span class="p">,</span> <span class="mi">15</span><span class="p">),</span>
+        <span class="n">oversample</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span>
+        <span class="n">plot_fname</span><span class="o">=</span><span class="s2">"epsf_plot.pdf"</span><span class="p">,</span>
+        <span class="n">mask</span><span class="o">=</span><span class="kc">None</span>
+<span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Build an effective point spread function (ePSF) from bright stars in an</span>
+<span class="sd">    image.</span>
+
+<span class="sd">    Bright stars are first refined using PSF photometry and then used to</span>
+<span class="sd">    construct an oversampled ePSF with ``EPSFBuilder``. The resulting ePSF</span>
+<span class="sd">    can be used as the PSF model for subsequent PSF photometry.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    frame : ndarray</span>
+<span class="sd">        Two-dimensional image array containing the stellar sources.</span>
+<span class="sd">    err : ndarray, optional</span>
+<span class="sd">        Two-dimensional array containing the 1-sigma uncertainty for each</span>
+<span class="sd">        pixel. If provided, it is used when extracting stellar cutouts.</span>
+<span class="sd">        Default is ``None``.</span>
+<span class="sd">    star_positions : array-like, optional</span>
+<span class="sd">        Initial estimates of the stellar positions. If provided, these are</span>
+<span class="sd">        passed directly to `PSFPhotometry` as the initial source positions.</span>
+<span class="sd">        If `None`, sources are detected automatically using DAOStarFinder.</span>
+<span class="sd">    aperture_radius : float, optional</span>
+<span class="sd">        Radius of the circular aperture, in pixels, used to estimate the</span>
+<span class="sd">        initial stellar fluxes during PSF photometry. Default is ``4``.</span>
+<span class="sd">    fwhm : float, optional</span>
+<span class="sd">        Approximate full width at half maximum (FWHM) of the stellar PSF, in</span>
+<span class="sd">        pixels. This is used to define both the initial Gaussian PSF model</span>
+<span class="sd">        and the source finder. Default is ``7.0``.</span>
+<span class="sd">    threshold : float, optional</span>
+<span class="sd">        Detection threshold above the background, in image units, used by the</span>
+<span class="sd">        source finder. Default is ``50``.</span>
+<span class="sd">    cutout_size : int, optional</span>
+<span class="sd">        Size of the square cutout, in pixels, extracted around each selected</span>
+<span class="sd">        star for ePSF construction. Default is ``25``.</span>
+<span class="sd">    fit_shape : tuple of int, optional</span>
+<span class="sd">        Shape of the fitting region used for PSF photometry, given as</span>
+<span class="sd">        ``(ny, nx)``. Default is ``(15, 15)``.</span>
+<span class="sd">    oversample : int, optional</span>
+<span class="sd">        Oversampling factor of the output ePSF. Default is ``4``.</span>
+<span class="sd">    plot_fname : str or pathlib.Path, optional</span>
+<span class="sd">        Filename of the output diagnostic plot showing the constructed ePSF.</span>
+<span class="sd">        Default is ``"epsf_plot.pdf"``.</span>
+<span class="sd">    mask : ndarray of bool, optional</span>
+<span class="sd">        Two-dimensional bad-pixel mask with the same shape as ``frame``.</span>
+<span class="sd">        ``True`` marks pixels to ignore when fitting the stars, estimating</span>
+<span class="sd">        the sky level and building the ePSF. If ``None``, no pixels are</span>
+<span class="sd">        masked. Default is ``None``.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    photutils.psf.ImagePSF</span>
+<span class="sd">        The constructed oversampled effective point spread function.</span>
+<span class="sd">    """</span>
+    <span class="n">logger</span> <span class="o">=</span> <span class="n">get_logger</span><span class="p">(</span><span class="s2">"photometry"</span><span class="p">)</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Building ePSF"</span><span class="p">)</span>
+
+    <span class="n">psf_model</span> <span class="o">=</span> <span class="n">CircularGaussianSigmaPRF</span><span class="p">(</span><span class="n">flux</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
+                                         <span class="n">sigma</span><span class="o">=</span><span class="n">fwhm</span><span class="o">/</span><span class="mf">2.355</span><span class="p">)</span>
+
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"Building effective PSF"</span><span class="p">)</span>
+
+    <span class="n">finder</span> <span class="o">=</span> <span class="kc">None</span>
+
+    <span class="k">if</span> <span class="n">star_positions</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"Finding the sources for ePSF automatically"</span><span class="p">)</span>
+
+        <span class="n">finder</span> <span class="o">=</span> <span class="n">_make_daostarfinder</span><span class="p">(</span>
+            <span class="n">fwhm</span><span class="p">,</span>
+            <span class="n">threshold</span><span class="p">,</span>
+            <span class="n">n_brightest</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span>
+            <span class="n">min_separation</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span>
+
+    <span class="n">psfphot</span> <span class="o">=</span> <span class="n">PSFPhotometry</span><span class="p">(</span><span class="n">psf_model</span><span class="p">,</span> <span class="n">fit_shape</span><span class="p">,</span>
+                            <span class="n">finder</span><span class="o">=</span><span class="n">finder</span><span class="p">,</span>
+                            <span class="n">aperture_radius</span><span class="o">=</span><span class="n">aperture_radius</span><span class="p">)</span>
+
+    <span class="n">phot</span> <span class="o">=</span> <span class="n">psfphot</span><span class="p">(</span><span class="n">frame</span><span class="p">,</span>
+                   <span class="n">error</span><span class="o">=</span><span class="n">err</span><span class="p">,</span>
+                   <span class="n">mask</span><span class="o">=</span><span class="n">mask</span><span class="p">,</span>
+                   <span class="n">init_params</span><span class="o">=</span><span class="n">star_positions</span><span class="p">)</span>
+
+    <span class="c1"># Flag 1 only means that some pixels in the fit region were not used.</span>
+    <span class="n">good</span> <span class="o">=</span> <span class="p">(</span><span class="n">phot</span><span class="p">[</span><span class="s2">"flags"</span><span class="p">]</span> <span class="o">&amp;</span> <span class="o">~</span><span class="mi">1</span><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span>
+    <span class="n">phot</span> <span class="o">=</span> <span class="n">phot</span><span class="p">[</span><span class="n">good</span><span class="p">]</span>
+
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">phot</span><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"No stars available for ePSF construction."</span><span class="p">)</span>
+
+    <span class="n">init_flux</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">phot</span><span class="p">[</span><span class="s1">'flux_init'</span><span class="p">])</span>
+    <span class="n">x</span> <span class="o">=</span> <span class="n">phot</span><span class="p">[</span><span class="s1">'x_fit'</span><span class="p">]</span>
+    <span class="n">y</span> <span class="o">=</span> <span class="n">phot</span><span class="p">[</span><span class="s1">'y_fit'</span><span class="p">]</span>
+    <span class="n">bright</span> <span class="o">=</span> <span class="n">init_flux</span> <span class="o">&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">percentile</span><span class="p">(</span><span class="n">init_flux</span><span class="p">,</span> <span class="mi">90</span><span class="p">)</span>
+
+    <span class="n">epsf_stars_tbl</span> <span class="o">=</span> <span class="n">Table</span><span class="p">()</span>
+    <span class="n">epsf_stars_tbl</span><span class="p">[</span><span class="s1">'x'</span><span class="p">]</span> <span class="o">=</span> <span class="n">x</span><span class="p">[</span><span class="n">bright</span><span class="p">]</span>
+    <span class="n">epsf_stars_tbl</span><span class="p">[</span><span class="s1">'y'</span><span class="p">]</span> <span class="o">=</span> <span class="n">y</span><span class="p">[</span><span class="n">bright</span><span class="p">]</span>
+
+    <span class="c1"># Star cououts must be background-subtracted for the ePSF</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="c1"># Sky level at each pixel, so that gradients are also removed.</span>
+        <span class="n">sky</span> <span class="o">=</span> <span class="n">Background2D</span><span class="p">(</span><span class="n">frame</span><span class="p">,</span> <span class="n">box_size</span><span class="o">=</span><span class="mi">64</span><span class="p">,</span> <span class="n">filter_size</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span> <span class="n">mask</span><span class="o">=</span><span class="n">mask</span><span class="p">,</span>
+                           <span class="n">bkg_estimator</span><span class="o">=</span><span class="n">MMMBackground</span><span class="p">())</span><span class="o">.</span><span class="n">background</span>
+    <span class="k">except</span> <span class="ne">ValueError</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="sa">f</span><span class="s2">"2D sky estimation failed (</span><span class="si">{</span><span class="n">exc</span><span class="si">}</span><span class="s2">). "</span>
+                       <span class="s2">"Using a single sky value."</span><span class="p">)</span>
+        <span class="n">sky</span> <span class="o">=</span> <span class="n">MMMBackground</span><span class="p">()(</span><span class="n">np</span><span class="o">.</span><span class="n">ma</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">frame</span><span class="p">,</span> <span class="n">mask</span><span class="o">=</span><span class="n">mask</span><span class="p">))</span>
+
+    <span class="n">nddata</span> <span class="o">=</span> <span class="n">NDData</span><span class="p">(</span><span class="n">data</span><span class="o">=</span><span class="n">frame</span> <span class="o">-</span> <span class="n">sky</span><span class="p">,</span>
+                    <span class="n">mask</span><span class="o">=</span><span class="n">mask</span><span class="p">,</span>
+                    <span class="n">uncertainty</span><span class="o">=</span><span class="n">StdDevUncertainty</span><span class="p">(</span><span class="n">err</span><span class="p">))</span>
+
+    <span class="n">epsf_stars</span> <span class="o">=</span> <span class="n">extract_stars</span><span class="p">(</span><span class="n">nddata</span><span class="p">,</span> <span class="n">epsf_stars_tbl</span><span class="p">,</span>
+                               <span class="n">size</span><span class="o">=</span><span class="n">cutout_size</span><span class="p">)</span>
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">epsf_stars</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mi">5</span><span class="p">:</span>
+        <span class="n">msg</span> <span class="o">=</span> <span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"Only </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">epsf_stars</span><span class="p">)</span><span class="si">}</span><span class="s2"> bright star(s) were selected for ePSF "</span>
+            <span class="s2">"construction. The resulting ePSF may be unreliable. "</span>
+            <span class="s2">"Consider using a Gaussian PSF "</span>
+            <span class="s2">"model or selecting more bright, isolated stars."</span>
+            <span class="p">)</span>
+
+        <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span>
+            <span class="n">msg</span><span class="p">,</span>
+            <span class="ne">UserWarning</span><span class="p">,</span>
+            <span class="n">stacklevel</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
+        <span class="p">)</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
+
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Building ePSF"</span><span class="p">)</span>
+
+    <span class="n">epsf_builder</span> <span class="o">=</span> <span class="n">EPSFBuilder</span><span class="p">(</span><span class="n">oversampling</span><span class="o">=</span><span class="n">oversample</span><span class="p">,</span>
+                               <span class="n">smoothing_kernel</span><span class="o">=</span><span class="s1">'quadratic'</span><span class="p">,</span>
+                               <span class="n">recentering_maxiters</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span>
+                               <span class="n">maxiters</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span>
+                               <span class="n">progress_bar</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+
+    <span class="n">epsf</span><span class="p">,</span> <span class="n">fitted_stars</span> <span class="o">=</span> <span class="n">epsf_builder</span><span class="p">(</span><span class="n">epsf_stars</span><span class="p">)</span>
+
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"ePSF plot saved as </span><span class="si">{</span><span class="n">plot_fname</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+    <span class="n">plot_epsf</span><span class="p">(</span><span class="n">epsf</span><span class="p">,</span> <span class="n">fitted_stars</span><span class="p">,</span> <span class="n">plot_fname</span><span class="o">=</span><span class="n">plot_fname</span><span class="p">)</span>
+
+    <span class="k">return</span> <span class="n">epsf</span></div>
+
+
+
+<div class="viewcode-block" id="psf_photometry_subrot">
+<a class="viewcode-back" href="../../toirex.html#toirex.photometry.psf_photometry_subrot">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">psf_photometry_subrot</span><span class="p">(</span><span class="n">config</span><span class="p">,</span>
+                          <span class="n">fname</span><span class="p">,</span>
+                          <span class="n">positions</span><span class="p">,</span>
+                          <span class="n">plot_dirs</span><span class="o">=</span><span class="s2">"."</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Perform PSF photometry on sources in a FITS image.</span>
+
+<span class="sd">    The function performs point spread function (PSF) photometry using one</span>
+<span class="sd">    of the configured PSF models: circular Gaussian, elliptical Gaussian,</span>
+<span class="sd">    or effective PSF (ePSF). A local background is estimated for each</span>
+<span class="sd">    source using an annular region and ``MMMBackground``. The fitted source</span>
+<span class="sd">    parameters and fluxes are returned as an Astropy table.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    config : dict</span>
+<span class="sd">        Configuration dictionary containing the ``photometry`` and</span>
+<span class="sd">        ``inputs`` sections. The ``photometry`` section must specify the</span>
+<span class="sd">        PSF model, fitting shape, aperture radius, background annulus,</span>
+<span class="sd">        and model-specific parameters. The ``inputs`` section must specify</span>
+<span class="sd">        the FITS extensions containing the flux and variance arrays.</span>
+
+<span class="sd">    fname : str or pathlib.Path</span>
+<span class="sd">        Path to the input FITS file containing the image data.</span>
+
+<span class="sd">    positions : astropy.table.Table</span>
+<span class="sd">        Table containing the initial source positions used to initialize</span>
+<span class="sd">        the PSF fitting. The table must contain the columns required by</span>
+<span class="sd">        ``photutils.psf.PSFPhotometry`` for initial source parameters,</span>
+<span class="sd">        including the source coordinates.</span>
+
+<span class="sd">    plot_dirs : str or pathlib.Path, optional</span>
+<span class="sd">        Directory in which diagnostic plots are saved. For the ePSF model,</span>
+<span class="sd">        the generated ePSF diagnostic plot is saved here. A PSF residual</span>
+<span class="sd">        image is also saved after the photometry is performed.</span>
+<span class="sd">        Default is ``.``.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    astropy.table.Table</span>
+<span class="sd">        Table containing the PSF photometry results returned by</span>
+<span class="sd">        ``photutils.psf.PSFPhotometry``. The table contains the fitted</span>
+<span class="sd">        source parameters, including the fitted source coordinates and</span>
+<span class="sd">        PSF fluxes and associated uncertainties.</span>
+
+<span class="sd">    Raises</span>
+<span class="sd">    ------</span>
+<span class="sd">    ValueError</span>
+<span class="sd">        If the source aperture radius is greater than or equal to the inner</span>
+<span class="sd">        background radius, or if the inner background radius is greater</span>
+<span class="sd">        than or equal to the outer background radius.</span>
+
+<span class="sd">    Notes</span>
+<span class="sd">    -----</span>
+<span class="sd">    The variance array is read from the FITS extension specified by</span>
+<span class="sd">    ``VAREXT``. If a valid variance extension is not specified, the flux</span>
+<span class="sd">    array is used as the variance array.</span>
+
+<span class="sd">    The local background is estimated using</span>
+<span class="sd">    ``photutils.background.MMMBackground`` within the annulus specified</span>
+<span class="sd">    by ``BKGWINDOWS``. The estimated background is supplied to</span>
+<span class="sd">    ``PSFPhotometry`` during the fitting.</span>
+
+<span class="sd">    Supported PSF models are:</span>
+
+<span class="sd">    ``CircularGaussianPSF``</span>
+<span class="sd">        Circular Gaussian PSF with the configured FWHM.</span>
+
+<span class="sd">    ``GaussianPSF``</span>
+<span class="sd">        Elliptical Gaussian PSF with configurable x and y FWHM values</span>
+<span class="sd">        and rotation angle.</span>
+
+<span class="sd">    ``EPSF``</span>
+<span class="sd">        Effective PSF constructed from the image using ``make_epsf``.</span>
+<span class="sd">        The ePSF construction also produces a diagnostic plot.</span>
+
+<span class="sd">    A residual image showing the difference between the input image and</span>
+<span class="sd">    the fitted PSF model is saved to ``plot_dirs`` after the photometry</span>
+<span class="sd">    is completed.</span>
+<span class="sd">    """</span>
+    <span class="n">logger</span> <span class="o">=</span> <span class="n">get_logger</span><span class="p">(</span><span class="s2">"photometry"</span><span class="p">)</span>
+
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"Doing PSF Photometry"</span><span class="p">)</span>
+
+    <span class="n">flext</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">config</span><span class="p">[</span><span class="s1">'inputs'</span><span class="p">][</span><span class="s1">'FLUXEXT'</span><span class="p">])</span>
+    <span class="n">varext</span> <span class="o">=</span> <span class="n">config</span><span class="p">[</span><span class="s1">'inputs'</span><span class="p">][</span><span class="s1">'VAREXT'</span><span class="p">]</span>
+
+    <span class="n">fit_shape</span> <span class="o">=</span> <span class="n">ast</span><span class="o">.</span><span class="n">literal_eval</span><span class="p">(</span><span class="n">config</span><span class="p">[</span><span class="s1">'photometry'</span><span class="p">][</span><span class="s1">'FIT_SHAPE'</span><span class="p">])</span>
+    <span class="n">radius</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">config</span><span class="p">[</span><span class="s1">'photometry'</span><span class="p">][</span><span class="s1">'RADIUS'</span><span class="p">])</span>
+    <span class="n">bkgwindows</span> <span class="o">=</span> <span class="n">ast</span><span class="o">.</span><span class="n">literal_eval</span><span class="p">(</span><span class="n">config</span><span class="p">[</span><span class="s1">'photometry'</span><span class="p">][</span><span class="s1">'BKGWINDOWS'</span><span class="p">])</span>
+
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Radius: </span><span class="si">{</span><span class="n">config</span><span class="p">[</span><span class="s1">'photometry'</span><span class="p">][</span><span class="s1">'RADIUS'</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Bkg Annulus: </span><span class="si">{</span><span class="n">config</span><span class="p">[</span><span class="s1">'photometry'</span><span class="p">][</span><span class="s1">'BKGWINDOWS'</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"fit_shape: </span><span class="si">{</span><span class="n">fit_shape</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">varext</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">varext</span><span class="p">)</span>
+
+    <span class="k">except</span> <span class="ne">ValueError</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"No variance array. Estimating variance from the image."</span><span class="p">)</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="s2">"No variance array. Estimating it from the image."</span><span class="p">)</span>
+
+        <span class="n">varext</span> <span class="o">=</span> <span class="n">flext</span>
+
+    <span class="c1"># Reading data</span>
+    <span class="n">data</span> <span class="o">=</span> <span class="n">fits</span><span class="o">.</span><span class="n">getdata</span><span class="p">(</span><span class="n">fname</span><span class="p">,</span> <span class="n">ext</span><span class="o">=</span><span class="n">flext</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">varext</span> <span class="o">==</span> <span class="n">flext</span><span class="p">:</span>
+        <span class="c1"># No variance place: sky scatter + source Poisson term (gain = 1).</span>
+        <span class="n">_</span><span class="p">,</span> <span class="n">sky</span><span class="p">,</span> <span class="n">sky_std</span> <span class="o">=</span> <span class="n">sigma_clipped_stats</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">sigma</span><span class="o">=</span><span class="mf">3.0</span><span class="p">)</span>
+        <span class="n">var</span> <span class="o">=</span> <span class="n">sky_std</span> <span class="o">**</span> <span class="mi">2</span> <span class="o">+</span> <span class="n">np</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span><span class="n">data</span> <span class="o">-</span> <span class="n">sky</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">var</span> <span class="o">=</span> <span class="n">fits</span><span class="o">.</span><span class="n">getdata</span><span class="p">(</span><span class="n">fname</span><span class="p">,</span> <span class="n">ext</span><span class="o">=</span><span class="n">varext</span><span class="p">)</span>
+
+    <span class="n">bad</span> <span class="o">=</span> <span class="o">~</span><span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">data</span><span class="p">)</span> <span class="o">|</span> <span class="o">~</span><span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">var</span><span class="p">)</span> <span class="o">|</span> <span class="p">(</span><span class="n">var</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">)</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Masking </span><span class="si">{</span><span class="n">bad</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span><span class="si">}</span><span class="s2"> of </span><span class="si">{</span><span class="n">bad</span><span class="o">.</span><span class="n">size</span><span class="si">}</span><span class="s2"> pixels "</span>
+                <span class="s2">"with invalid data or variance"</span><span class="p">)</span>
+
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"PSF model: </span><span class="si">{</span><span class="n">config</span><span class="p">[</span><span class="s1">'photometry'</span><span class="p">][</span><span class="s1">'MODEL'</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="n">error</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">bad</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="n">var</span><span class="p">))</span>  <span class="c1"># placeholder; masked below</span>
+
+    <span class="c1"># Making PSF</span>
+    <span class="k">if</span> <span class="n">config</span><span class="p">[</span><span class="s1">'photometry'</span><span class="p">][</span><span class="s1">'MODEL'</span><span class="p">]</span> <span class="o">==</span> <span class="s1">'CircularGaussianPSF'</span><span class="p">:</span>
+        <span class="n">fwhm</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">config</span><span class="p">[</span><span class="s1">'photometry'</span><span class="p">][</span><span class="s1">'FWHM'</span><span class="p">])</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"With CircularGaussianPSF of FWHM"</span><span class="p">,</span> <span class="n">fwhm</span><span class="p">)</span>
+        <span class="n">psf_model</span> <span class="o">=</span> <span class="n">CircularGaussianPSF</span><span class="p">(</span><span class="n">flux</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">fwhm</span><span class="o">=</span><span class="n">fwhm</span><span class="p">)</span>
+
+    <span class="k">elif</span> <span class="n">config</span><span class="p">[</span><span class="s1">'photometry'</span><span class="p">][</span><span class="s1">'MODEL'</span><span class="p">]</span> <span class="o">==</span> <span class="s1">'GaussianPSF'</span><span class="p">:</span>
+        <span class="n">psf_fwhm</span> <span class="o">=</span> <span class="n">config</span><span class="p">[</span><span class="s1">'photometry'</span><span class="p">][</span><span class="s1">'PSF_FWHM'</span><span class="p">]</span>
+        <span class="n">psf_fwhm</span> <span class="o">=</span> <span class="nb">tuple</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">x</span><span class="p">)</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">ast</span><span class="o">.</span><span class="n">literal_eval</span><span class="p">(</span><span class="n">psf_fwhm</span><span class="p">))</span>
+        <span class="n">psf_angle</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">config</span><span class="p">[</span><span class="s1">'photometry'</span><span class="p">][</span><span class="s1">'PSF_ANGLE'</span><span class="p">])</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"With GaussianPSF of psf fwhm"</span><span class="p">,</span> <span class="n">psf_fwhm</span><span class="p">,</span> <span class="s2">"and psf angle"</span><span class="p">,</span>
+              <span class="n">psf_angle</span><span class="p">)</span>
+        <span class="n">psf_model</span> <span class="o">=</span> <span class="n">GaussianPSF</span><span class="p">(</span><span class="n">flux</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
+                                <span class="n">x_fwhm</span><span class="o">=</span><span class="n">psf_fwhm</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span>
+                                <span class="n">y_fwhm</span><span class="o">=</span><span class="n">psf_fwhm</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span>
+                                <span class="n">theta</span><span class="o">=</span><span class="n">psf_angle</span><span class="p">)</span>
+
+    <span class="k">elif</span> <span class="n">config</span><span class="p">[</span><span class="s1">'photometry'</span><span class="p">][</span><span class="s1">'MODEL'</span><span class="p">]</span> <span class="o">==</span> <span class="s1">'EPSF'</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"With effective PSF"</span><span class="p">)</span>
+        <span class="n">fwhm</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">config</span><span class="p">[</span><span class="s1">'photometry'</span><span class="p">][</span><span class="s1">'FWHM'</span><span class="p">])</span>
+        <span class="n">threshold</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">config</span><span class="p">[</span><span class="s1">'photometry'</span><span class="p">][</span><span class="s1">'THRESHOLD'</span><span class="p">])</span>
+        <span class="n">plot_fname</span> <span class="o">=</span> <span class="n">fname</span><span class="o">.</span><span class="n">with_name</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">fname</span><span class="o">.</span><span class="n">stem</span><span class="si">}</span><span class="s2">_epsf.pdf"</span><span class="p">)</span>
+        <span class="n">plot_fname</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">plot_dirs</span><span class="p">)</span> <span class="o">/</span> <span class="n">plot_fname</span><span class="o">.</span><span class="n">name</span>
+        <span class="n">psf_model</span> <span class="o">=</span> <span class="n">make_epsf</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">err</span><span class="o">=</span><span class="n">error</span><span class="p">,</span>
+                              <span class="n">mask</span><span class="o">=</span><span class="n">bad</span><span class="p">,</span>
+                              <span class="n">star_positions</span><span class="o">=</span><span class="n">positions</span><span class="p">,</span>
+                              <span class="n">fwhm</span><span class="o">=</span><span class="n">fwhm</span><span class="p">,</span>
+                              <span class="n">threshold</span><span class="o">=</span><span class="n">threshold</span><span class="p">,</span>
+                              <span class="n">fit_shape</span><span class="o">=</span><span class="n">fit_shape</span><span class="p">,</span>
+                              <span class="n">aperture_radius</span><span class="o">=</span><span class="n">radius</span><span class="p">,</span>
+                              <span class="n">plot_fname</span><span class="o">=</span><span class="n">plot_fname</span><span class="p">)</span>
+
+    <span class="c1"># background</span>
+
+    <span class="k">if</span> <span class="n">radius</span> <span class="o">&gt;=</span> <span class="n">bkgwindows</span><span class="p">[</span><span class="mi">0</span><span class="p">]:</span>
+        <span class="n">msg</span> <span class="o">=</span> <span class="s2">"RADIUS must be smaller than inner_radius"</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
+
+    <span class="k">if</span> <span class="n">bkgwindows</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">&gt;=</span> <span class="n">bkgwindows</span><span class="p">[</span><span class="mi">1</span><span class="p">]:</span>
+        <span class="n">msg</span> <span class="o">=</span> <span class="s2">"BKGWINDOWS must be (inner_radius, outer_radius)."</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
+
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Using MMMBackground"</span><span class="p">)</span>
+    <span class="n">bkgstat</span> <span class="o">=</span> <span class="n">MMMBackground</span><span class="p">()</span>
+    <span class="n">local_bkg_estimator</span> <span class="o">=</span> <span class="n">LocalBackground</span><span class="p">(</span><span class="n">bkgwindows</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span>
+                                          <span class="n">bkgwindows</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span>
+                                          <span class="n">bkg_estimator</span><span class="o">=</span><span class="n">bkgstat</span><span class="p">)</span>
+
+    <span class="c1"># PSF photometry</span>
+
+    <span class="n">psfphot</span> <span class="o">=</span> <span class="n">PSFPhotometry</span><span class="p">(</span><span class="n">psf_model</span><span class="p">,</span> <span class="n">fit_shape</span><span class="p">,</span>
+                            <span class="n">local_bkg_estimator</span><span class="o">=</span><span class="n">local_bkg_estimator</span><span class="p">,</span>
+                            <span class="n">aperture_radius</span><span class="o">=</span><span class="n">radius</span><span class="p">,</span>
+                            <span class="n">progress_bar</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+
+    <span class="n">phot</span> <span class="o">=</span> <span class="n">psfphot</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">error</span><span class="o">=</span><span class="n">error</span><span class="p">,</span> <span class="n">mask</span><span class="o">=</span><span class="n">bad</span><span class="p">,</span> <span class="n">init_params</span><span class="o">=</span><span class="n">positions</span><span class="p">)</span>
+    <span class="n">resplot_fname</span> <span class="o">=</span> <span class="n">fname</span><span class="o">.</span><span class="n">with_name</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">fname</span><span class="o">.</span><span class="n">stem</span><span class="si">}</span><span class="s2">_psfresidue.pdf"</span><span class="p">)</span>
+    <span class="n">resplot_fname</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">plot_dirs</span><span class="p">)</span> <span class="o">/</span> <span class="n">resplot_fname</span><span class="o">.</span><span class="n">name</span>
+
+    <span class="n">save_residualimg</span><span class="p">(</span><span class="n">data</span><span class="p">,</span>
+                     <span class="n">psfphot</span><span class="o">.</span><span class="n">make_residual_image</span><span class="p">(</span><span class="n">data</span><span class="p">),</span>
+                     <span class="n">fname</span><span class="o">=</span><span class="n">resplot_fname</span><span class="p">,</span>
+                     <span class="n">show_plot</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+
+    <span class="k">return</span> <span class="n">phot</span></div>
+
+
+
+<span class="c1"># -----------------------------</span>
+<span class="c1"># WCS conversion</span>
+<span class="c1"># -----------------------------</span>
+
+
+<div class="viewcode-block" id="save_to_wcs">
+<a class="viewcode-back" href="../../toirex.html#toirex.photometry.save_to_wcs">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">save_to_wcs</span><span class="p">(</span><span class="n">final_fname</span><span class="p">,</span>
+                <span class="n">output_filename</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Add WCS coordinates to the photometry table and save the result.</span>
+
+<span class="sd">    The fitted pixel coordinates (``x_fit`` and ``y_fit``) from the</span>
+<span class="sd">    ``PHOTOMETRY`` extension are converted to celestial coordinates</span>
+<span class="sd">    (RA and Dec) using the WCS information in the primary HDU header.</span>
+<span class="sd">    The resulting RA and Dec columns are added to the photometry table,</span>
+<span class="sd">    and the updated table is saved to a new FITS file with a ``.wcs.fits``</span>
+<span class="sd">    suffix.</span>
+
+<span class="sd">    A history entry is also added to the primary FITS header to record</span>
+<span class="sd">    the addition of the WCS coordinates.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    final_fname : pathlib.Path</span>
+<span class="sd">        Path to the input photometry FITS file.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    None</span>
+<span class="sd">        The WCS-coordinate photometry table is written to a new FITS file.</span>
+<span class="sd">    """</span>
+    <span class="n">logger</span> <span class="o">=</span> <span class="n">get_logger</span><span class="p">(</span><span class="s2">"photometry"</span><span class="p">)</span>
+
+    <span class="n">final_fname</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">final_fname</span><span class="p">)</span>
+    <span class="n">opdir</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">final_fname</span><span class="o">.</span><span class="n">parent</span><span class="p">)</span>
+
+    <span class="k">with</span> <span class="n">fits</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="n">final_fname</span><span class="p">)</span> <span class="k">as</span> <span class="n">hdul</span><span class="p">:</span>
+        <span class="n">primary_header</span> <span class="o">=</span> <span class="n">hdul</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">header</span>
+
+        <span class="n">primary_header</span><span class="o">.</span><span class="n">add_history</span><span class="p">(</span>
+            <span class="s2">"RA and Dec coordinates added to photometry table"</span>
+            <span class="p">)</span>
+
+        <span class="n">w</span> <span class="o">=</span> <span class="n">WCS</span><span class="p">(</span><span class="n">primary_header</span><span class="p">)</span>
+
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">w</span><span class="o">.</span><span class="n">has_celestial</span><span class="p">:</span>
+            <span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span>
+                <span class="s2">"No celestial WCS information found in </span><span class="si">%s</span><span class="s2">."</span>
+                <span class="s2">"Skipping WCS correction."</span><span class="p">,</span>
+                <span class="n">final_fname</span><span class="p">,</span>
+                <span class="p">)</span>
+            <span class="k">return</span>
+
+        <span class="n">phot_table</span> <span class="o">=</span> <span class="n">Table</span><span class="p">(</span><span class="n">hdul</span><span class="p">[</span><span class="s1">'PHOTOMETRY'</span><span class="p">]</span><span class="o">.</span><span class="n">data</span><span class="p">)</span>
+
+        <span class="n">x</span> <span class="o">=</span> <span class="n">phot_table</span><span class="p">[</span><span class="s1">'x_fit'</span><span class="p">]</span>
+        <span class="n">y</span> <span class="o">=</span> <span class="n">phot_table</span><span class="p">[</span><span class="s1">'y_fit'</span><span class="p">]</span>
+
+        <span class="n">ra</span><span class="p">,</span> <span class="n">dec</span> <span class="o">=</span> <span class="n">w</span><span class="o">.</span><span class="n">wcs_pix2world</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
+        <span class="n">ra</span><span class="p">,</span> <span class="n">dec</span> <span class="o">=</span> <span class="n">convert_radec</span><span class="p">(</span><span class="n">ra</span><span class="p">,</span> <span class="n">dec</span><span class="p">)</span>
+
+        <span class="n">colnames</span> <span class="o">=</span> <span class="n">phot_table</span><span class="o">.</span><span class="n">colnames</span>
+
+        <span class="n">reordered</span> <span class="o">=</span> <span class="n">Table</span><span class="p">()</span>
+
+        <span class="n">reordered</span><span class="p">[</span><span class="n">colnames</span><span class="p">[</span><span class="mi">0</span><span class="p">]]</span> <span class="o">=</span> <span class="n">phot_table</span><span class="p">[</span><span class="n">colnames</span><span class="p">[</span><span class="mi">0</span><span class="p">]]</span>
+
+        <span class="n">reordered</span><span class="p">[</span><span class="s1">'RA'</span><span class="p">]</span> <span class="o">=</span> <span class="n">ra</span>
+        <span class="n">reordered</span><span class="p">[</span><span class="s1">'Dec'</span><span class="p">]</span> <span class="o">=</span> <span class="n">dec</span>
+
+        <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">colnames</span><span class="p">[</span><span class="mi">1</span><span class="p">:]:</span>
+            <span class="n">reordered</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="n">phot_table</span><span class="p">[</span><span class="n">name</span><span class="p">]</span>
+
+        <span class="k">if</span> <span class="n">output_filename</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">output_filename</span> <span class="o">=</span> <span class="n">final_fname</span><span class="o">.</span><span class="n">stem</span> <span class="o">+</span> <span class="s2">".wcs.fits"</span>
+            <span class="n">output_filename</span> <span class="o">=</span> <span class="n">opdir</span> <span class="o">/</span> <span class="n">output_filename</span>
+
+        <span class="n">hdu</span> <span class="o">=</span> <span class="n">fits</span><span class="o">.</span><span class="n">BinTableHDU</span><span class="p">(</span><span class="n">data</span><span class="o">=</span><span class="n">reordered</span><span class="p">,</span> <span class="n">header</span><span class="o">=</span><span class="n">primary_header</span><span class="p">,</span>
+                               <span class="n">name</span><span class="o">=</span><span class="s1">'PHOTOMETRY'</span><span class="p">)</span>
+        <span class="n">hdul_out</span> <span class="o">=</span> <span class="n">fits</span><span class="o">.</span><span class="n">HDUList</span><span class="p">([</span><span class="n">fits</span><span class="o">.</span><span class="n">PrimaryHDU</span><span class="p">(</span><span class="n">header</span><span class="o">=</span><span class="n">primary_header</span><span class="p">),</span> <span class="n">hdu</span><span class="p">])</span>
+
+        <span class="n">hdul_out</span><span class="o">.</span><span class="n">writeto</span><span class="p">(</span><span class="n">output_filename</span><span class="p">,</span> <span class="n">overwrite</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"</span><span class="si">{}</span><span class="s2"> saved with WCS coordinates"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">output_filename</span><span class="p">))</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Photometry data saved with WCS coordinates"</span><span class="p">)</span></div>
+
+
+<span class="c1"># -----------------------------</span>
+<span class="c1"># File Saving</span>
+<span class="c1"># -----------------------------</span>
+
+
+<div class="viewcode-block" id="save_photometry">
+<a class="viewcode-back" href="../../toirex.html#toirex.photometry.save_photometry">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">save_photometry</span><span class="p">(</span><span class="n">fname</span><span class="p">,</span>
+                    <span class="n">phot_table</span><span class="p">,</span>
+                    <span class="n">output_filename</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+                    <span class="n">history</span><span class="o">=</span><span class="s2">"Photometry table added"</span><span class="p">,</span>
+                    <span class="n">save_magnitude</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+                    <span class="n">flext</span><span class="o">=</span><span class="mi">0</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Save a photometry table to a new FITS file.</span>
+
+<span class="sd">    The photometry table is stored in a ``PHOTOMETRY`` binary table</span>
+<span class="sd">    extension. The header from the specified input extension is copied</span>
+<span class="sd">    to the primary HDU of the output file, with a history entry added</span>
+<span class="sd">    to record the photometry operation.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    fname : pathlib.Path</span>
+<span class="sd">        Path to the input FITS file.</span>
+
+<span class="sd">    phot_table : astropy.table.Table</span>
+<span class="sd">        Photometry table to be saved in the output FITS file.</span>
+
+<span class="sd">    output_filename : str or pathlib.Path, optional</span>
+<span class="sd">        Output filename for the photometry FITS file. If ``None``, the</span>
+<span class="sd">        output filename is generated from ``fname`` by replacing its</span>
+<span class="sd">        extension with ``".phot.fits"``.</span>
+
+<span class="sd">    history : str, optional</span>
+<span class="sd">        History entry to add to the output FITS header.</span>
+<span class="sd">        Default is ``"Photometry table added"``.</span>
+
+<span class="sd">    flext : int, optional</span>
+<span class="sd">        FITS extension from which the input header is obtained.</span>
+<span class="sd">        Default is ``0``.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    pathlib.Path</span>
+<span class="sd">        Path to the output photometry FITS file.</span>
+<span class="sd">    """</span>
+    <span class="n">logger</span> <span class="o">=</span> <span class="n">get_logger</span><span class="p">(</span><span class="s2">"photometry"</span><span class="p">)</span>
+
+    <span class="n">header</span> <span class="o">=</span> <span class="n">fits</span><span class="o">.</span><span class="n">getheader</span><span class="p">(</span><span class="n">fname</span><span class="p">,</span> <span class="n">ext</span><span class="o">=</span><span class="n">flext</span><span class="p">)</span>
+
+    <span class="c1"># calculating snr</span>
+    <span class="n">calculate_snr</span><span class="p">(</span><span class="n">phot_table</span><span class="p">)</span>
+    <span class="n">header</span><span class="o">.</span><span class="n">add_history</span><span class="p">(</span><span class="s2">"Calculated signal-to-noise ratio of each source"</span><span class="p">)</span>
+
+    <span class="k">if</span> <span class="n">save_magnitude</span><span class="p">:</span>
+        <span class="n">calculate_magnitude</span><span class="p">(</span><span class="n">phot_table</span><span class="p">)</span>
+        <span class="n">header</span><span class="o">.</span><span class="n">add_history</span><span class="p">(</span><span class="s2">"Calculated instrument magnitude"</span><span class="p">)</span>
+
+    <span class="n">table_hdu</span> <span class="o">=</span> <span class="n">fits</span><span class="o">.</span><span class="n">BinTableHDU</span><span class="p">(</span><span class="n">phot_table</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">"PHOTOMETRY"</span><span class="p">)</span>
+
+    <span class="n">header</span><span class="o">.</span><span class="n">add_history</span><span class="p">(</span><span class="n">history</span><span class="p">)</span>
+
+    <span class="n">primary_hdu</span> <span class="o">=</span> <span class="n">fits</span><span class="o">.</span><span class="n">PrimaryHDU</span><span class="p">(</span>
+        <span class="n">header</span><span class="o">=</span><span class="n">header</span>
+        <span class="p">)</span>
+
+    <span class="n">hdul</span> <span class="o">=</span> <span class="n">fits</span><span class="o">.</span><span class="n">HDUList</span><span class="p">([</span><span class="n">primary_hdu</span><span class="p">,</span> <span class="n">table_hdu</span><span class="p">])</span>
+
+    <span class="k">if</span> <span class="n">output_filename</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">opdir</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">fname</span><span class="o">.</span><span class="n">parent</span><span class="p">)</span>
+        <span class="n">output_filename</span> <span class="o">=</span> <span class="n">fname</span><span class="o">.</span><span class="n">stem</span> <span class="o">+</span> <span class="s2">".phot.fits"</span>
+        <span class="n">output_filename</span> <span class="o">=</span> <span class="n">opdir</span> <span class="o">/</span> <span class="n">output_filename</span>
+
+    <span class="n">hdul</span><span class="o">.</span><span class="n">writeto</span><span class="p">(</span><span class="n">output_filename</span><span class="p">,</span> <span class="n">overwrite</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Photometry file saved as </span><span class="si">{</span><span class="n">output_filename</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+    <span class="k">return</span> <span class="n">output_filename</span></div>
+
+
+
+<span class="c1"># -----------------------------</span>
+<span class="c1"># Centroid</span>
+<span class="c1"># -----------------------------</span>
+
+
+<div class="viewcode-block" id="get_centroids">
+<a class="viewcode-back" href="../../toirex.html#toirex.photometry.get_centroids">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">get_centroids</span><span class="p">(</span><span class="n">filename</span><span class="p">,</span>
+                  <span class="n">purpose</span><span class="o">=</span><span class="s1">'read'</span><span class="p">,</span>
+                  <span class="n">new_centroids</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    if purpose == "read", new centroids will not be taken.</span>
+<span class="sd">    Otherwise, write the text file with new_centroids</span>
+<span class="sd">    """</span>
+    <span class="k">if</span> <span class="n">purpose</span> <span class="o">==</span> <span class="s1">'read'</span><span class="p">:</span>
+
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">filename</span><span class="o">.</span><span class="n">exists</span><span class="p">():</span>
+            <span class="k">return</span> <span class="kc">None</span>
+
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">centroids</span> <span class="o">=</span> <span class="n">read_txt_file</span><span class="p">(</span><span class="n">filename</span><span class="p">)</span>
+
+            <span class="c1"># convert y, x to float</span>
+            <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">loc</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">centroids</span><span class="p">):</span>
+                <span class="n">centroids</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">loc</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+                <span class="n">centroids</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">loc</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
+
+            <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">centroids</span><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+                <span class="k">return</span> <span class="kc">None</span>
+
+            <span class="k">else</span><span class="p">:</span>
+                <span class="k">return</span> <span class="n">centroids</span>
+
+    <span class="k">elif</span> <span class="n">purpose</span> <span class="o">==</span> <span class="s1">'write'</span><span class="p">:</span>
+
+        <span class="n">targets_txt</span> <span class="o">=</span> <span class="nb">open</span><span class="p">(</span><span class="n">filename</span><span class="p">,</span> <span class="s1">'w'</span><span class="p">)</span>
+        <span class="n">new_centroids</span> <span class="o">=</span> <span class="p">[</span><span class="nb">list</span><span class="p">(</span><span class="n">row</span><span class="p">)[::</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">new_centroids</span><span class="p">]</span>
+
+        <span class="k">for</span> <span class="n">loc</span> <span class="ow">in</span> <span class="n">new_centroids</span><span class="p">:</span>
+            <span class="n">loc_line</span> <span class="o">=</span> <span class="s2">" "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="nb">map</span><span class="p">(</span><span class="nb">str</span><span class="p">,</span> <span class="n">loc</span><span class="p">))</span> <span class="o">+</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">"</span>
+            <span class="n">targets_txt</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">loc_line</span><span class="p">)</span>
+
+        <span class="n">targets_txt</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"Updated the selected sources list"</span><span class="p">)</span></div>
+
+
+
+<span class="c1"># -----------------------------</span>
+<span class="c1"># SNR</span>
+<span class="c1"># -----------------------------</span>
+
+<div class="viewcode-block" id="calculate_snr">
+<a class="viewcode-back" href="../../toirex.html#toirex.photometry.calculate_snr">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">calculate_snr</span><span class="p">(</span><span class="n">phot_table</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Calculate the signal-to-noise ratio for each detected source.</span>
+
+<span class="sd">    For aperture photometry, the flux uncertainty is calculated as the</span>
+<span class="sd">    square root of ``var_net``. For PSF photometry, the existing</span>
+<span class="sd">    ``flux_err`` column is used.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    phot_table : astropy.table.Table</span>
+<span class="sd">        Photometry table containing either ``flux_net`` and ``var_net``</span>
+<span class="sd">        for aperture photometry, or ``flux_fit`` and ``flux_err`` for</span>
+<span class="sd">        PSF photometry.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    astropy.table.Table</span>
+<span class="sd">        The input photometry table with an additional ``snr`` column.</span>
+<span class="sd">    """</span>
+    <span class="n">logger</span> <span class="o">=</span> <span class="n">get_logger</span><span class="p">(</span><span class="s2">"photometry"</span><span class="p">)</span>
+
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Calculating signal-to-noise ratio"</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"Calculating SNR"</span><span class="p">)</span>
+
+    <span class="c1"># Case in aperture photometry</span>
+    <span class="k">if</span> <span class="s2">"flux_net"</span> <span class="ow">in</span> <span class="n">phot_table</span><span class="o">.</span><span class="n">colnames</span><span class="p">:</span>
+
+        <span class="n">flux</span> <span class="o">=</span> <span class="n">phot_table</span><span class="p">[</span><span class="s1">'flux_net'</span><span class="p">]</span>
+        <span class="n">flux_err</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">phot_table</span><span class="p">[</span><span class="s1">'var_net'</span><span class="p">])</span>
+
+    <span class="c1"># Case in PSF photometry</span>
+    <span class="k">elif</span> <span class="s2">"flux_fit"</span> <span class="ow">in</span> <span class="n">phot_table</span><span class="o">.</span><span class="n">colnames</span><span class="p">:</span>
+        <span class="n">flux</span> <span class="o">=</span> <span class="n">phot_table</span><span class="p">[</span><span class="s1">'flux_fit'</span><span class="p">]</span>
+        <span class="n">flux_err</span> <span class="o">=</span> <span class="n">phot_table</span><span class="p">[</span><span class="s1">'flux_err'</span><span class="p">]</span>
+
+    <span class="c1"># If not both of these cases</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">phot_cols</span> <span class="o">=</span> <span class="n">phot_table</span><span class="o">.</span><span class="n">colnames</span>
+        <span class="n">errormsg</span> <span class="o">=</span> <span class="s2">"Could not identify photometry type from photometry table;"</span>
+        <span class="n">errormsg</span> <span class="o">+=</span> <span class="s2">" expected aperture columns ('flux_net', 'var_net') or PSF"</span>
+        <span class="n">errormsg</span> <span class="o">+=</span> <span class="s2">" columns ('flux_fit', 'flux_err'), but got columns: "</span>
+        <span class="n">errormsg</span> <span class="o">+=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">phot_cols</span><span class="si">}</span><span class="s2">"</span>
+
+        <span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="n">errormsg</span><span class="p">)</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+            <span class="n">errormsg</span>
+        <span class="p">)</span>
+
+    <span class="c1"># snr_calculation</span>
+    <span class="n">phot_table</span><span class="p">[</span><span class="s1">'snr'</span><span class="p">]</span> <span class="o">=</span> <span class="n">flux</span> <span class="o">/</span> <span class="n">flux_err</span>
+
+    <span class="k">return</span> <span class="n">phot_table</span></div>
+
+
+
+<span class="c1"># -----------------------------</span>
+<span class="c1"># Magnitude</span>
+<span class="c1"># -----------------------------</span>
+<div class="viewcode-block" id="calculate_magnitude">
+<a class="viewcode-back" href="../../toirex.html#toirex.photometry.calculate_magnitude">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">calculate_magnitude</span><span class="p">(</span><span class="n">phot_table</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Calculate instrumental magnitudes and their uncertainties.</span>
+
+<span class="sd">    The function supports both aperture and PSF photometry. For aperture</span>
+<span class="sd">    photometry, the net flux is taken from ``flux_net`` and its uncertainty</span>
+<span class="sd">    is calculated from the variance ``var_net``. For PSF photometry, the</span>
+<span class="sd">    fitted flux and its uncertainty are taken from ``flux_fit`` and</span>
+<span class="sd">    ``flux_err``, respectively.</span>
+
+<span class="sd">    The instrumental magnitude is calculated as</span>
+
+<span class="sd">    .. math::</span>
+
+<span class="sd">        m = -2.5 \\log_{10}(F),</span>
+
+<span class="sd">    and its uncertainty is propagated from the flux uncertainty as</span>
+
+<span class="sd">    .. math::</span>
+
+<span class="sd">        \\sigma_m = \\frac{2.5}{\\ln(10)}</span>
+<span class="sd">        \\frac{\\sigma_F}{F}.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    phot_table : astropy.table.Table</span>
+<span class="sd">        Photometry table containing either the aperture photometry columns</span>
+<span class="sd">        ``flux_net`` and ``var_net``, or the PSF photometry columns</span>
+<span class="sd">        ``flux_fit`` and ``flux_err``.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    astropy.table.Table</span>
+<span class="sd">        The input photometry table with two additional columns,</span>
+<span class="sd">        ``mag`` and ``mag_err``, containing the instrumental magnitude</span>
+<span class="sd">        and its uncertainty.</span>
+
+<span class="sd">    Raises</span>
+<span class="sd">    ------</span>
+<span class="sd">    ValueError</span>
+<span class="sd">        If the photometry table does not contain the expected columns for</span>
+<span class="sd">        either aperture or PSF photometry.</span>
+<span class="sd">    """</span>
+    <span class="n">logger</span> <span class="o">=</span> <span class="n">get_logger</span><span class="p">(</span><span class="s2">"photometry"</span><span class="p">)</span>
+
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Calculating instrument magnitude"</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"Calculating instrument magnitudes"</span><span class="p">)</span>
+
+    <span class="c1"># Case in aperture photometry</span>
+    <span class="k">if</span> <span class="s2">"flux_net"</span> <span class="ow">in</span> <span class="n">phot_table</span><span class="o">.</span><span class="n">colnames</span><span class="p">:</span>
+
+        <span class="n">flux</span> <span class="o">=</span> <span class="n">phot_table</span><span class="p">[</span><span class="s1">'flux_net'</span><span class="p">]</span>
+        <span class="n">flux_err</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">phot_table</span><span class="p">[</span><span class="s1">'var_net'</span><span class="p">])</span>
+
+    <span class="c1"># Case in PSF photometry</span>
+    <span class="k">elif</span> <span class="s2">"flux_fit"</span> <span class="ow">in</span> <span class="n">phot_table</span><span class="o">.</span><span class="n">colnames</span><span class="p">:</span>
+        <span class="n">flux</span> <span class="o">=</span> <span class="n">phot_table</span><span class="p">[</span><span class="s1">'flux_fit'</span><span class="p">]</span>
+        <span class="n">flux_err</span> <span class="o">=</span> <span class="n">phot_table</span><span class="p">[</span><span class="s1">'flux_err'</span><span class="p">]</span>
+
+    <span class="c1"># If not both of these cases</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">phot_cols</span> <span class="o">=</span> <span class="n">phot_table</span><span class="o">.</span><span class="n">colnames</span>
+        <span class="n">errormsg</span> <span class="o">=</span> <span class="s2">"Could not identify photometry type from photometry table;"</span>
+        <span class="n">errormsg</span> <span class="o">+=</span> <span class="s2">" expected aperture columns ('flux_net', 'var_net') or PSF"</span>
+        <span class="n">errormsg</span> <span class="o">+=</span> <span class="s2">" columns ('flux_fit', 'flux_err'), but got columns: "</span>
+        <span class="n">errormsg</span> <span class="o">+=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">phot_cols</span><span class="si">}</span><span class="s2">"</span>
+
+        <span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="n">errormsg</span><span class="p">)</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+            <span class="n">errormsg</span>
+        <span class="p">)</span>
+
+    <span class="c1"># Magnitude calculation</span>
+    <span class="n">phot_table</span><span class="p">[</span><span class="s2">"mag"</span><span class="p">]</span> <span class="o">=</span> <span class="o">-</span><span class="mf">2.5</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">log10</span><span class="p">(</span><span class="n">flux</span><span class="p">)</span>
+    <span class="n">phot_table</span><span class="p">[</span><span class="s2">"mag_err"</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="mf">2.5</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="mi">10</span><span class="p">))</span> <span class="o">*</span> <span class="p">(</span><span class="n">flux_err</span> <span class="o">/</span> <span class="n">flux</span><span class="p">)</span>
+
+    <span class="k">return</span> <span class="n">phot_table</span></div>
+
+
+
+<span class="c1"># -----------------------------</span>
+<span class="c1"># Source finding</span>
+<span class="c1"># -----------------------------</span>
+
+<div class="viewcode-block" id="find_sources">
+<a class="viewcode-back" href="../../toirex.html#toirex.photometry.find_sources">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">find_sources</span><span class="p">(</span>
+        <span class="n">config</span><span class="p">,</span>
+        <span class="n">frametoextract</span><span class="p">,</span>
+        <span class="n">plot_dir</span>
+<span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Find source positions in an astronomical image.</span>
+
+<span class="sd">    Sources can be identified automatically or manually according to the</span>
+<span class="sd">    ``FINDSOURCE`` configuration option. In automatic mode, sources are</span>
+<span class="sd">    detected using :func:`targetfind_auto`. If source editing is enabled,</span>
+<span class="sd">    the automatically detected sources are subsequently passed to</span>
+<span class="sd">    :func:`targetfind_manual` for interactive adjustment.</span>
+
+<span class="sd">    In manual mode, initial source positions are read from the configured</span>
+<span class="sd">    source list and passed to :func:`targetfind_manual`.</span>
+
+<span class="sd">    The final source positions are written to the configured source list</span>
+<span class="sd">    and returned.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    config : dict</span>
+<span class="sd">        Configuration dictionary containing the photometry settings,</span>
+<span class="sd">        including source-finding method, aperture radius, background</span>
+<span class="sd">        windows, source list, FWHM, and detection threshold.</span>
+
+<span class="sd">    frametoextract : str or pathlib.Path</span>
+<span class="sd">        Path to the frame in which sources are to be identified.</span>
+
+<span class="sd">    plot_dir : str or pathlib.Path</span>
+<span class="sd">        Directory where source-finding plots are saved.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    astropy.table.Table</span>
+<span class="sd">        Table containing the final source positions.</span>
+
+<span class="sd">    Raises</span>
+<span class="sd">    ------</span>
+<span class="sd">    KeyError</span>
+<span class="sd">        If required photometry configuration parameters are missing.</span>
+
+<span class="sd">    ValueError</span>
+<span class="sd">        If a numerical configuration parameter cannot be converted to</span>
+<span class="sd">        the required type.</span>
+<span class="sd">    """</span>
+
+    <span class="n">logger</span> <span class="o">=</span> <span class="n">get_logger</span><span class="p">(</span><span class="s2">"photometry"</span><span class="p">)</span>
+    <span class="n">opdir</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">frametoextract</span><span class="p">)</span><span class="o">.</span><span class="n">parent</span>
+
+    <span class="n">radius</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">config</span><span class="p">[</span><span class="s1">'photometry'</span><span class="p">][</span><span class="s1">'RADIUS'</span><span class="p">])</span>
+    <span class="n">bkgwindows</span> <span class="o">=</span> <span class="n">ast</span><span class="o">.</span><span class="n">literal_eval</span><span class="p">(</span>
+        <span class="n">config</span><span class="p">[</span><span class="s1">'photometry'</span><span class="p">][</span><span class="s1">'BKGWINDOWS'</span><span class="p">]</span>
+    <span class="p">)</span>
+
+    <span class="n">sources_txtfname</span> <span class="o">=</span> <span class="n">opdir</span> <span class="o">/</span> <span class="n">config</span><span class="p">[</span><span class="s1">'photometry'</span><span class="p">][</span><span class="s1">'SOURCELIST'</span><span class="p">]</span>
+    <span class="n">editsource</span> <span class="o">=</span> <span class="n">config</span><span class="p">[</span><span class="s1">'photometry'</span><span class="p">][</span><span class="s1">'EDITSOURCE'</span><span class="p">]</span> <span class="o">==</span> <span class="s1">'YES'</span>
+    <span class="k">if</span> <span class="n">config</span><span class="p">[</span><span class="s1">'photometry'</span><span class="p">][</span><span class="s1">'FINDSOURCE'</span><span class="p">]</span> <span class="o">==</span> <span class="s1">'AUTO'</span><span class="p">:</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Finding source AUTO"</span><span class="p">)</span>
+        <span class="n">fwhm</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">config</span><span class="p">[</span><span class="s1">'photometry'</span><span class="p">][</span><span class="s1">'FWHM'</span><span class="p">])</span>
+        <span class="n">threshold</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">config</span><span class="p">[</span><span class="s1">'photometry'</span><span class="p">][</span><span class="s1">'THRESHOLD'</span><span class="p">])</span>
+        <span class="n">centroids</span> <span class="o">=</span> <span class="n">targetfind_auto</span><span class="p">(</span>
+            <span class="n">frametoextract</span><span class="p">,</span>
+            <span class="n">fwhm</span><span class="o">=</span><span class="n">fwhm</span><span class="p">,</span>
+            <span class="n">threshold</span><span class="o">=</span><span class="n">threshold</span><span class="p">,</span>
+            <span class="n">show_plot</span><span class="o">=</span><span class="ow">not</span> <span class="n">editsource</span><span class="p">,</span>
+            <span class="n">plot_dirs</span><span class="o">=</span><span class="n">plot_dir</span><span class="p">,</span>
+            <span class="n">aperture_radii</span><span class="o">=</span><span class="p">(</span><span class="n">radius</span><span class="p">,</span> <span class="n">bkgwindows</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">bkgwindows</span><span class="p">[</span><span class="mi">1</span><span class="p">]),</span>
+        <span class="p">)</span>
+
+        <span class="k">if</span> <span class="n">editsource</span><span class="p">:</span>
+            <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Editing the sources found"</span><span class="p">)</span>
+            <span class="n">centroids</span> <span class="o">=</span> <span class="n">targetfind_manual</span><span class="p">(</span>
+                <span class="n">frametoextract</span><span class="p">,</span>
+                <span class="n">centroids_0</span><span class="o">=</span><span class="n">table_to_centroids</span><span class="p">(</span><span class="n">centroids</span><span class="p">),</span>
+                <span class="n">aperture_radii</span><span class="o">=</span><span class="p">(</span><span class="n">radius</span><span class="p">,</span> <span class="n">bkgwindows</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">bkgwindows</span><span class="p">[</span><span class="mi">1</span><span class="p">]),</span>
+                <span class="n">plot_dirs</span><span class="o">=</span><span class="n">plot_dir</span>
+            <span class="p">)</span>
+
+    <span class="k">elif</span> <span class="n">config</span><span class="p">[</span><span class="s1">'photometry'</span><span class="p">][</span><span class="s1">'FINDSOURCE'</span><span class="p">]</span> <span class="o">==</span> <span class="s1">'MANUAL'</span><span class="p">:</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Finding source MANUAL"</span><span class="p">)</span>
+        <span class="n">centroids_0</span> <span class="o">=</span> <span class="n">get_centroids</span><span class="p">(</span><span class="n">sources_txtfname</span><span class="p">,</span> <span class="n">purpose</span><span class="o">=</span><span class="s1">'read'</span><span class="p">)</span>
+        <span class="n">centroids</span> <span class="o">=</span> <span class="n">targetfind_manual</span><span class="p">(</span>
+            <span class="n">frametoextract</span><span class="p">,</span>
+            <span class="n">centroids_0</span><span class="o">=</span><span class="n">centroids_0</span><span class="p">,</span>
+            <span class="n">aperture_radii</span><span class="o">=</span><span class="p">(</span><span class="n">radius</span><span class="p">,</span> <span class="n">bkgwindows</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">bkgwindows</span><span class="p">[</span><span class="mi">1</span><span class="p">]),</span>
+            <span class="n">plot_dirs</span><span class="o">=</span><span class="n">plot_dir</span>
+        <span class="p">)</span>
+
+    <span class="n">get_centroids</span><span class="p">(</span><span class="n">sources_txtfname</span><span class="p">,</span> <span class="n">purpose</span><span class="o">=</span><span class="s1">'write'</span><span class="p">,</span>
+                  <span class="n">new_centroids</span><span class="o">=</span><span class="n">centroids</span><span class="p">)</span>
+
+    <span class="k">return</span> <span class="n">centroids</span></div>
+
+
+
+<span class="c1"># -----------------------------</span>
+<span class="c1"># Extraction</span>
+<span class="c1"># -----------------------------</span>
+
+<div class="viewcode-block" id="extract_photometry">
+<a class="viewcode-back" href="../../toirex.html#toirex.photometry.extract_photometry">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">extract_photometry</span><span class="p">(</span>
+        <span class="n">config</span><span class="p">,</span>
+        <span class="n">frametoextract</span><span class="p">,</span>
+        <span class="n">centroids</span><span class="p">,</span>
+        <span class="n">plot_dir</span><span class="p">,</span>
+        <span class="n">output_filename</span><span class="o">=</span><span class="kc">None</span>
+<span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Extract and save photometry using the configured photometry method.</span>
+
+<span class="sd">    The photometry method is selected from the ``METHOD`` entry in the</span>
+<span class="sd">    ``photometry`` configuration. PSF photometry is performed using</span>
+<span class="sd">    :func:`psf_photometry_subrot`, while aperture photometry is performed</span>
+<span class="sd">    using :func:`aperture_photometry_subrot`. The resulting photometry</span>
+<span class="sd">    table is then saved using :func:`save_photometry`.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    config : dict</span>
+<span class="sd">        Configuration dictionary containing the ``photometry`` and</span>
+<span class="sd">        ``inputs`` sections. The ``photometry`` section must specify</span>
+<span class="sd">        ``METHOD`` and ``SAVE_MAGNITUDE``. The ``inputs`` section must</span>
+<span class="sd">        specify the flux FITS extension through ``FLUXEXT``.</span>
+
+<span class="sd">    frametoextract : str or pathlib.Path</span>
+<span class="sd">        Path to the FITS frame from which photometry is to be extracted.</span>
+
+<span class="sd">    centroids : astropy.table.Table or array-like</span>
+<span class="sd">        Initial source positions to be used for photometry. For PSF</span>
+<span class="sd">        photometry, the positions are passed to</span>
+<span class="sd">        :func:`psf_photometry_subrot`. For aperture photometry, they are</span>
+<span class="sd">        passed to :func:`aperture_photometry_subrot`.</span>
+
+<span class="sd">    plot_dir : str or pathlib.Path</span>
+<span class="sd">        Directory in which diagnostic plots generated during PSF</span>
+<span class="sd">        photometry are saved. This argument is ignored for aperture</span>
+<span class="sd">        photometry.</span>
+
+<span class="sd">    output_fname : str or pathlib.Path, optional</span>
+<span class="sd">        Output filename for the photometry FITS file. If ``None``, the</span>
+<span class="sd">        output filename is generated from ``fname`` by replacing its</span>
+<span class="sd">        extension with ``".phot.fits"``.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    str or pathlib.Path</span>
+<span class="sd">        Path to the FITS file containing the saved photometry table.</span>
+
+<span class="sd">    Raises</span>
+<span class="sd">    ------</span>
+<span class="sd">    KeyError</span>
+<span class="sd">        If required entries such as ``photometry``, ``METHOD``,</span>
+<span class="sd">        ``SAVE_MAGNITUDE``, ``inputs``, or ``FLUXEXT`` are missing from</span>
+<span class="sd">        ``config``.</span>
+
+<span class="sd">    ValueError</span>
+<span class="sd">        If ``METHOD`` is not ``'PSF'`` or ``'Aperture'``.</span>
+
+<span class="sd">    Notes</span>
+<span class="sd">    -----</span>
+<span class="sd">    If ``SAVE_MAGNITUDE`` is set to ``'Y'``, magnitude and magnitude</span>
+<span class="sd">    uncertainty are calculated and included in the saved photometry</span>
+<span class="sd">    table by :func:`save_photometry`.</span>
+
+<span class="sd">    The photometry method-specific routine returns the photometry table,</span>
+<span class="sd">    which is then passed to :func:`save_photometry` along with the input</span>
+<span class="sd">    frame and flux extension information.</span>
+<span class="sd">    """</span>
+    <span class="n">logger</span> <span class="o">=</span> <span class="n">get_logger</span><span class="p">(</span><span class="s1">'photometry'</span><span class="p">)</span>
+
+    <span class="c1"># Doing photometry</span>
+    <span class="k">if</span> <span class="n">config</span><span class="p">[</span><span class="s1">'photometry'</span><span class="p">][</span><span class="s1">'METHOD'</span><span class="p">]</span> <span class="o">==</span> <span class="s1">'PSF'</span><span class="p">:</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Doing PSF Photometry"</span><span class="p">)</span>
+        <span class="n">phot_table</span> <span class="o">=</span> <span class="n">psf_photometry_subrot</span><span class="p">(</span><span class="n">config</span><span class="p">,</span> <span class="n">frametoextract</span><span class="p">,</span>
+                                           <span class="n">positions</span><span class="o">=</span><span class="n">centroids</span><span class="p">,</span>
+                                           <span class="n">plot_dirs</span><span class="o">=</span><span class="n">plot_dir</span><span class="p">)</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"PSF Photometry DONE"</span><span class="p">)</span>
+        <span class="n">history</span> <span class="o">=</span> <span class="s2">"PSF photometry table added on file update."</span>
+
+    <span class="k">elif</span> <span class="n">config</span><span class="p">[</span><span class="s1">'photometry'</span><span class="p">][</span><span class="s1">'METHOD'</span><span class="p">]</span> <span class="o">==</span> <span class="s1">'Aperture'</span><span class="p">:</span>
+        <span class="n">phot_table</span> <span class="o">=</span> <span class="n">aperture_photometry_subrot</span><span class="p">(</span><span class="n">config</span><span class="p">,</span> <span class="n">frametoextract</span><span class="p">,</span>
+                                                <span class="n">positions</span><span class="o">=</span><span class="n">centroids</span><span class="p">)</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Aperture Photometry DONE"</span><span class="p">)</span>
+        <span class="n">history</span> <span class="o">=</span> <span class="s2">"Aperture photometry table added on file update."</span>
+
+    <span class="n">save_magnitude</span> <span class="o">=</span> <span class="n">config</span><span class="p">[</span><span class="s1">'photometry'</span><span class="p">][</span><span class="s1">'SAVE_MAGNITUDE'</span><span class="p">]</span> <span class="o">==</span> <span class="s1">'Y'</span>
+    <span class="n">flext</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">config</span><span class="p">[</span><span class="s1">'inputs'</span><span class="p">][</span><span class="s1">'FLUXEXT'</span><span class="p">])</span>
+
+    <span class="n">withphot</span> <span class="o">=</span> <span class="n">save_photometry</span><span class="p">(</span>
+        <span class="n">frametoextract</span><span class="p">,</span>
+        <span class="n">phot_table</span><span class="p">,</span>
+        <span class="n">output_filename</span><span class="o">=</span><span class="n">output_filename</span><span class="p">,</span>
+        <span class="n">history</span><span class="o">=</span><span class="n">history</span><span class="p">,</span>
+        <span class="n">save_magnitude</span><span class="o">=</span><span class="n">save_magnitude</span><span class="p">,</span>
+        <span class="n">flext</span><span class="o">=</span><span class="n">flext</span>
+        <span class="p">)</span>
+
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"Photometry data saved to </span><span class="si">{}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">withphot</span><span class="p">))</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Output saved as </span><span class="si">{</span><span class="n">withphot</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+    <span class="k">return</span> <span class="n">withphot</span></div>
+
+
+
+<span class="c1"># -----------------------------</span>
+<span class="c1"># Processes of photometry</span>
+<span class="c1"># -----------------------------</span>
+
+
+<div class="viewcode-block" id="phot_process">
+<a class="viewcode-back" href="../../toirex.html#toirex.photometry.phot_process">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">phot_process</span><span class="p">(</span><span class="n">config</span><span class="p">,</span>
+                 <span class="n">filename</span><span class="p">,</span>
+                 <span class="n">opdir</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+                 <span class="n">output_filename</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Perform the complete photometry processing for a single frame.</span>
+
+<span class="sd">    The frame path is resolved relative to ``opdir`` when provided.</span>
+<span class="sd">    A directory for photometry plots is created within ``opdir``.</span>
+<span class="sd">    Sources are then identified, photometry is extracted for the</span>
+<span class="sd">    detected sources, and WCS coordinates are added to the resulting</span>
+<span class="sd">    photometry table.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    config : dict</span>
+<span class="sd">        Configuration dictionary containing the photometry settings.</span>
+
+<span class="sd">    filename : str or pathlib.Path</span>
+<span class="sd">        Name or path of the frame to be processed. If ``opdir`` is</span>
+<span class="sd">        provided, the frame is interpreted relative to that directory.</span>
+
+<span class="sd">    opdir : str or pathlib.Path, optional</span>
+<span class="sd">        Output directory containing the frame and where photometry</span>
+<span class="sd">        products and plots will be saved. If ``None``, the parent</span>
+<span class="sd">        directory of ``frametoextract`` is used.</span>
+
+<span class="sd">    output_filename : str or pathlib.Path, optional</span>
+<span class="sd">        Output filename for the photometry FITS file. If ``None``, the</span>
+<span class="sd">        output filename is generated from ``fname`` by replacing its</span>
+<span class="sd">        extension with ``".phot.fits"``.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    None</span>
+<span class="sd">        The processed photometry is saved to disk, and no value is</span>
+<span class="sd">        returned.</span>
+<span class="sd">    """</span>
+
+    <span class="n">logger</span> <span class="o">=</span> <span class="n">get_logger</span><span class="p">(</span><span class="s2">"photometry"</span><span class="p">)</span>
+
+    <span class="n">filename</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">filename</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">opdir</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">opdir</span> <span class="o">=</span> <span class="n">filename</span><span class="o">.</span><span class="n">parent</span>
+
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">opdir</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">opdir</span><span class="p">)</span>
+        <span class="n">filename</span> <span class="o">=</span> <span class="n">opdir</span> <span class="o">/</span> <span class="n">filename</span>
+
+    <span class="c1"># Making directory to save plots</span>
+    <span class="n">plot_dir</span> <span class="o">=</span> <span class="n">opdir</span> <span class="o">/</span> <span class="s2">"Photometry_plots"</span>
+    <span class="n">plot_dir</span><span class="o">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+
+    <span class="n">centroids</span> <span class="o">=</span> <span class="n">find_sources</span><span class="p">(</span>
+        <span class="n">config</span><span class="p">,</span>
+        <span class="n">filename</span><span class="p">,</span>
+        <span class="n">plot_dir</span>
+        <span class="p">)</span>
+
+    <span class="n">withphot</span> <span class="o">=</span> <span class="n">extract_photometry</span><span class="p">(</span>
+        <span class="n">config</span><span class="p">,</span>
+        <span class="n">filename</span><span class="p">,</span>
+        <span class="n">centroids</span><span class="p">,</span>
+        <span class="n">plot_dir</span><span class="p">,</span>
+        <span class="n">output_filename</span><span class="o">=</span><span class="n">output_filename</span>
+        <span class="p">)</span>
+
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"WCS correction on </span><span class="si">{</span><span class="n">withphot</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="n">save_to_wcs</span><span class="p">(</span><span class="n">withphot</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="photometry_extraction">
+<a class="viewcode-back" href="../../toirex.html#toirex.photometry.photometry_extraction">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">photometry_extraction</span><span class="p">(</span><span class="n">config</span><span class="p">,</span>
+                          <span class="n">dirname</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Perform photometry extraction for all frames in a directory.</span>
+
+<span class="sd">    Searches the specified output directory for group files matching</span>
+<span class="sd">    ``Readytoextract_group*.txt``. Each group file contains the names of</span>
+<span class="sd">    frames to be processed. The frames are read from the group files and</span>
+<span class="sd">    passed to :func:`phot_process` for source detection, photometry</span>
+<span class="sd">    extraction, and WCS correction.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    config : dict</span>
+<span class="sd">        Configuration dictionary containing the output directory under</span>
+<span class="sd">        ``config['outputs']['OP_DIR']`` and the photometry settings.</span>
+
+<span class="sd">    dirname : str</span>
+<span class="sd">        Name of the directory within the configured output directory</span>
+<span class="sd">        containing the group files and frames to be processed.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    None</span>
+<span class="sd">        This function performs photometry extraction and does not return</span>
+<span class="sd">        a value.</span>
+<span class="sd">    """</span>
+
+    <span class="n">logger</span> <span class="o">=</span> <span class="n">get_logger</span><span class="p">(</span><span class="s2">"photometry"</span><span class="p">)</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Doing photometry"</span><span class="p">)</span>
+
+    <span class="n">opdir</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">config</span><span class="p">[</span><span class="s1">'outputs'</span><span class="p">][</span><span class="s1">'OP_DIR'</span><span class="p">])</span> <span class="o">/</span> <span class="n">dirname</span>
+
+    <span class="n">reduce_txtfname</span> <span class="o">=</span> <span class="s2">"Readytoextract_group*.txt"</span>
+    <span class="n">txtfiles_groups</span> <span class="o">=</span> <span class="n">opdir</span><span class="o">.</span><span class="n">glob</span><span class="p">(</span><span class="n">reduce_txtfname</span><span class="p">)</span>
+
+    <span class="k">for</span> <span class="n">groupfile</span> <span class="ow">in</span> <span class="n">txtfiles_groups</span><span class="p">:</span>
+        <span class="n">txtfile_full</span> <span class="o">=</span> <span class="n">read_txt_file</span><span class="p">(</span><span class="n">groupfile</span><span class="p">)</span>
+
+        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Running for files in </span><span class="si">{</span><span class="n">groupfile</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+        <span class="k">for</span> <span class="n">txtline</span> <span class="ow">in</span> <span class="n">txtfile_full</span><span class="p">:</span>
+            <span class="n">frametoextract</span> <span class="o">=</span> <span class="n">txtline</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+
+            <span class="n">phot_process</span><span class="p">(</span><span class="n">config</span><span class="p">,</span> <span class="n">frametoextract</span><span class="p">,</span>
+                         <span class="n">opdir</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="parse_args">
+<a class="viewcode-back" href="../../toirex.html#toirex.photometry.parse_args">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">parse_args</span><span class="p">(</span><span class="n">raw_args</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+    <span class="n">parser</span> <span class="o">=</span> <span class="n">argparse</span><span class="o">.</span><span class="n">ArgumentParser</span><span class="p">(</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"Permorm photometry directly on a frame"</span><span class="p">)</span>
+
+    <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"fname"</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="nb">str</span><span class="p">,</span>
+                        <span class="n">help</span><span class="o">=</span><span class="s2">"The 2D Frame to perform the photometry"</span><span class="p">)</span>
+    <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"config"</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="nb">str</span><span class="p">,</span>
+                        <span class="n">help</span><span class="o">=</span><span class="s2">"Config for photometry"</span><span class="p">)</span>
+    <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"outputfile"</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="nb">str</span><span class="p">,</span>
+                        <span class="n">help</span><span class="o">=</span><span class="p">(</span><span class="s2">"Output filenname to write "</span>
+                              <span class="s2">"extracted photoemtry data"</span>
+                              <span class="p">)</span>
+                        <span class="p">)</span>
+
+    <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"--flux"</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="nb">int</span><span class="p">,</span>
+                        <span class="n">default</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span>
+                        <span class="n">help</span><span class="o">=</span><span class="s2">"Extension of flux array"</span><span class="p">)</span>
+    <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"--var"</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="nb">int</span><span class="p">,</span>
+                        <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+                        <span class="n">help</span><span class="o">=</span><span class="s2">"Extension of variance array"</span><span class="p">)</span>
+    <span class="n">args</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">parse_args</span><span class="p">(</span><span class="n">raw_args</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">args</span></div>
+
+
+
+<div class="viewcode-block" id="phot_main">
+<a class="viewcode-back" href="../../toirex.html#toirex.photometry.phot_main">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">phot_main</span><span class="p">(</span><span class="n">raw_args</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+    <span class="n">args</span> <span class="o">=</span> <span class="n">parse_args</span><span class="p">(</span><span class="n">raw_args</span><span class="p">)</span>
+    <span class="n">configfile</span> <span class="o">=</span> <span class="n">args</span><span class="o">.</span><span class="n">config</span>
+    <span class="n">config</span> <span class="o">=</span> <span class="n">read_config</span><span class="p">(</span><span class="n">configfile</span><span class="p">)</span>
+    <span class="n">outputfile</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">args</span><span class="o">.</span><span class="n">outputfile</span><span class="p">)</span>
+
+    <span class="k">for</span> <span class="n">section</span> <span class="ow">in</span> <span class="p">(</span><span class="s1">'inits'</span><span class="p">,</span> <span class="s1">'inputs'</span><span class="p">,</span> <span class="s1">'outputs'</span><span class="p">,</span> <span class="s1">'logging'</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">section</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">config</span><span class="p">:</span>
+            <span class="n">config</span><span class="o">.</span><span class="n">add_section</span><span class="p">(</span><span class="n">section</span><span class="p">)</span>
+
+    <span class="n">config</span><span class="p">[</span><span class="s1">'inits'</span><span class="p">]</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="s1">'INSTRUMENT'</span><span class="p">,</span> <span class="s1">'TOIREX-PHOTOMETRY'</span><span class="p">)</span>
+    <span class="n">config</span><span class="p">[</span><span class="s1">'logging'</span><span class="p">]</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="s1">'LEVEL'</span><span class="p">,</span> <span class="s1">'INFO'</span><span class="p">)</span>
+    <span class="n">config</span><span class="p">[</span><span class="s1">'inputs'</span><span class="p">]</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="s1">'FLUXEXT'</span><span class="p">,</span> <span class="s1">'0'</span><span class="p">)</span>
+    <span class="n">config</span><span class="p">[</span><span class="s1">'inputs'</span><span class="p">]</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="s1">'VAREXT'</span><span class="p">,</span> <span class="s1">'None'</span><span class="p">)</span>
+
+    <span class="k">if</span> <span class="n">args</span><span class="o">.</span><span class="n">flux</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">config</span><span class="p">[</span><span class="s1">'inputs'</span><span class="p">][</span><span class="s1">'FLUXEXT'</span><span class="p">]</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">args</span><span class="o">.</span><span class="n">flux</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">args</span><span class="o">.</span><span class="n">var</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">config</span><span class="p">[</span><span class="s1">'inputs'</span><span class="p">][</span><span class="s1">'VAREXT'</span><span class="p">]</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">args</span><span class="o">.</span><span class="n">var</span><span class="p">)</span>
+
+    <span class="c1"># Log is written next to the output file</span>
+    <span class="n">config</span><span class="p">[</span><span class="s1">'outputs'</span><span class="p">][</span><span class="s1">'OP_DIR'</span><span class="p">]</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">outputfile</span><span class="o">.</span><span class="n">parent</span><span class="p">)</span>
+    <span class="n">setup_logger_from_config</span><span class="p">(</span><span class="n">config</span><span class="p">,</span> <span class="n">log_file</span><span class="o">=</span><span class="s2">"tophot.log"</span><span class="p">)</span>
+
+    <span class="n">phot_process</span><span class="p">(</span><span class="n">config</span><span class="p">,</span>
+                 <span class="n">args</span><span class="o">.</span><span class="n">fname</span><span class="p">,</span>
+                 <span class="n">output_filename</span><span class="o">=</span><span class="n">args</span><span class="o">.</span><span class="n">outputfile</span><span class="p">)</span></div>
+
+
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
+    <span class="n">_</span> <span class="o">=</span> <span class="n">phot_main</span><span class="p">()</span>
+
+<span class="c1"># End</span>
+</pre></div>
+
+            <div class="clearer"></div>
+          </div>
+        </div>
+      </div>
+      <div class="sphinxsidebar" role="navigation" aria-label="Main">
+        <div class="sphinxsidebarwrapper">
+            <p class="logo"><a href="../../index.html">
+              <img class="logo" src="../../_static/toirex_logo.png" alt="Logo of TOIREx"/>
+            </a></p>
+<search id="searchbox" style="display: none" role="search">
+  <h3 id="searchlabel">Quick search</h3>
+    <div class="searchformwrapper">
+    <form class="search" action="../../search.html" method="get">
+      <input type="text" name="q" aria-labelledby="searchlabel" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"/>
+      <input type="submit" value="Go" />
+    </form>
+    </div>
+</search>
+<script>document.getElementById('searchbox').style.display = "block"</script>
+        </div>
+      </div>
+      <div class="clearer"></div>
+    </div>
+    <div class="related" role="navigation" aria-label="Related">
+      <h3>Navigation</h3>
+      <ul>
+        <li class="right" style="margin-right: 10px">
+          <a href="../../genindex.html" title="General Index"
+             >index</a></li>
+        <li class="right" >
+          <a href="../../py-modindex.html" title="Python Module Index"
+             >modules</a> |</li>
+        <li class="nav-item nav-item-0"><a href="../../index.html">TOIREx  documentation</a> &#187;</li>
+          <li class="nav-item nav-item-1"><a href="../index.html" >Module code</a> &#187;</li>
+        <li class="nav-item nav-item-this"><a href="">toirex.photometry</a></li> 
+      </ul>
+    </div>
+    <div class="footer" role="contentinfo">
+    &#169; Copyright 2025, Varghese Reji.
+      Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.0.4.
+    </div>
+  </body>
+</html>

@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+
+<html lang="en" data-content_root="./">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Executing TOIREx &#8212; TOIREx  documentation</title>
+    <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="_static/nature.css?v=279e0f84" />
+    <script src="_static/documentation_options.js?v=5929fcd5"></script>
+    <script src="_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="Standalone Tools" href="standalone.html" />
+    <link rel="prev" title="Configuration and Setup" href="setup.html" /> 
+  </head><body>
+    <div class="related" role="navigation" aria-label="Related">
+      <h3>Navigation</h3>
+      <ul>
+        <li class="right" style="margin-right: 10px">
+          <a href="genindex.html" title="General Index"
+             accesskey="I">index</a></li>
+        <li class="right" >
+          <a href="py-modindex.html" title="Python Module Index"
+             >modules</a> |</li>
+        <li class="right" >
+          <a href="standalone.html" title="Standalone Tools"
+             accesskey="N">next</a> |</li>
+        <li class="right" >
+          <a href="setup.html" title="Configuration and Setup"
+             accesskey="P">previous</a> |</li>
+        <li class="nav-item nav-item-0"><a href="index.html">TOIREx  documentation</a> &#187;</li>
+        <li class="nav-item nav-item-this"><a href="">Executing TOIREx</a></li> 
+      </ul>
+    </div>  
+
+    <div class="document">
+      <div class="documentwrapper">
+        <div class="bodywrapper">
+          <div class="body" role="main">
+            
+  <section id="executing-toirex">
+<h1>Executing TOIREx<a class="headerlink" href="#executing-toirex" title="Link to this heading">¶</a></h1>
+<p>This page explains how to run the full reduction pipeline with the <code class="docutils literal notranslate"><span class="pre">toirex</span></code>
+command. To display a FITS file or perform photometry on a single frame without
+running the pipeline, see <a class="reference internal" href="standalone.html"><span class="doc">Standalone Tools</span></a>.</p>
+<section id="running-the-pipeline">
+<h2>Running the pipeline<a class="headerlink" href="#running-the-pipeline" title="Link to this heading">¶</a></h2>
+<p>Before starting, back up your raw data and set up the configuration file
+(see <a class="reference internal" href="setup.html"><span class="doc">Configuration and Setup</span></a>). <code class="docutils literal notranslate"><span class="pre">OP_DIR</span></code> must be set.</p>
+<p>Go to the directory that contains your data directories and run</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>toirex<span class="w"> </span>&lt;config<span class="w"> </span>file<span class="w"> </span>name&gt;
+</pre></div>
+</div>
+<p>For example</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>toirex<span class="w"> </span>TOIREX_config.config
+</pre></div>
+</div>
+<p>If <code class="docutils literal notranslate"><span class="pre">DATA</span></code> is blank in the configuration file, TOIREx lists the available
+directories and asks which ones to reduce. Separate multiple directories with
+commas. The selection is saved in <code class="docutils literal notranslate"><span class="pre">dirconfig.config</span></code> inside the output
+directory and reused in later runs. To select different directories, delete
+that file.</p>
+<p>TOIREx then shows the list of tasks and asks which ones to run. Enter one or
+more task numbers separated by spaces:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>Enter the tasks you want to run:0 1 2
+</pre></div>
+</div>
+<p>Run the tasks in order the first time, since each task uses the files written
+by the earlier ones. You can stop after any task and continue later with the
+same command. The tasks already finished are shown at startup.</p>
+<p>If <code class="docutils literal notranslate"><span class="pre">MODE</span> <span class="pre">=</span> <span class="pre">AUTO</span></code> is set in the configuration file, all tasks run in sequence
+without asking for task numbers. Some tasks may still ask for input.</p>
+</section>
+<section id="pipeline-tasks">
+<h2>Pipeline tasks<a class="headerlink" href="#pipeline-tasks" title="Link to this heading">¶</a></h2>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 10.0%" />
+<col style="width: 45.0%" />
+<col style="width: 45.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Task</p></th>
+<th class="head"><p>What it does</p></th>
+<th class="head"><p>What you do</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0</p></td>
+<td><p>Creates a catalogue of the FITS files</p></td>
+<td><p>Nothing</p></td>
+</tr>
+<tr class="row-odd"><td><p>1</p></td>
+<td><p>Groups the frames by instrument setup</p></td>
+<td><p>Choose the groups to reduce</p></td>
+</tr>
+<tr class="row-even"><td><p>2</p></td>
+<td><p>Displays the science frames</p></td>
+<td><p>Reject bad frames and check the grouping</p></td>
+</tr>
+<tr class="row-odd"><td><p>3</p></td>
+<td><p>Displays and combines the flat and lamp frames</p></td>
+<td><p>Reject bad frames</p></td>
+</tr>
+<tr class="row-even"><td><p>4</p></td>
+<td><p>Combines frames and applies the flat correction</p></td>
+<td><p>Nothing</p></td>
+</tr>
+<tr class="row-odd"><td><p>5</p></td>
+<td><p>Combines or subtracts the dithered frames</p></td>
+<td><p>Align the frames, or enter the pairs to subtract</p></td>
+</tr>
+<tr class="row-even"><td><p>6</p></td>
+<td><p>Extracts the photometry or spectra</p></td>
+<td><p>Select the sources, if manual selection is enabled</p></td>
+</tr>
+</tbody>
+</table>
+<p>All output files are written to <code class="docutils literal notranslate"><span class="pre">&lt;OP_DIR&gt;/&lt;data</span> <span class="pre">directory&gt;/</span></code>. In the file
+names below, <code class="docutils literal notranslate"><span class="pre">N</span></code> is the group number.</p>
+<p>Several tasks open a text file in the editor set by <code class="docutils literal notranslate"><span class="pre">EDITOR</span></code>. Check the file,
+edit it if needed, then save and close it to continue.</p>
+<section id="task-0-create-the-catalogue">
+<h3>Task 0: Create the catalogue<a class="headerlink" href="#task-0-create-the-catalogue" title="Link to this heading">¶</a></h3>
+<p>Reads the headers of the FITS files and writes the catalogue file named by
+<code class="docutils literal notranslate"><span class="pre">CATALOGUE_NAME</span></code>. Files matching <code class="docutils literal notranslate"><span class="pre">EXCLUDE_REG</span></code> are left out. If the
+catalogue already exists, this task is skipped. Delete the catalogue to create
+it again.</p>
+</section>
+<section id="task-1-select-the-frames">
+<h3>Task 1: Select the frames<a class="headerlink" href="#task-1-select-the-frames" title="Link to this heading">¶</a></h3>
+<p>Groups the frames and opens the summary, <code class="docutils literal notranslate"><span class="pre">Grouped_txtfile.txt</span></code>. Note the
+numbers of the groups you want, close the file, and enter them separated by
+spaces. Enter <code class="docutils literal notranslate"><span class="pre">n</span></code> to select the frames by regular expression instead.</p>
+<p>The science frames and their calibration frames are then written to
+<code class="docutils literal notranslate"><span class="pre">Objects_flats_groupN.txt</span></code> and, for spectroscopy,
+<code class="docutils literal notranslate"><span class="pre">Objects_lamps_groupN.txt</span></code>. Remove any frame you do not want to use.</p>
+</section>
+<section id="task-2-inspect-the-science-frames">
+<h3>Task 2: Inspect the science frames<a class="headerlink" href="#task-2-inspect-the-science-frames" title="Link to this heading">¶</a></h3>
+<p>Displays all science frames of a group in one window.</p>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 20.0%" />
+<col style="width: 80.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Key</p></th>
+<th class="head"><p>Action</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">n</span></code> / <code class="docutils literal notranslate"><span class="pre">b</span></code></p></td>
+<td><p>Next / previous frame</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">u</span></code></p></td>
+<td><p>Reject the frame. Press again to undo.</p></td>
+</tr>
+</tbody>
+</table>
+<p>Close the window when you are done. Frames that are not marked are accepted.</p>
+<p>The accepted frames are written to <code class="docutils literal notranslate"><span class="pre">ObjectsToCombine_groupN.txt</span></code>. Frames on
+consecutive lines are combined. A blank line separates frames that should not
+be combined, such as those at different dither positions. Add or remove blank
+lines to change the grouping.</p>
+<p>To inspect a group again, delete its <code class="docutils literal notranslate"><span class="pre">ObjectsToCombine_groupN.txt</span></code> and run
+Task 2.</p>
+</section>
+<section id="task-3-inspect-the-flat-and-lamp-frames">
+<h3>Task 3: Inspect the flat and lamp frames<a class="headerlink" href="#task-3-inspect-the-flat-and-lamp-frames" title="Link to this heading">¶</a></h3>
+<p>Works like Task 2, with two additional keys:</p>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 20.0%" />
+<col style="width: 80.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Key</p></th>
+<th class="head"><p>Action</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">u</span></code></p></td>
+<td><p>Reject the frame for the current science frame only</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">U</span></code></p></td>
+<td><p>Reject the frame for all science frames in the group</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">T</span></code></p></td>
+<td><p>Accept all remaining frames and close the window</p></td>
+</tr>
+</tbody>
+</table>
+<p>The accepted frames are combined. If no flat is accepted, the master flat of
+the instrument is used. Lamp frames are inspected only for spectroscopy.</p>
+</section>
+<section id="task-4-clean-the-frames">
+<h3>Task 4: Clean the frames<a class="headerlink" href="#task-4-clean-the-frames" title="Link to this heading">¶</a></h3>
+<p>Combines the science frames at each dither position and applies the flat
+correction. Cosmic rays are removed if <code class="docutils literal notranslate"><span class="pre">REMOVECR</span> <span class="pre">=</span> <span class="pre">Y</span></code>. For photometry, a
+median sky frame made from the dithered frames is also subtracted.</p>
+</section>
+<section id="task-5-process-the-dithered-frames">
+<h3>Task 5: Process the dithered frames<a class="headerlink" href="#task-5-process-the-dithered-frames" title="Link to this heading">¶</a></h3>
+<p>TOIREx asks for an output filename prefix. Press Enter to accept the suggested
+one.</p>
+<p><strong>Photometry.</strong> The dithered frames are aligned, combined into one image, and
+given a WCS solution. If <code class="docutils literal notranslate"><span class="pre">AUTODITHER</span> <span class="pre">=</span> <span class="pre">N</span></code>, a window opens to align the frames
+by hand:</p>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 30.0%" />
+<col style="width: 70.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Control</p></th>
+<th class="head"><p>Action</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Click a small frame</p></td>
+<td><p>Select the frame to move</p></td>
+</tr>
+<tr class="row-odd"><td><p>Arrow keys</p></td>
+<td><p>Move by 1 pixel</p></td>
+</tr>
+<tr class="row-even"><td><p>Shift + arrow keys</p></td>
+<td><p>Move by 10 pixels</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">d</span></code></p></td>
+<td><p>Show the difference from the reference frame</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">r</span></code></p></td>
+<td><p>Reset the shift of the selected frame</p></td>
+</tr>
+</tbody>
+</table>
+<p>Close the window to continue. The WCS method is set by <code class="docutils literal notranslate"><span class="pre">MODE</span></code> in the
+<code class="docutils literal notranslate"><span class="pre">[wcs]</span></code> section. If the <code class="docutils literal notranslate"><span class="pre">LOCAL</span></code> or <code class="docutils literal notranslate"><span class="pre">AUTO</span></code> method fails, TOIREx continues
+with the manual method.</p>
+<p><strong>Spectroscopy.</strong> Enter the dither pairs to subtract, separated by spaces. For
+example, <code class="docutils literal notranslate"><span class="pre">AB</span> <span class="pre">BA</span></code> produces A-B and B-A. A single letter, such as <code class="docutils literal notranslate"><span class="pre">A</span></code>, keeps
+that position without subtraction.</p>
+</section>
+<section id="task-6-extract-the-data">
+<h3>Task 6: Extract the data<a class="headerlink" href="#task-6-extract-the-data" title="Link to this heading">¶</a></h3>
+<p><strong>Photometry.</strong> Finds the sources and measures them using the settings in the
+<code class="docutils literal notranslate"><span class="pre">[photometry]</span></code> section. See <a class="reference internal" href="standalone.html#tophot"><span class="std std-ref">Photometry on a single frame: tophot</span></a> for selecting sources and for the
+contents of the output table. The results are saved as
+<code class="docutils literal notranslate"><span class="pre">&lt;frame&gt;.phot.fits</span></code> and, with RA and Dec added, <code class="docutils literal notranslate"><span class="pre">&lt;frame&gt;.phot.wcs.fits</span></code>.</p>
+<p><strong>Spectroscopy.</strong> Extracts the spectra and applies the wavelength calibration.
+Flux calibration and combination of the spectra are applied if <code class="docutils literal notranslate"><span class="pre">FLUX_CALIB</span></code>
+and <code class="docutils literal notranslate"><span class="pre">SCOMBINE</span></code> are <code class="docutils literal notranslate"><span class="pre">Y</span></code>.</p>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 35.0%" />
+<col style="width: 65.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Output file</p></th>
+<th class="head"><p>Contents</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">*.ms.fits</span></code></p></td>
+<td><p>Extracted spectra</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">*.ms.wlc.fits</span></code></p></td>
+<td><p>Wavelength-calibrated spectra</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">*.ms.wlc.flc.fits</span></code></p></td>
+<td><p>Flux-calibrated spectra</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">*.avg.fits</span></code></p></td>
+<td><p>Combined spectra</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+</section>
+
+
+            <div class="clearer"></div>
+          </div>
+        </div>
+      </div>
+      <div class="sphinxsidebar" role="navigation" aria-label="Main">
+        <div class="sphinxsidebarwrapper">
+            <p class="logo"><a href="index.html">
+              <img class="logo" src="_static/toirex_logo.png" alt="Logo of TOIREx"/>
+            </a></p>
+  <div>
+    <h3><a href="index.html">Table of Contents</a></h3>
+    <ul>
+<li><a class="reference internal" href="#">Executing TOIREx</a><ul>
+<li><a class="reference internal" href="#running-the-pipeline">Running the pipeline</a></li>
+<li><a class="reference internal" href="#pipeline-tasks">Pipeline tasks</a><ul>
+<li><a class="reference internal" href="#task-0-create-the-catalogue">Task 0: Create the catalogue</a></li>
+<li><a class="reference internal" href="#task-1-select-the-frames">Task 1: Select the frames</a></li>
+<li><a class="reference internal" href="#task-2-inspect-the-science-frames">Task 2: Inspect the science frames</a></li>
+<li><a class="reference internal" href="#task-3-inspect-the-flat-and-lamp-frames">Task 3: Inspect the flat and lamp frames</a></li>
+<li><a class="reference internal" href="#task-4-clean-the-frames">Task 4: Clean the frames</a></li>
+<li><a class="reference internal" href="#task-5-process-the-dithered-frames">Task 5: Process the dithered frames</a></li>
+<li><a class="reference internal" href="#task-6-extract-the-data">Task 6: Extract the data</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+
+  </div>
+  <div>
+    <h4>Previous topic</h4>
+    <p class="topless"><a href="setup.html"
+                          title="previous chapter">Configuration and Setup</a></p>
+  </div>
+  <div>
+    <h4>Next topic</h4>
+    <p class="topless"><a href="standalone.html"
+                          title="next chapter">Standalone Tools</a></p>
+  </div>
+  <div role="note" aria-label="source link">
+    <h3>This Page</h3>
+    <ul class="this-page-menu">
+      <li><a href="_sources/running.rst.txt"
+            rel="nofollow">Show Source</a></li>
+    </ul>
+   </div>
+<search id="searchbox" style="display: none" role="search">
+  <h3 id="searchlabel">Quick search</h3>
+    <div class="searchformwrapper">
+    <form class="search" action="search.html" method="get">
+      <input type="text" name="q" aria-labelledby="searchlabel" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"/>
+      <input type="submit" value="Go" />
+    </form>
+    </div>
+</search>
+<script>document.getElementById('searchbox').style.display = "block"</script>
+        </div>
+      </div>
+      <div class="clearer"></div>
+    </div>
+    <div class="related" role="navigation" aria-label="Related">
+      <h3>Navigation</h3>
+      <ul>
+        <li class="right" style="margin-right: 10px">
+          <a href="genindex.html" title="General Index"
+             >index</a></li>
+        <li class="right" >
+          <a href="py-modindex.html" title="Python Module Index"
+             >modules</a> |</li>
+        <li class="right" >
+          <a href="standalone.html" title="Standalone Tools"
+             >next</a> |</li>
+        <li class="right" >
+          <a href="setup.html" title="Configuration and Setup"
+             >previous</a> |</li>
+        <li class="nav-item nav-item-0"><a href="index.html">TOIREx  documentation</a> &#187;</li>
+        <li class="nav-item nav-item-this"><a href="">Executing TOIREx</a></li> 
+      </ul>
+    </div>
+    <div class="footer" role="contentinfo">
+    &#169; Copyright 2025, Varghese Reji.
+      Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.0.4.
+    </div>
+  </body>
+</html>

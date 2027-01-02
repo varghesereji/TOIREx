@@ -1,0 +1,1510 @@
+<!DOCTYPE html>
+
+<html lang="en" data-content_root="../../">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>toirex.spectral_reduction &#8212; TOIREx  documentation</title>
+    <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../../_static/nature.css?v=279e0f84" />
+    <script src="../../_static/documentation_options.js?v=5929fcd5"></script>
+    <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script type="module">import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.12.1/dist/mermaid.esm.min.mjs";
+
+
+
+
+
+const initStyles = () => {
+    const defaultStyle = document.createElement('style');
+    defaultStyle.textContent = "pre.mermaid {\n    /* Same as .mermaid-container > pre */\n    display: block;\n    width: 100%;\n}\n\npre.mermaid > svg {\n    /* Same as .mermaid-container > pre > svg */\n    height: 500px;\n    width: 100%;\n    max-width: 100% !important;\n}";
+    document.head.appendChild(defaultStyle);
+
+    const fullscreenStyle = document.createElement('style');
+    fullscreenStyle.textContent = ".mermaid-container {\n    position: relative;\n    display: flex;\n    flex-direction: row;\n    width: 100%;\n}\n\n.mermaid-container > pre {\n    display: block;\n    width: 100%;\n}\n\n.mermaid-container > pre > svg {\n    height: 500px;\n    width: 100%;\n    max-width: 100% !important;\n}\n\n.mermaid-fullscreen-btn {\n    position: absolute;\n    width: 28px;\n    height: 28px;\n    background: rgba(255, 255, 255, 0.95);\n    border: 1px solid rgba(0, 0, 0, 0.3);\n    border-radius: 4px;\n    cursor: pointer;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n    transition: all 0.2s;\n    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);\n    font-size: 14px;\n    line-height: 1;\n    padding: 0;\n    color: #333;\n}\n\n.mermaid-fullscreen-btn:hover {\n    opacity: 100% !important;\n    background: rgba(255, 255, 255, 1);\n    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);\n    transform: scale(1.1);\n}\n\n.mermaid-fullscreen-btn.dark-theme {\n    background: rgba(50, 50, 50, 0.95);\n    border: 1px solid rgba(255, 255, 255, 0.3);\n    color: #e0e0e0;\n}\n\n.mermaid-fullscreen-btn.dark-theme:hover {\n    background: rgba(60, 60, 60, 1);\n    box-shadow: 0 3px 10px rgba(255, 255, 255, 0.2);\n}\n\n.mermaid-fullscreen-modal {\n    display: none;\n    position: fixed !important;\n    top: 0 !important;\n    left: 0 !important;\n    width: 95vw;\n    height: 100vh;\n    background: rgba(255, 255, 255, 0.98);\n    z-index: 9999;\n    padding: 20px;\n    overflow: auto;\n}\n\n.mermaid-fullscreen-modal.dark-theme {\n    background: rgba(0, 0, 0, 0.98);\n}\n\n.mermaid-fullscreen-modal.active {\n    display: flex;\n    align-items: center;\n    justify-content: center;\n}\n\n.mermaid-container-fullscreen {\n    position: relative;\n    width: 95vw;\n    height: 90vh;\n    max-width: 95vw;\n    max-height: 90vh;\n    background: white;\n    border-radius: 8px;\n    padding: 20px;\n    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);\n    overflow: auto;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n}\n\n.mermaid-container-fullscreen.dark-theme {\n    background: #1a1a1a;\n    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.8);\n}\n\n.mermaid-container-fullscreen pre.mermaid {\n    width: 100%;\n    height: 100%;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n}\n\n.mermaid-container-fullscreen .mermaid svg {\n    height: 100% !important;\n    width: 100% !important;\n    cursor: grab;\n}\n\n.mermaid-fullscreen-close {\n    position: fixed !important;\n    top: 20px !important;\n    right: 20px !important;\n    width: 40px;\n    height: 40px;\n    background: rgba(255, 255, 255, 0.95);\n    border: 1px solid rgba(0, 0, 0, 0.2);\n    border-radius: 50%;\n    cursor: pointer;\n    z-index: 10000;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);\n    transition: all 0.2s;\n    font-size: 24px;\n    line-height: 1;\n    color: #333;\n}\n\n.mermaid-fullscreen-close:hover {\n    background: white;\n    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);\n    transform: scale(1.1);\n}\n\n.mermaid-fullscreen-close.dark-theme {\n    background: rgba(50, 50, 50, 0.95);\n    border: 1px solid rgba(255, 255, 255, 0.2);\n    color: #e0e0e0;\n}\n\n.mermaid-fullscreen-close.dark-theme:hover {\n    background: rgba(60, 60, 60, 1);\n    box-shadow: 0 6px 16px rgba(255, 255, 255, 0.2);\n}\n\n.mermaid-fullscreen-modal .mermaid-fullscreen-btn {\n    display: none !important;\n}";
+    document.head.appendChild(fullscreenStyle);
+}
+
+// Detect if page has dark background
+const isDarkTheme = () => {
+    // We use a set of heuristics:
+    // 1. Check for common dark mode classes or attributes
+    // 2. Check computed background color brightness
+    if (document.documentElement.classList.contains('dark') ||
+        document.documentElement.getAttribute('data-theme') === 'dark' ||
+        document.body.classList.contains('dark') ||
+        document.body.getAttribute('data-theme') === 'dark') {
+        // console.log("Dark theme detected via class/attribute");
+        return true;
+    }
+    if (document.documentElement.classList.contains('light') ||
+        document.documentElement.getAttribute('data-theme') === 'light' ||
+        document.body.classList.contains('light') ||
+        document.body.getAttribute('data-theme') === 'light') {
+        // console.log("Light theme detected via class/attribute");
+        return false;
+    }
+    if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        // console.log("Dark theme detected via prefers-color-scheme");
+        return true;
+    }
+    const bgColor = window.getComputedStyle(document.body).backgroundColor;
+    const match = bgColor.match(/rgb\((\d+),\s*(\d+),\s*(\d+)/);
+    if (match) {
+        const r = parseInt(match[1]);
+        const g = parseInt(match[2]);
+        const b = parseInt(match[3]);
+        const brightness = (r * 299 + g * 587 + b * 114) / 1000;
+        // console.log("Background color brightness:", brightness);
+        return brightness < 128;
+    }
+    // console.log("No dark or light theme detected, defaulting to light theme");
+    return false;
+};
+
+let darkTheme = isDarkTheme();
+let modal = null;
+let modalContent = null;
+let previousScrollOffset = [window.scrollX, window.scrollY];
+let _lazyObserver = null;
+let _renderQueue = Promise.resolve();
+let closeModal = () => {};
+
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && modal?.classList.contains('active')) {
+        closeModal();
+    }
+});
+
+// Apply d3 zoom to each SVG. Idempotent: an SVG already wrapped is skipped,
+// so this is safe to call both for the initial batch and for diagrams that
+// render lazily once they become visible.
+const addZoomToSvgs = (svgs) => {
+    svgs.each(function() {
+        if (this.getAttribute('data-zoom-applied') === 'true') return;
+        var svg = d3.select(this);
+        svg.html("<g class='wrapper'>" + svg.html() + "</g>");
+        var inner = svg.select("g");
+        var zoom = d3.zoom().on("zoom", function(event) {
+            inner.attr("transform", event.transform);
+        });
+        svg.call(zoom);
+        this.setAttribute('data-zoom-applied', 'true');
+    });
+};
+
+const runMermaid = async (rerun) => {
+    console.log("Running mermaid diagrams, rerun =", rerun);
+    // clear all existing mermaid charts
+    let all_mermaids = document.querySelectorAll(".mermaid");
+
+    if (rerun) {
+        // Disconnect any previous lazy rendering observer
+        if (_lazyObserver) {
+            _lazyObserver.disconnect();
+            _lazyObserver = null;
+        }
+
+        all_mermaids.forEach((el) => {
+            el.removeAttribute('data-mermaid-deferred');
+            el.removeAttribute('data-mermaid-render-failed');
+            if(!el.hasAttribute("data-original-code")) {
+                // store original code
+                // console.log(`Storing original code for first run: `, el.innerHTML);
+                el.setAttribute('data-original-code', el.innerHTML);
+            }
+            if(el.getAttribute("data-processed") === "true") {
+                // remove and restore original
+                el.removeAttribute("data-processed");
+                // console.log(`Restoring original code for re-run: `, el.getAttribute('data-original-code'));
+                el.innerHTML = el.getAttribute('data-original-code');
+            } else {
+                // store original code
+                // console.log(`Storing original code for re-run: `, el.innerHTML);
+                el.setAttribute('data-original-code', el.innerHTML);
+            }
+        });
+
+        // Separate visible and hidden elements. Mermaid's layout engine measures
+        // text dimensions via the DOM, which fails for elements hidden by a parent
+        // (e.g., Reveal.js non-active slides, sphinx-design unopened tabs),
+        // producing broken SVGs. Render visible elements now, defer hidden ones.
+        const visible = [];
+        const hidden = [];
+        all_mermaids.forEach((el) => {
+            // offsetParent is null for display:none ancestors.
+            // getClientRects().length > 0 catches position:fixed elements
+            // (which also have null offsetParent but are still visible).
+            if (el.offsetParent !== null || el.getClientRects().length > 0) {
+                visible.push(el);
+            } else {
+                hidden.push(el);
+                el.setAttribute('data-mermaid-deferred', 'true');
+            }
+        });
+
+        if (visible.length > 0) {
+            try {
+                await mermaid.run({ nodes: visible });
+            } catch (e) {
+                console.error("Mermaid rendering failed:", e);
+            }
+        }
+
+        // Lazily render hidden elements when they become visible.
+        // Uses a promise chain (_renderQueue) to serialize rendering,
+        // since IntersectionObserver may report multiple entries at once
+        // and mermaid.run() is not safe to call concurrently.
+        if (hidden.length > 0) {
+            if (typeof IntersectionObserver === 'undefined') {
+                console.warn("IntersectionObserver not available; hidden mermaid diagrams will not render.");
+            } else {
+                _renderQueue = Promise.resolve();
+                _lazyObserver = new IntersectionObserver((entries) => {
+                    for (const entry of entries) {
+                        if (entry.isIntersecting && entry.target.getAttribute("data-processed") !== "true") {
+                            _lazyObserver.unobserve(entry.target);
+                            const el = entry.target;
+                            _renderQueue = _renderQueue.then(async () => {
+                                try {
+                                    await mermaid.run({ nodes: [el] });
+                                    el.removeAttribute('data-mermaid-deferred');
+                                    // Apply zoom to the now-rendered diagram, matching
+                                    // the decoration visible diagrams receive.
+                                    if (false) {
+                                        addZoomToSvgs(d3.selectAll("").select(function() {
+                                            return this.querySelector("svg");
+                                        }));
+                                    }
+                                } catch (e) {
+                                    console.error("Mermaid deferred rendering failed:", e);
+                                    el.removeAttribute('data-mermaid-deferred');
+                                    el.setAttribute('data-mermaid-render-failed', 'true');
+                                }
+                            });
+                        }
+                    }
+                });
+                hidden.forEach((el) => _lazyObserver.observe(el));
+            }
+        }
+    }
+
+    all_mermaids = document.querySelectorAll(".mermaid");
+    // Exclude deferred (hidden) and render-failed elements from completion checks
+    const mermaids_active = document.querySelectorAll(".mermaid:not([data-mermaid-deferred]):not([data-mermaid-render-failed])");
+    const mermaids_processed = document.querySelectorAll(".mermaid:not([data-mermaid-deferred]):not([data-mermaid-render-failed])[data-processed='true']");
+
+    if (false) {
+        const mermaids_to_add_zoom = 0 === -1 ? mermaids_active.length : 0;
+        if(mermaids_to_add_zoom > 0) {
+            var svgs = d3.selectAll("").select(function() {
+                return this.querySelector("svg");
+            });
+            // Wait until every active (visible) diagram has rendered. Deferred
+            // diagrams are excluded, so a fixed d3_node_count that counts a
+            // hidden diagram no longer loops forever waiting for its SVG.
+            if(mermaids_active.length !== mermaids_processed.length) {
+                setTimeout(() => runMermaid(false), 200);
+                return;
+            }
+            addZoomToSvgs(svgs);
+        }
+    } else if(mermaids_active.length !== mermaids_processed.length) {
+        // Wait for mermaid to process all diagrams
+        setTimeout(() => runMermaid(false), 200);
+        return;
+    }
+
+    // Stop here if not adding fullscreen capability
+    if (!true) return;
+
+    if (modal !== null ) {
+        // Destroy existing modal
+        modal.remove();
+        modal = null;
+        modalContent = null;
+    }
+
+    modal = document.createElement('div');
+    modal.className = 'mermaid-fullscreen-modal' + (darkTheme ? ' dark-theme' : '');
+    modal.setAttribute('role', 'dialog');
+    modal.setAttribute('aria-modal', 'true');
+    modal.setAttribute('aria-label', 'Fullscreen diagram viewer');
+    modal.innerHTML = `
+        <button class="mermaid-fullscreen-close${darkTheme ? ' dark-theme' : ''}" aria-label="Close fullscreen">✕</button>
+        <div class="mermaid-container-fullscreen${darkTheme ? ' dark-theme' : ''}"></div>
+    `;
+    document.body.appendChild(modal);
+
+    modalContent = modal.querySelector('.mermaid-container-fullscreen');
+    const closeBtn = modal.querySelector('.mermaid-fullscreen-close');
+
+    closeModal = () => {
+        modal.classList.remove('active');
+        modalContent.innerHTML = '';
+        document.body.style.overflow = ''
+        window.scrollTo({left: previousScrollOffset[0], top: previousScrollOffset[1], behavior: 'instant'});
+    };
+
+    closeBtn.addEventListener('click', closeModal);
+    modal.addEventListener('click', (e) => {
+        if (e.target === modal) closeModal();
+    });
+    document.querySelectorAll('.mermaid').forEach((mermaidDiv) => {
+        if (mermaidDiv.parentNode.classList.contains('mermaid-container') ||
+            mermaidDiv.closest('.mermaid-fullscreen-modal')) {
+            // Already processed, adjust button class if needed
+            const existingBtn = mermaidDiv.parentNode.querySelector('.mermaid-fullscreen-btn');
+            if (existingBtn) {
+                existingBtn.className = 'mermaid-fullscreen-btn' + (darkTheme ? ' dark-theme' : '');
+            }
+            return;
+        }
+
+        const container = document.createElement('div');
+        container.className = 'mermaid-container';
+        mermaidDiv.parentNode.insertBefore(container, mermaidDiv);
+        container.appendChild(mermaidDiv);
+
+        const fullscreenBtn = document.createElement('button');
+        fullscreenBtn.className = 'mermaid-fullscreen-btn' + (darkTheme ? ' dark-theme' : '');
+        fullscreenBtn.setAttribute('aria-label', 'View diagram in fullscreen');
+        fullscreenBtn.textContent = "\u26f6";
+        fullscreenBtn.style.opacity = "50%";
+
+        // Calculate dynamic position based on diagram's margin and padding
+        const diagramStyle = window.getComputedStyle(mermaidDiv);
+        const marginTop = parseFloat(diagramStyle.marginTop) || 0;
+        const marginRight = parseFloat(diagramStyle.marginRight) || 0;
+        const paddingTop = parseFloat(diagramStyle.paddingTop) || 0;
+        const paddingRight = parseFloat(diagramStyle.paddingRight) || 0;
+        fullscreenBtn.style.top = `${marginTop + paddingTop + 4}px`;
+        fullscreenBtn.style.right = `${marginRight + paddingRight + 4}px`;
+
+        fullscreenBtn.addEventListener('click', () => {
+            previousScrollOffset = [window.scrollX, window.scrollY];
+            const clone = mermaidDiv.cloneNode(true);
+            modalContent.innerHTML = '';
+            modalContent.appendChild(clone);
+
+            const svg = clone.querySelector('svg');
+            if (svg) {
+                svg.removeAttribute('width');
+                svg.removeAttribute('height');
+                svg.style.width = '100%';
+                svg.style.height = 'auto';
+                svg.style.maxWidth = '100%';
+                svg.style.display = 'block';
+
+                if (false) {
+                    setTimeout(() => {
+                        const g = svg.querySelector('g');
+                        if (g) {
+                            var svgD3 = d3.select(svg);
+                            svgD3.html("<g class='wrapper'>" + svgD3.html() + "</g>");
+                            var inner = svgD3.select("g");
+                            var zoom = d3.zoom().on("zoom", function(event) {
+                                inner.attr("transform", event.transform);
+                            });
+                            svgD3.call(zoom);
+                        }
+                    }, 100);
+                }
+            }
+
+            modal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        });
+        container.appendChild(fullscreenBtn);
+    });
+};
+
+
+
+const load = async () => {
+    initStyles();
+
+
+    await runMermaid(true);
+
+    const reRunIfThemeChanges = async () => {
+        const newDarkTheme = isDarkTheme();
+        if (newDarkTheme !== darkTheme) {
+            darkTheme = newDarkTheme;
+            console.log("Theme change detected, re-running mermaid with", darkTheme ? "dark" : "default", "theme");
+            await mermaid.initialize(
+                {...{"startOnLoad": false},
+                ...{ darkMode: darkTheme, theme: darkTheme ? "dark" : "default" },
+                }
+            );
+            await runMermaid(true);
+        }
+    };
+
+    // Update theme classes when theme changes
+    const themeObserver = new MutationObserver(reRunIfThemeChanges);
+    themeObserver.observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ['class', 'style', 'data-theme']
+    });
+    themeObserver.observe(document.body, {
+        attributes: true,
+        attributeFilter: ['class', 'style', 'data-theme']
+    });
+};
+
+
+
+
+
+console.log("Initializing mermaid with", darkTheme ? "dark" : "default", "theme");
+mermaid.initialize(
+    {...{"startOnLoad": false},
+    ...{ darkMode: darkTheme, theme: darkTheme ? "dark" : "default" },
+    }
+);
+
+window.addEventListener("load", load);
+window.runMermaid = runMermaid;</script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" /> 
+  </head><body>
+    <div class="related" role="navigation" aria-label="Related">
+      <h3>Navigation</h3>
+      <ul>
+        <li class="right" style="margin-right: 10px">
+          <a href="../../genindex.html" title="General Index"
+             accesskey="I">index</a></li>
+        <li class="right" >
+          <a href="../../py-modindex.html" title="Python Module Index"
+             >modules</a> |</li>
+        <li class="nav-item nav-item-0"><a href="../../index.html">TOIREx  documentation</a> &#187;</li>
+          <li class="nav-item nav-item-1"><a href="../index.html" accesskey="U">Module code</a> &#187;</li>
+        <li class="nav-item nav-item-this"><a href="">toirex.spectral_reduction</a></li> 
+      </ul>
+    </div>  
+
+    <div class="document">
+      <div class="documentwrapper">
+        <div class="bodywrapper">
+          <div class="body" role="main">
+            
+  <h1>Source code for toirex.spectral_reduction</h1><div class="highlight"><pre>
+<span></span><span class="ch">#!/usr/bin/env python3</span>
+<span class="sd">"""</span>
+<span class="sd">Spectral extraction and calibration routines.</span>
+
+<span class="sd">This module provides the high-level spectral reduction workflow for TOIREx.</span>
+<span class="sd">It interfaces with SpectrumExtractor to extract one-dimensional spectra,</span>
+<span class="sd">performs wavelength calibration using arc-lamp spectra, optionally subtracts</span>
+<span class="sd">the sky background, applies instrument response correction, and combines</span>
+<span class="sd">multiple reduced spectra when requested.</span>
+<span class="sd">"""</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">ast</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Callable</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">ariastrotools</span><span class="w"> </span><span class="kn">import</span> <span class="n">combine_process</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">ariastrotools</span><span class="w"> </span><span class="kn">import</span> <span class="n">combine_spectra</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">ariastrotools</span><span class="w"> </span><span class="kn">import</span> <span class="n">operate_process</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">SpectrumExtractor.spectrum_extractor</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">specextractor</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">WavelengthCalibrationTool</span><span class="w"> </span><span class="kn">import</span> <span class="n">recalibrate</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">astropy.io</span><span class="w"> </span><span class="kn">import</span> <span class="n">fits</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">.setups</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_logger</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">.instrument</span><span class="w"> </span><span class="kn">import</span> <span class="n">instruments</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_pkgpath</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">read_txt_file</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.setups</span><span class="w"> </span><span class="kn">import</span> <span class="n">read_config</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.setups</span><span class="w"> </span><span class="kn">import</span> <span class="n">create_config</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.plottings</span><span class="w"> </span><span class="kn">import</span> <span class="n">plot_arrays</span>
+
+
+<div class="viewcode-block" id="config_for_extraction">
+<a class="viewcode-back" href="../../toirex.html#toirex.spectral_reduction.config_for_extraction">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">config_for_extraction</span><span class="p">(</span>
+        <span class="n">data_fname</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span><span class="p">,</span>
+        <span class="n">config</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span>
+        <span class="n">trace_selection</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">Path</span><span class="p">],</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">Path</span><span class="p">,</span> <span class="n">Path</span><span class="p">,</span> <span class="n">Path</span><span class="p">]],</span>
+        <span class="n">for_lamp</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">base_config</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Path</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Create a SpectrumExtractor configuration file for a science or lamp frame.</span>
+
+<span class="sd">    This function prepares a temporary extraction configuration by combining</span>
+<span class="sd">    the pipeline configuration with a SpectrumExtractor configuration template.</span>
+<span class="sd">    If no extractor configuration is specified, the default configuration</span>
+<span class="sd">    distributed with the package is used. The function also updates tracing and</span>
+<span class="sd">    extraction parameters, selects the appropriate aperture trace, and writes</span>
+<span class="sd">    the resulting configuration to disk.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    data_fname : str or pathlib.Path</span>
+<span class="sd">        Path to the input FITS file for which the extraction configuration</span>
+<span class="sd">        should be generated.</span>
+<span class="sd">    config : dict</span>
+<span class="sd">        Pipeline configuration dictionary containing the spectral extraction</span>
+<span class="sd">        parameters and the location of the SpectrumExtractor configuration</span>
+<span class="sd">        template.</span>
+<span class="sd">    trace_selection : callable</span>
+<span class="sd">        Function that selects the appropriate aperture trace for the input</span>
+<span class="sd">        frame. It must accept ``data_fname`` as input and return a tuple</span>
+<span class="sd">        ``(continuum_file, aperture_label, aperture_trace)``.</span>
+<span class="sd">    for_lamp : dict, optional</span>
+<span class="sd">        Dictionary containing tracing parameters for lamp extraction. If</span>
+<span class="sd">        provided, a lamp-specific configuration is generated instead of a</span>
+<span class="sd">        science-frame configuration. The dictionary is expected to contain</span>
+<span class="sd">        the key ``"ReFitApertureInXD"``.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    pathlib.Path</span>
+<span class="sd">        Path to the generated SpectrumExtractor configuration file.</span>
+
+<span class="sd">    Notes</span>
+<span class="sd">    -----</span>
+<span class="sd">    - If ``config['spectral_extraction']['EXTRACTORCONFIG']`` is empty or</span>
+<span class="sd">      set to ``"default"``, the default configuration bundled with the</span>
+<span class="sd">      package is used.</span>
+<span class="sd">    - For manual aperture selection</span>
+<span class="sd">      (``SELECT_APERTURE == 'MANUAL'``), the aperture label and trace files</span>
+<span class="sd">      are assumed to have the same basename as the input FITS file with</span>
+<span class="sd">      ``.npy`` and ``.pkl`` extensions, respectively.</span>
+<span class="sd">    - The generated configuration file is written in the same directory as</span>
+<span class="sd">      the input FITS file. Science-frame configurations are named</span>
+<span class="sd">      ``&lt;filename&gt;.config``, while lamp configurations are named</span>
+<span class="sd">      ``&lt;filename&gt;.Lamp.config``.</span>
+
+<span class="sd">    See Also</span>
+<span class="sd">    --------</span>
+<span class="sd">    read_config : Read a SpectrumExtractor configuration file.</span>
+<span class="sd">    create_config : Write a SpectrumExtractor configuration file.</span>
+<span class="sd">    get_pkgpath : Return the installation path of the package.</span>
+<span class="sd">    """</span>
+    <span class="n">logger</span> <span class="o">=</span> <span class="n">get_logger</span><span class="p">(</span><span class="s2">"spectral"</span><span class="p">)</span>
+    <span class="n">data_fname</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">data_fname</span><span class="p">)</span>
+    <span class="n">dirname</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">data_fname</span><span class="o">.</span><span class="n">parent</span><span class="p">)</span>
+    <span class="c1"># opdir = Path(config['outputs']['OP_DIR']) / dirname</span>
+    <span class="k">if</span> <span class="n">base_config</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">extractorconfig_fname</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">base_config</span><span class="p">)</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">extractorconfig_fname</span> <span class="o">=</span> <span class="n">config</span><span class="p">[</span>
+            <span class="s1">'spectral_extraction'</span>
+        <span class="p">][</span>
+            <span class="s1">'EXTRACTORCONFIG'</span>
+        <span class="p">]</span>
+    <span class="n">defaultconfig</span> <span class="o">=</span> <span class="kc">False</span>
+    <span class="c1"># If user does not specify any config file for spectral extraction,</span>
+    <span class="c1"># uses default config and traces. The traces will be specific for</span>
+    <span class="c1"># each instrument.</span>
+    <span class="k">if</span> <span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">extractorconfig_fname</span><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span><span class="p">)</span> <span class="ow">or</span> <span class="p">(</span>
+            <span class="n">extractorconfig_fname</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="o">==</span> <span class="s1">'default'</span><span class="p">):</span>
+        <span class="n">defaultconfig</span> <span class="o">=</span> <span class="kc">True</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s1">'</span><span class="se">\n</span><span class="s1"> </span><span class="se">\033</span><span class="s1">[1;32m Uses default config file</span><span class="se">\033</span><span class="s1">[0m'</span> <span class="o">+</span>
+              <span class="s1">'</span><span class="se">\033</span><span class="s1">[1;32m (https://github.com/varghesereji/config/'</span> <span class="o">+</span>
+              <span class="s1">'spectrum_extractor.config)'</span>
+              <span class="o">+</span> <span class="s1">' for spectrum extraction'</span> <span class="o">+</span> <span class="s1">'</span><span class="se">\033</span><span class="s1">[0m'</span><span class="p">)</span>
+        <span class="n">extractorconfig_fname</span> <span class="o">=</span> <span class="n">get_pkgpath</span><span class="p">()</span> <span class="o">/</span> \
+            <span class="s1">'config/spectrum_extractor.config'</span>
+
+    <span class="n">extraction_config</span> <span class="o">=</span> <span class="n">read_config</span><span class="p">(</span><span class="n">extractorconfig_fname</span><span class="p">)</span>
+    <span class="n">tracing_settings</span> <span class="o">=</span> <span class="n">extraction_config</span><span class="p">[</span><span class="s1">'tracing_settings'</span><span class="p">]</span>
+    <span class="n">extraction_mode</span> <span class="o">=</span> <span class="n">config</span><span class="p">[</span><span class="s1">'spectral_extraction'</span><span class="p">][</span><span class="s1">'SELECT_APERTURE'</span><span class="p">]</span>
+    <span class="k">if</span> <span class="n">defaultconfig</span><span class="p">:</span>
+        <span class="c1"># Taking trace saved with pipeline</span>
+        <span class="k">if</span> <span class="n">extraction_mode</span> <span class="o">==</span> <span class="s1">'MANUAL'</span><span class="p">:</span>
+            <span class="nb">print</span><span class="p">(</span><span class="s2">"Manual selection of aperture trace"</span><span class="p">)</span>
+            <span class="n">star_trace</span> <span class="o">=</span> <span class="n">data_fname</span>
+            <span class="n">aperture_label</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">data_fname</span><span class="p">)[:</span><span class="o">-</span><span class="mi">5</span><span class="p">]</span> <span class="o">+</span> <span class="s2">".npy"</span>
+            <span class="n">aperturetrace</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">data_fname</span><span class="p">)[:</span><span class="o">-</span><span class="mi">5</span><span class="p">]</span> <span class="o">+</span> <span class="s2">".pkl"</span>
+            <span class="n">tracing_settings</span><span class="p">[</span><span class="s1">'Mode'</span><span class="p">]</span> <span class="o">=</span> <span class="s1">'MANUAL'</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">star_trace</span><span class="p">,</span> <span class="n">aperture_label</span><span class="p">,</span> <span class="n">aperturetrace</span> <span class="o">=</span> <span class="n">trace_selection</span><span class="p">(</span>
+                <span class="n">data_fname</span>
+            <span class="p">)</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="n">Path</span><span class="p">(</span><span class="n">aperturetrace</span><span class="p">)</span><span class="o">.</span><span class="n">is_file</span><span class="p">():</span>
+                <span class="c1"># No trace in the pipeline direcotyr. Use the one in the</span>
+                <span class="c1"># result directory. SpectrumExtractor creates it from the</span>
+                <span class="c1"># continuum file if it is not there yet.</span>
+                <span class="n">aperturetrace</span> <span class="o">=</span> <span class="n">dirname</span> <span class="o">/</span> <span class="n">Path</span><span class="p">(</span><span class="n">aperturetrace</span><span class="p">)</span><span class="o">.</span><span class="n">name</span>
+                <span class="k">if</span> <span class="ow">not</span> <span class="n">Path</span><span class="p">(</span><span class="n">aperture_label</span><span class="p">)</span><span class="o">.</span><span class="n">is_file</span><span class="p">():</span>
+                    <span class="n">aperture_label</span> <span class="o">=</span> <span class="n">dirname</span> <span class="o">/</span> <span class="n">Path</span><span class="p">(</span><span class="n">aperture_label</span><span class="p">)</span><span class="o">.</span><span class="n">name</span>
+                <span class="k">if</span> <span class="n">aperturetrace</span><span class="o">.</span><span class="n">is_file</span><span class="p">():</span>
+                    <span class="n">msg</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"Using the trace created earlier: </span><span class="si">{</span><span class="n">aperturetrace</span><span class="si">}</span><span class="s2">"</span>
+                <span class="k">else</span><span class="p">:</span>
+                    <span class="n">msg</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"Trace does not exist. Creating </span><span class="si">{</span><span class="n">aperturetrace</span><span class="si">}</span><span class="s2">"</span>
+                <span class="nb">print</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
+                <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="n">Path</span><span class="p">(</span><span class="n">star_trace</span><span class="p">)</span><span class="o">.</span><span class="n">is_file</span><span class="p">():</span>
+                <span class="n">msg</span> <span class="o">=</span> <span class="p">(</span><span class="sa">f</span><span class="s2">"Continuum file missing for </span><span class="si">{</span><span class="n">data_fname</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2"> : "</span>
+                       <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">star_trace</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+                <span class="nb">print</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
+                <span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
+                <span class="k">return</span> <span class="kc">None</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"Continuumfile:"</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">star_trace</span><span class="p">))</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"ApertureLabel:"</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">aperture_label</span><span class="p">))</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"ApertureTraceFilename:"</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">aperturetrace</span><span class="p">))</span>
+
+        <span class="n">tracing_settings</span><span class="p">[</span><span class="s1">'ContinuumFile'</span><span class="p">]</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">star_trace</span><span class="p">)</span>
+        <span class="n">tracing_settings</span><span class="p">[</span><span class="s1">'ApertureLabel'</span><span class="p">]</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">aperture_label</span><span class="p">)</span>
+        <span class="n">tracing_settings</span><span class="p">[</span><span class="s1">'ApertureTraceFilename'</span><span class="p">]</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">aperturetrace</span><span class="p">)</span>
+
+        <span class="c1"># Tracing settings from config file</span>
+        <span class="n">tracing_settings</span><span class="p">[</span><span class="s1">'ReFitApertureInXD'</span><span class="p">]</span> <span class="o">=</span> <span class="n">config</span><span class="p">[</span>
+            <span class="s1">'spectral_extraction'</span>
+        <span class="p">][</span>
+            <span class="s1">'REFITAPERTUREINXD'</span>
+        <span class="p">]</span>
+        <span class="n">tracing_settings</span><span class="p">[</span><span class="s1">'ReFitApertureInXD_DWindow'</span><span class="p">]</span> <span class="o">=</span> <span class="n">config</span><span class="p">[</span>
+            <span class="s1">'spectral_extraction'</span>
+        <span class="p">][</span>
+            <span class="s1">'REFITAPERTUREINXD_DWINDOW'</span>
+        <span class="p">]</span>
+        <span class="n">tracing_settings</span><span class="p">[</span><span class="s1">'ReFitApertureInXD_BkgMedianFilt'</span><span class="p">]</span> <span class="o">=</span> <span class="n">config</span><span class="p">[</span>
+            <span class="s1">'spectral_extraction'</span>
+        <span class="p">][</span>
+            <span class="s1">'REFITAPERTUREINXD_BKGMEDIANFILT'</span>
+        <span class="p">]</span>
+        <span class="n">tracing_settings</span><span class="p">[</span><span class="s1">'DCoeffModelForAperReFit'</span><span class="p">]</span> <span class="o">=</span> <span class="n">config</span><span class="p">[</span>
+            <span class="s1">'spectral_extraction'</span>
+        <span class="p">][</span>
+            <span class="s1">'DCOEFFMODELFORAPERREFIT'</span>
+        <span class="p">]</span>
+
+    <span class="c1"># Setting up aperture windows</span>
+    <span class="n">extraction_settings</span> <span class="o">=</span> <span class="n">extraction_config</span><span class="p">[</span><span class="s1">'extraction_settings'</span><span class="p">]</span>
+    <span class="n">aperturewindow</span> <span class="o">=</span> <span class="n">config</span><span class="p">[</span><span class="s1">'spectral_extraction'</span><span class="p">][</span><span class="s1">'APERTUREWINDOW'</span><span class="p">]</span>
+    <span class="n">bkgwindow</span> <span class="o">=</span> <span class="n">config</span><span class="p">[</span><span class="s1">'spectral_extraction'</span><span class="p">][</span><span class="s1">'BKGWINDOWS'</span><span class="p">]</span>
+    <span class="n">extraction_settings</span><span class="p">[</span><span class="s1">'ApertureWindow'</span><span class="p">]</span> <span class="o">=</span> <span class="n">aperturewindow</span>
+    <span class="n">extraction_settings</span><span class="p">[</span><span class="s1">'BkgWindows'</span><span class="p">]</span> <span class="o">=</span> <span class="n">bkgwindow</span>
+
+    <span class="c1"># Creating new configfile</span>
+    <span class="k">if</span> <span class="n">for_lamp</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="c1"># Creating the config file for extraction from science frame</span>
+        <span class="n">new_configfname</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">data_fname</span><span class="p">)</span><span class="o">.</span><span class="n">stem</span> <span class="o">+</span> <span class="s2">".config"</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="c1"># Creating the config file for lamps</span>
+        <span class="n">new_configfname</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">data_fname</span><span class="p">)</span><span class="o">.</span><span class="n">stem</span> <span class="o">+</span> <span class="s2">".Lamp.config"</span>
+        <span class="n">tracing_settings</span><span class="p">[</span><span class="s2">"ReFitApertureInXD"</span><span class="p">]</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span>
+            <span class="n">for_lamp</span><span class="p">[</span><span class="s2">"ReFitApertureInXD"</span><span class="p">]</span>
+        <span class="p">)</span>
+        <span class="n">tracing_settings</span><span class="p">[</span><span class="s2">"ShowPlot_Trace"</span><span class="p">]</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="kc">False</span><span class="p">)</span>
+
+    <span class="n">new_configfname</span> <span class="o">=</span> <span class="n">dirname</span> <span class="o">/</span> <span class="n">new_configfname</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Created the config </span><span class="si">{</span><span class="n">new_configfname</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="n">create_config</span><span class="p">(</span><span class="n">new_configfname</span><span class="p">,</span> <span class="n">extraction_config</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">new_configfname</span></div>
+
+
+
+<span class="c1"># ---------------------------</span>
+<span class="c1"># Background subtraction</span>
+<span class="c1"># ---------------------------</span>
+
+<div class="viewcode-block" id="subtract_background">
+<a class="viewcode-back" href="../../toirex.html#toirex.spectral_reduction.subtract_background">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">subtract_background</span><span class="p">(</span>
+        <span class="n">fname</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span><span class="p">,</span>
+        <span class="n">config</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Subtract the estimated background from an extracted spectrum.</span>
+
+<span class="sd">    This function computes the average background per pixel using the two</span>
+<span class="sd">    background regions defined in the pipeline configuration and subtracts</span>
+<span class="sd">    the corresponding background contribution from the extracted flux. If a</span>
+<span class="sd">    variance extension is present, the variance is propagated assuming the</span>
+<span class="sd">    background estimates are independent.</span>
+
+<span class="sd">    The input FITS file is modified in place.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    fname : str or pathlib.Path</span>
+<span class="sd">        Path to the extracted FITS file. The primary HDU must contain the</span>
+<span class="sd">        extracted flux, while extensions 1 and 2 must contain the summed</span>
+<span class="sd">        background values from the two background windows.</span>
+<span class="sd">    config : dict</span>
+<span class="sd">        Pipeline configuration dictionary containing the spectral extraction</span>
+<span class="sd">        parameters, including ``APERTUREWINDOW`` and ``BKGWINDOWS``.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    None</span>
+
+<span class="sd">    Notes</span>
+<span class="sd">    -----</span>
+<span class="sd">    - The average background per pixel is computed independently for the two</span>
+<span class="sd">      background windows and then averaged.</span>
+<span class="sd">    - The total background within the extraction aperture is obtained by</span>
+<span class="sd">      scaling the average background by the aperture width before subtraction.</span>
+<span class="sd">    - If the FITS file contains a ``VARIANCE`` extension, the corresponding</span>
+<span class="sd">      background variance extensions (``BKG VARIANCE 0`` and</span>
+<span class="sd">      ``BKG VARIANCE 1``) are used to propagate the uncertainties.</span>
+<span class="sd">    - A HISTORY entry describing the aperture and background windows used for</span>
+<span class="sd">      the subtraction is added to the primary FITS header.</span>
+<span class="sd">    - The FITS file is updated in place.</span>
+
+<span class="sd">    See Also</span>
+<span class="sd">    --------</span>
+<span class="sd">    astropy.io.fits.open : Open a FITS file for reading or updating.</span>
+<span class="sd">    """</span>
+    <span class="n">logger</span> <span class="o">=</span> <span class="n">get_logger</span><span class="p">(</span><span class="s2">"spectral"</span><span class="p">)</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Background subtraction on: </span><span class="si">{</span><span class="nb">str</span><span class="p">(</span><span class="n">fname</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="n">hdul</span> <span class="o">=</span> <span class="n">fits</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="n">fname</span><span class="p">,</span> <span class="n">mode</span><span class="o">=</span><span class="s1">'update'</span><span class="p">)</span>
+    <span class="n">flux</span> <span class="o">=</span> <span class="n">hdul</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">data</span>
+    <span class="n">bkg1</span> <span class="o">=</span> <span class="n">hdul</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">data</span>
+    <span class="n">bkg2</span> <span class="o">=</span> <span class="n">hdul</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span><span class="o">.</span><span class="n">data</span>
+
+    <span class="n">aperture_window</span> <span class="o">=</span> <span class="n">ast</span><span class="o">.</span><span class="n">literal_eval</span><span class="p">(</span>
+        <span class="n">config</span><span class="p">[</span><span class="s1">'spectral_extraction'</span><span class="p">][</span><span class="s1">'APERTUREWINDOW'</span><span class="p">]</span>
+        <span class="p">)</span>
+    <span class="n">bkg_window</span> <span class="o">=</span> <span class="n">ast</span><span class="o">.</span><span class="n">literal_eval</span><span class="p">(</span>
+        <span class="n">config</span><span class="p">[</span><span class="s1">'spectral_extraction'</span><span class="p">][</span><span class="s1">'BKGWINDOWS'</span><span class="p">]</span>
+        <span class="p">)</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Aperture size: </span><span class="si">{</span><span class="n">aperture_window</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Background size: </span><span class="si">{</span><span class="n">bkg_window</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="n">aperture_width</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">aperture_window</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span> <span class="o">-</span> <span class="nb">float</span><span class="p">(</span><span class="n">aperture_window</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+    <span class="n">bkg_width1</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">bkg_window</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="mi">1</span><span class="p">])</span> <span class="o">-</span> <span class="nb">float</span><span class="p">(</span><span class="n">bkg_window</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="mi">0</span><span class="p">])</span>
+    <span class="n">bkg_width2</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">bkg_window</span><span class="p">[</span><span class="mi">1</span><span class="p">][</span><span class="mi">1</span><span class="p">])</span> <span class="o">-</span> <span class="nb">float</span><span class="p">(</span><span class="n">bkg_window</span><span class="p">[</span><span class="mi">1</span><span class="p">][</span><span class="mi">0</span><span class="p">])</span>
+
+    <span class="c1"># Calculating average bkg per pixel</span>
+    <span class="n">avgbkg</span> <span class="o">=</span> <span class="p">((</span><span class="n">bkg1</span> <span class="o">/</span> <span class="n">bkg_width1</span><span class="p">)</span> <span class="o">+</span> <span class="p">(</span><span class="n">bkg2</span> <span class="o">/</span> <span class="n">bkg_width2</span><span class="p">))</span> <span class="o">/</span> <span class="mi">2</span>
+    <span class="n">aperture_bkg</span> <span class="o">=</span> <span class="n">avgbkg</span> <span class="o">*</span> <span class="n">aperture_width</span>
+
+    <span class="c1"># print(aperture_width,)</span>
+    <span class="n">clear_flux</span> <span class="o">=</span> <span class="n">flux</span> <span class="o">-</span> <span class="n">aperture_bkg</span>
+    <span class="n">hdul</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">data</span> <span class="o">=</span> <span class="n">clear_flux</span>
+
+    <span class="c1"># Error propagation, if variance exists</span>
+    <span class="n">ext_name</span> <span class="o">=</span> <span class="s2">"VARIANCE"</span>
+    <span class="n">exists</span> <span class="o">=</span> <span class="nb">any</span><span class="p">(</span><span class="n">hdu</span><span class="o">.</span><span class="n">name</span> <span class="o">==</span> <span class="n">ext_name</span> <span class="k">for</span> <span class="n">hdu</span> <span class="ow">in</span> <span class="n">hdul</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">exists</span><span class="p">:</span>
+        <span class="n">fluxvar</span> <span class="o">=</span> <span class="n">hdul</span><span class="p">[</span><span class="s1">'VARIANCE'</span><span class="p">]</span><span class="o">.</span><span class="n">data</span>
+        <span class="n">bkgvar_0</span> <span class="o">=</span> <span class="n">hdul</span><span class="p">[</span><span class="s1">'BKG VARIANCE 0'</span><span class="p">]</span><span class="o">.</span><span class="n">data</span>
+        <span class="n">bkgvar_1</span> <span class="o">=</span> <span class="n">hdul</span><span class="p">[</span><span class="s1">'BKG VARIANCE 1'</span><span class="p">]</span><span class="o">.</span><span class="n">data</span>
+
+        <span class="n">scale_bkgvar_1</span> <span class="o">=</span> <span class="n">bkgvar_0</span> <span class="o">/</span> <span class="n">bkg_width1</span> <span class="o">**</span> <span class="mi">2</span>
+        <span class="n">scale_bkgvar_2</span> <span class="o">=</span> <span class="n">bkgvar_1</span> <span class="o">/</span> <span class="n">bkg_width2</span> <span class="o">**</span> <span class="mi">2</span>
+
+        <span class="n">comb_bkgvar</span> <span class="o">=</span> <span class="p">(</span><span class="n">scale_bkgvar_1</span> <span class="o">+</span> <span class="n">scale_bkgvar_2</span><span class="p">)</span> <span class="o">/</span> <span class="mi">4</span>
+        <span class="n">clear_fluxvar</span> <span class="o">=</span> <span class="n">fluxvar</span> <span class="o">+</span> <span class="n">comb_bkgvar</span> <span class="o">*</span> <span class="n">aperture_width</span><span class="o">**</span><span class="mi">2</span>
+        <span class="n">hdul</span><span class="p">[</span><span class="s1">'VARIANCE'</span><span class="p">]</span><span class="o">.</span><span class="n">data</span> <span class="o">=</span> <span class="n">clear_fluxvar</span>
+
+    <span class="n">hdr</span> <span class="o">=</span> <span class="n">hdul</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">header</span>
+    <span class="n">history</span> <span class="o">=</span> <span class="s2">"Subtracted background using aperture window </span><span class="si">{}</span><span class="se">\</span>
+<span class="s2">    and bkg window </span><span class="si">{}</span><span class="s2">."</span>
+    <span class="n">hdr</span><span class="o">.</span><span class="n">add_history</span><span class="p">(</span>
+        <span class="n">history</span><span class="o">.</span><span class="n">format</span><span class="p">(</span>
+            <span class="n">aperture_window</span><span class="p">,</span> <span class="n">bkg_window</span><span class="p">))</span>
+
+    <span class="n">hdul</span><span class="o">.</span><span class="n">flush</span><span class="p">()</span>
+    <span class="n">hdul</span><span class="o">.</span><span class="n">close</span><span class="p">()</span></div>
+
+
+<span class="c1"># ---------------------------</span>
+<span class="c1"># Wavelength calibration</span>
+<span class="c1"># ---------------------------</span>
+
+
+<div class="viewcode-block" id="wavelength_calibration">
+<a class="viewcode-back" href="../../toirex.html#toirex.spectral_reduction.wavelength_calibration">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">wavelength_calibration</span><span class="p">(</span>
+        <span class="n">txtline</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span>
+        <span class="n">config</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span>
+        <span class="n">opdir</span><span class="p">:</span> <span class="n">Path</span><span class="p">,</span>
+        <span class="n">instrument</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Callable</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span><span class="p">],</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Derive and save the wavelength solution for an extracted spectrum.</span>
+
+<span class="sd">    This function calibrates the wavelength solution for each extracted</span>
+<span class="sd">    aperture by matching the observed arc-lamp spectrum to an instrument-</span>
+<span class="sd">    specific template. If multiple lamp exposures are provided, they are</span>
+<span class="sd">    first combined into a single reference lamp frame. The resulting</span>
+<span class="sd">    wavelength solution is appended as a new FITS extension and written to</span>
+<span class="sd">    a new output file.</span>
+
+<span class="sd">    Diagnostic plots showing the template match for each aperture are also</span>
+<span class="sd">    generated.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    txtline : list of str</span>
+<span class="sd">        List containing the science spectrum filename followed by one or more</span>
+<span class="sd">        arc-lamp filenames. The first element is the extracted science FITS</span>
+<span class="sd">        file, while the remaining elements are the associated calibration</span>
+<span class="sd">        lamp frames.</span>
+<span class="sd">    config : dict</span>
+<span class="sd">        Pipeline configuration dictionary. Currently included for interface</span>
+<span class="sd">        consistency and reserved for future use.</span>
+<span class="sd">    opdir : pathlib.Path</span>
+<span class="sd">        Directory containing the extracted science and lamp files. Output</span>
+<span class="sd">        files are also written to this directory.</span>
+<span class="sd">    instrument : dict</span>
+<span class="sd">        Instrument-specific configuration dictionary. It must contain:</span>
+
+<span class="sd">        - ``'pixel_offset'`` : callable or ``None``</span>
+<span class="sd">          Function that estimates the detector pixel offset from a lamp frame.</span>
+<span class="sd">        - ``'get_template'`` : callable</span>
+<span class="sd">          Function returning the reference wavelength template for a given</span>
+<span class="sd">          aperture.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    str</span>
+<span class="sd">        Filename of the generated wavelength-calibrated FITS file.</span>
+
+<span class="sd">    Notes</span>
+<span class="sd">    -----</span>
+<span class="sd">    - When multiple lamp frames are supplied, they are combined using a mean</span>
+<span class="sd">      before wavelength calibration.</span>
+<span class="sd">    - The wavelength solution for each aperture is determined using</span>
+<span class="sd">      ``recalibrate.ReCalibrateDispersionSolution`` with a third-order</span>
+<span class="sd">      polynomial model (``method='p3'``).</span>
+<span class="sd">    - One diagnostic PDF,</span>
+<span class="sd">      ``template_match_aperture&lt;N&gt;.pdf``, is generated for each aperture,</span>
+<span class="sd">      showing the observed lamp spectrum and the matched template.</span>
+<span class="sd">    - The computed wavelength solution is stored as a new FITS extension</span>
+<span class="sd">      named ``"Wavelength"``.</span>
+<span class="sd">    - The output file is written with the suffix ``.wlc.fits``.</span>
+
+<span class="sd">    See Also</span>
+<span class="sd">    --------</span>
+<span class="sd">    combine_process : Combine multiple lamp exposures.</span>
+<span class="sd">    recalibrate.ReCalibrateDispersionSolution</span>
+<span class="sd">        Fit the wavelength solution using a reference template.</span>
+<span class="sd">    instrument['get_template']</span>
+<span class="sd">        Return the reference wavelength template for an aperture.</span>
+<span class="sd">    """</span>
+    <span class="n">logger</span> <span class="o">=</span> <span class="n">get_logger</span><span class="p">(</span><span class="s2">"spectral"</span><span class="p">)</span>
+
+    <span class="n">op_fname</span> <span class="o">=</span> <span class="n">opdir</span> <span class="o">/</span> <span class="n">txtline</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+    <span class="n">arclamp1</span> <span class="o">=</span> <span class="n">opdir</span> <span class="o">/</span> <span class="n">txtline</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Wavelength calibration on </span><span class="si">{</span><span class="n">op_fname</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="n">calculate_pixel_offset</span> <span class="o">=</span> <span class="n">instrument</span><span class="p">[</span><span class="s1">'pixel_offset'</span><span class="p">]</span>
+    <span class="k">if</span> <span class="n">calculate_pixel_offset</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">offset</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">offset</span> <span class="o">=</span> <span class="n">calculate_pixel_offset</span><span class="p">(</span><span class="n">arclamp1</span><span class="p">)</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Pixel offset calculated: </span><span class="si">{</span><span class="n">offset</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">txtline</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">:</span>
+        <span class="n">comb_lampname</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">op_fname</span><span class="p">)</span><span class="o">.</span><span class="n">stem</span> <span class="o">+</span> <span class="s2">"_combarc.fits"</span>
+        <span class="n">comb_lampname</span> <span class="o">=</span> <span class="n">opdir</span> <span class="o">/</span> <span class="n">comb_lampname</span>
+        <span class="n">lamps_list</span> <span class="o">=</span> <span class="p">[</span><span class="n">opdir</span> <span class="o">/</span> <span class="n">i</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">txtline</span><span class="p">[</span><span class="mi">1</span><span class="p">:]]</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Combining lamps </span><span class="si">{</span><span class="n">lamps_list</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Saved as </span><span class="si">{</span><span class="n">comb_lampname</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="n">combine_process</span><span class="p">(</span><span class="n">lamps_list</span><span class="p">,</span>
+                        <span class="n">comb_lampname</span><span class="p">,</span>
+                        <span class="n">method</span><span class="o">=</span><span class="s1">'mean'</span><span class="p">,</span>
+                        <span class="n">fluxext</span><span class="o">=</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span>
+                        <span class="n">varext</span><span class="o">=</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">comb_lampname</span> <span class="o">=</span> <span class="n">arclamp1</span>
+    <span class="n">hdu_arcdata</span> <span class="o">=</span> <span class="n">fits</span><span class="o">.</span><span class="n">getdata</span><span class="p">(</span><span class="n">comb_lampname</span><span class="p">,</span> <span class="n">ext</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+
+    <span class="c1"># Every aperture needs a template. Leaving one out would shift the rows</span>
+    <span class="c1"># of wavelength array with respect to the flux array.</span>
+
+    <span class="n">templates</span> <span class="o">=</span> <span class="p">[]</span>
+
+    <span class="k">for</span> <span class="n">index</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">hdu_arcdata</span><span class="p">)):</span>
+        <span class="n">template_name</span> <span class="o">=</span> <span class="n">instrument</span><span class="p">[</span><span class="s1">'get_template'</span><span class="p">](</span><span class="n">comb_lampname</span><span class="p">,</span> <span class="n">index</span><span class="p">)</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Lamp name: </span><span class="si">{</span><span class="n">comb_lampname</span><span class="si">}</span><span class="s2">, index </span><span class="si">{</span><span class="n">index</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"template: </span><span class="si">{</span><span class="n">template_name</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">template_name</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">templates</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="kc">None</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">templates</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">template_name</span><span class="p">))</span>
+
+    <span class="n">missing</span> <span class="o">=</span> <span class="p">[</span><span class="n">i</span> <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">template</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">templates</span><span class="p">)</span> <span class="k">if</span> <span class="n">template</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">]</span>
+    <span class="k">if</span> <span class="n">missing</span><span class="p">:</span>
+        <span class="n">msg</span> <span class="o">=</span> <span class="p">(</span><span class="sa">f</span><span class="s2">"Wavelength template missing for </span><span class="si">{</span><span class="n">op_fname</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2">, "</span>
+               <span class="sa">f</span><span class="s2">"apertures </span><span class="si">{</span><span class="n">missing</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
+        <span class="k">return</span> <span class="kc">None</span>
+
+    <span class="n">wlsoln</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="k">for</span> <span class="n">index</span><span class="p">,</span> <span class="n">lamp</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">hdu_arcdata</span><span class="p">):</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Wavelength calibration on Aperture </span><span class="si">{</span><span class="n">index</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="n">template</span> <span class="o">=</span> <span class="n">templates</span><span class="p">[</span><span class="n">index</span><span class="p">]</span>
+        <span class="n">soln</span><span class="p">,</span> <span class="n">shift</span> <span class="o">=</span> <span class="n">recalibrate</span><span class="o">.</span><span class="n">ReCalibrateDispersionSolution</span><span class="p">(</span>
+            <span class="n">lamp</span><span class="p">,</span>
+            <span class="n">template</span><span class="o">.</span><span class="n">T</span><span class="p">,</span>
+            <span class="n">method</span><span class="o">=</span><span class="s1">'p3'</span><span class="p">,</span>
+            <span class="n">initial_guess</span><span class="o">=</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span>
+                           <span class="o">-</span><span class="n">offset</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">median</span><span class="p">(</span>
+                               <span class="n">np</span><span class="o">.</span><span class="n">gradient</span><span class="p">(</span>
+                                   <span class="n">template</span><span class="o">.</span><span class="n">T</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">])</span>
+                           <span class="p">)</span><span class="o">*</span><span class="mi">2</span><span class="o">/</span><span class="p">(</span><span class="nb">max</span><span class="p">(</span><span class="n">template</span><span class="o">.</span><span class="n">T</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">])</span><span class="o">-</span><span class="nb">min</span><span class="p">(</span><span class="n">template</span><span class="o">.</span><span class="n">T</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">])),</span>
+                           <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span>
+            <span class="p">)</span>
+        <span class="n">plt</span><span class="o">.</span><span class="n">figure</span><span class="p">()</span>
+        <span class="n">plt</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">soln</span><span class="p">,</span> <span class="n">lamp</span><span class="o">/</span><span class="n">np</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">lamp</span><span class="p">),</span> <span class="n">label</span><span class="o">=</span><span class="s1">'Observed lamp'</span><span class="p">)</span>
+        <span class="n">plt</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">template</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">template</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">template</span><span class="p">[</span><span class="mi">1</span><span class="p">]),</span>
+                 <span class="n">label</span><span class="o">=</span><span class="s1">'Template'</span><span class="p">)</span>
+        <span class="n">plt</span><span class="o">.</span><span class="n">legend</span><span class="p">()</span>
+        <span class="n">template_match_filename</span> <span class="o">=</span> <span class="n">opdir</span> <span class="o">/</span> \
+            <span class="s1">'template_match_aperture</span><span class="si">{}</span><span class="s1">.pdf'</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">index</span><span class="p">)</span>
+        <span class="n">plt</span><span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="s1">'Aperture </span><span class="si">{}</span><span class="s1">'</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">index</span><span class="p">))</span>
+        <span class="n">plt</span><span class="o">.</span><span class="n">savefig</span><span class="p">(</span><span class="n">template_match_filename</span><span class="p">)</span>
+        <span class="n">plt</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
+        <span class="k">if</span> <span class="n">wlsoln</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">wlsoln</span> <span class="o">=</span> <span class="n">soln</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">wlsoln</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">vstack</span><span class="p">((</span><span class="n">wlsoln</span><span class="p">,</span> <span class="n">soln</span><span class="p">))</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Wavelength solution for arrayindex </span><span class="si">{</span><span class="n">index</span><span class="si">}</span><span class="s2"> DONE."</span><span class="p">)</span>
+
+    <span class="c1"># Make sure the wavelength solution is always 2D array</span>
+    <span class="k">if</span> <span class="n">wlsoln</span><span class="o">.</span><span class="n">ndim</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
+        <span class="n">wlsoln</span> <span class="o">=</span> <span class="n">wlsoln</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">)</span>
+    <span class="c1"># Saving wavelength solution with result</span>
+
+    <span class="n">op_hdul</span> <span class="o">=</span> <span class="n">fits</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="n">op_fname</span><span class="p">)</span>
+    <span class="n">wlsoln_hdu</span> <span class="o">=</span> <span class="n">fits</span><span class="o">.</span><span class="n">ImageHDU</span><span class="p">(</span><span class="n">wlsoln</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">"Wavelength"</span><span class="p">)</span>
+    <span class="n">op_hdul</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">wlsoln_hdu</span><span class="p">)</span>
+    <span class="n">soln_fname</span> <span class="o">=</span> <span class="n">op_fname</span><span class="o">.</span><span class="n">stem</span> <span class="o">+</span> <span class="s2">".wlc.fits"</span>
+    <span class="n">soln_fname</span> <span class="o">=</span> <span class="n">opdir</span> <span class="o">/</span> <span class="n">soln_fname</span>
+    <span class="n">op_hdul</span><span class="o">.</span><span class="n">writeto</span><span class="p">(</span><span class="n">soln_fname</span><span class="p">)</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"WL calibrated file Saved as </span><span class="si">{</span><span class="nb">str</span><span class="p">(</span><span class="n">soln_fname</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">soln_fname</span><span class="o">.</span><span class="n">name</span></div>
+
+
+<span class="c1"># ---------------------------</span>
+<span class="c1"># Flux calibration</span>
+<span class="c1"># ---------------------------</span>
+
+
+<div class="viewcode-block" id="get_response_file">
+<a class="viewcode-back" href="../../toirex.html#toirex.spectral_reduction.get_response_file">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">get_response_file</span><span class="p">(</span><span class="n">fname</span><span class="p">,</span> <span class="n">instrument</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Return the response curve file, or None if it does not exist.</span>
+<span class="sd">    """</span>
+    <span class="k">if</span> <span class="n">instrument</span><span class="p">[</span><span class="s1">'inst_response'</span><span class="p">]</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">return</span> <span class="kc">None</span>
+    <span class="n">response_name</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">instrument</span><span class="p">[</span><span class="s1">'inst_response'</span><span class="p">](</span><span class="n">fname</span><span class="p">))</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">response_name</span><span class="o">.</span><span class="n">is_file</span><span class="p">():</span>
+        <span class="k">return</span> <span class="kc">None</span>
+    <span class="k">return</span> <span class="n">response_name</span></div>
+
+
+
+<div class="viewcode-block" id="flux_calibration">
+<a class="viewcode-back" href="../../toirex.html#toirex.spectral_reduction.flux_calibration">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">flux_calibration</span><span class="p">(</span>
+        <span class="n">fname</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span><span class="p">,</span>
+        <span class="n">config</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span>
+        <span class="n">instrument</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Callable</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span><span class="p">]</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Path</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Apply instrumental response correction to an extracted spectrum.</span>
+
+<span class="sd">    This function performs flux calibration by dividing the extracted spectrum</span>
+<span class="sd">    by the instrument response curve. The appropriate response file is obtained</span>
+<span class="sd">    using the instrument-specific response function, and both the flux and</span>
+<span class="sd">    variance extensions are calibrated accordingly.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    fname : str or pathlib.Path</span>
+<span class="sd">        Path to the extracted FITS spectrum to be flux calibrated.</span>
+<span class="sd">    config : dict</span>
+<span class="sd">        Pipeline configuration dictionary. The ``inputs`` section must define</span>
+<span class="sd">        the FITS extensions corresponding to the flux and variance data</span>
+<span class="sd">        (``FLUXEXT`` and ``VAREXT``).</span>
+<span class="sd">    instrument : dict</span>
+<span class="sd">        Instrument-specific configuration dictionary. It must contain the key</span>
+<span class="sd">        ``'inst_response'``, which is a callable that accepts ``fname`` and</span>
+<span class="sd">        returns the path to the corresponding instrument response file.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    pathlib.Path</span>
+<span class="sd">        Path to the flux-calibrated FITS file.</span>
+
+<span class="sd">    Notes</span>
+<span class="sd">    -----</span>
+<span class="sd">    - Flux calibration is performed by dividing the extracted spectrum by the</span>
+<span class="sd">      instrument response curve.</span>
+<span class="sd">    - The same operation is applied to the specified variance extension so</span>
+<span class="sd">      that the propagated uncertainties remain consistent.</span>
+<span class="sd">    - The output file is written to the same directory as the input spectrum</span>
+<span class="sd">      with the suffix ``.flc.fits``.</span>
+
+<span class="sd">    See Also</span>
+<span class="sd">    --------</span>
+<span class="sd">    operate_process</span>
+<span class="sd">        Perform arithmetic operations between FITS files while propagating</span>
+<span class="sd">        variances.</span>
+<span class="sd">    """</span>
+    <span class="n">logger</span> <span class="o">=</span> <span class="n">get_logger</span><span class="p">(</span><span class="s2">"spectral"</span><span class="p">)</span>
+    <span class="n">response_name</span> <span class="o">=</span> <span class="n">get_response_file</span><span class="p">(</span><span class="n">fname</span><span class="p">,</span> <span class="n">instrument</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">response_name</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">msg</span> <span class="o">=</span> <span class="p">(</span><span class="sa">f</span><span class="s2">"Response curve missing for </span><span class="si">{</span><span class="n">Path</span><span class="p">(</span><span class="n">fname</span><span class="p">)</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2">. "</span>
+               <span class="s2">"Skipping flux calibration."</span><span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
+        <span class="k">return</span> <span class="kc">None</span>
+
+    <span class="nb">print</span><span class="p">(</span>
+        <span class="s2">"Doing flux calibration with response curves: </span><span class="si">{}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span>
+            <span class="n">response_name</span><span class="p">)</span>
+    <span class="p">)</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Flux calibration"</span><span class="p">)</span>
+    <span class="n">opname</span> <span class="o">=</span> <span class="n">fname</span><span class="o">.</span><span class="n">stem</span> <span class="o">+</span> <span class="s2">".flc.fits"</span>
+    <span class="n">opname</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">fname</span><span class="o">.</span><span class="n">parent</span><span class="p">)</span> <span class="o">/</span> <span class="n">opname</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">str</span><span class="p">(</span><span class="n">fname</span><span class="p">)</span><span class="si">}</span><span class="s2"> / </span><span class="si">{</span><span class="n">response_name</span><span class="si">}</span><span class="s2"> = </span><span class="si">{</span><span class="nb">str</span><span class="p">(</span><span class="n">opname</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="n">operate_process</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">fname</span><span class="p">),</span> <span class="nb">str</span><span class="p">(</span><span class="n">response_name</span><span class="p">),</span>
+                    <span class="n">opfilename</span><span class="o">=</span><span class="n">opname</span><span class="p">,</span>
+                    <span class="n">operation</span><span class="o">=</span><span class="s1">'/'</span><span class="p">,</span>
+                    <span class="n">fluxext</span><span class="o">=</span><span class="p">[</span><span class="n">config</span><span class="p">[</span><span class="s1">'inputs'</span><span class="p">][</span><span class="s1">'FLUXEXT'</span><span class="p">]],</span>
+                    <span class="n">varext</span><span class="o">=</span><span class="p">[</span><span class="n">config</span><span class="p">[</span><span class="s1">'inputs'</span><span class="p">][</span><span class="s1">'VAREXT'</span><span class="p">]])</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"Flux calibrated spectra: </span><span class="si">{}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">opname</span><span class="p">))</span>
+    <span class="k">return</span> <span class="n">opname</span></div>
+
+
+
+<span class="c1"># Plot sky</span>
+
+<div class="viewcode-block" id="plot_sky">
+<a class="viewcode-back" href="../../toirex.html#toirex.spectral_reduction.plot_sky">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">plot_sky</span><span class="p">(</span>
+        <span class="n">fname</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span><span class="p">,</span>
+        <span class="n">opdir</span><span class="p">:</span> <span class="n">Path</span><span class="p">,</span>
+        <span class="n">getsky_fn</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">Path</span><span class="p">],</span> <span class="n">Path</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Plot the extracted sky background together with a reference sky spectrum.</span>
+
+<span class="sd">    This function plots the two extracted background spectra from an</span>
+<span class="sd">    observation and, if available, overlays a standard sky spectrum for</span>
+<span class="sd">    comparison. All spectra are normalized by their median values before</span>
+<span class="sd">    plotting. The resulting figure is saved as a PDF in the output directory.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    fname : str or pathlib.Path</span>
+<span class="sd">        Filename of the extracted FITS spectrum.</span>
+<span class="sd">    opdir : pathlib.Path</span>
+<span class="sd">        Directory containing the extracted spectrum and where the output plot</span>
+<span class="sd">        will be saved.</span>
+<span class="sd">    getsky_fn : callable or None</span>
+<span class="sd">        Function that accepts the extracted spectrum filename and returns the</span>
+<span class="sd">        path to the corresponding standard sky spectrum. If ``None``, the</span>
+<span class="sd">        function returns without producing any plot.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    None</span>
+
+<span class="sd">    Notes</span>
+<span class="sd">    -----</span>
+<span class="sd">    - The extracted background spectra are read from the ``"BKG FLUX 0"`` and</span>
+<span class="sd">      ``"BKG FLUX 1"`` FITS extensions.</span>
+<span class="sd">    - The wavelength scale is read from the ``"WAVELENGTH"`` extension.</span>
+<span class="sd">    - All spectra are normalized by their median values to facilitate</span>
+<span class="sd">      comparison of their spectral shapes.</span>
+<span class="sd">    - If the standard sky spectrum cannot be found, only the extracted</span>
+<span class="sd">      background spectra are plotted and no output file is written.</span>
+<span class="sd">    - When available, the comparison plot is saved as</span>
+<span class="sd">      ``&lt;filename&gt;_stdsky.pdf`` in the output directory.</span>
+
+<span class="sd">    See Also</span>
+<span class="sd">    --------</span>
+<span class="sd">    plot_arrays</span>
+<span class="sd">        Plot one or more spectra on a common set of axes.</span>
+<span class="sd">    """</span>
+    <span class="k">if</span> <span class="n">getsky_fn</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">return</span>
+    <span class="n">fname</span> <span class="o">=</span> <span class="n">opdir</span> <span class="o">/</span> <span class="n">fname</span>
+    <span class="n">hdul</span> <span class="o">=</span> <span class="n">fits</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="n">fname</span><span class="p">)</span>
+    <span class="n">bkg1</span> <span class="o">=</span> <span class="n">hdul</span><span class="p">[</span><span class="s1">'BKG FLUX 0'</span><span class="p">]</span><span class="o">.</span><span class="n">data</span>
+    <span class="n">bkg2</span> <span class="o">=</span> <span class="n">hdul</span><span class="p">[</span><span class="s1">'BKG FLUX 1'</span><span class="p">]</span><span class="o">.</span><span class="n">data</span>
+    <span class="n">bkg1</span> <span class="o">=</span> <span class="n">bkg1</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">nanmedian</span><span class="p">(</span><span class="n">bkg1</span><span class="p">)</span>
+    <span class="n">bkg2</span> <span class="o">=</span> <span class="n">bkg2</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">nanmedian</span><span class="p">(</span><span class="n">bkg2</span><span class="p">)</span>
+    <span class="n">wl</span> <span class="o">=</span> <span class="n">hdul</span><span class="p">[</span><span class="s1">'WAVELENGTH'</span><span class="p">]</span><span class="o">.</span><span class="n">data</span>
+    <span class="n">hdul</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
+    <span class="n">fig</span><span class="p">,</span> <span class="n">axs</span> <span class="o">=</span> <span class="n">plot_arrays</span><span class="p">(</span><span class="n">wl</span><span class="p">,</span> <span class="n">bkg1</span><span class="p">,</span> <span class="n">title</span><span class="o">=</span><span class="s2">"Background"</span><span class="p">,</span>
+                           <span class="n">label</span><span class="o">=</span><span class="s2">"Bkg 1"</span><span class="p">,</span> <span class="n">show</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+    <span class="n">plot_arrays</span><span class="p">(</span><span class="n">wl</span><span class="p">,</span> <span class="n">bkg2</span><span class="p">,</span> <span class="n">fig_axs</span><span class="o">=</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="n">axs</span><span class="p">),</span> <span class="n">label</span><span class="o">=</span><span class="s2">"Bkg 2"</span><span class="p">,</span> <span class="n">show</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+    <span class="n">stdsky_fname</span> <span class="o">=</span> <span class="n">getsky_fn</span><span class="p">(</span><span class="n">fname</span><span class="p">)</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">hdul_std</span> <span class="o">=</span> <span class="n">fits</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="n">stdsky_fname</span><span class="p">)</span>
+    <span class="k">except</span> <span class="ne">FileNotFoundError</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"Standard sky does not exist"</span><span class="p">)</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">sky_std</span> <span class="o">=</span> <span class="n">hdul_std</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">data</span>
+        <span class="n">sky_std</span> <span class="o">=</span> <span class="n">sky_std</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">nanmedian</span><span class="p">(</span><span class="n">sky_std</span><span class="p">)</span>
+        <span class="n">wl_std</span> <span class="o">=</span> <span class="n">hdul_std</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">data</span>
+        <span class="n">plot_arrays</span><span class="p">(</span><span class="n">wl_std</span><span class="p">,</span> <span class="n">sky_std</span><span class="p">,</span> <span class="n">fig_axs</span><span class="o">=</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="n">axs</span><span class="p">),</span> <span class="n">label</span><span class="o">=</span><span class="s2">"Std sky"</span><span class="p">,</span>
+                    <span class="n">show</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+        <span class="n">plot_name</span> <span class="o">=</span> <span class="n">fname</span><span class="o">.</span><span class="n">stem</span> <span class="o">+</span> <span class="s2">"_stdsky.pdf"</span>
+        <span class="n">plot_name</span> <span class="o">=</span> <span class="n">opdir</span> <span class="o">/</span> <span class="n">plot_name</span>
+        <span class="n">fig</span><span class="o">.</span><span class="n">savefig</span><span class="p">(</span><span class="n">plot_name</span><span class="p">)</span>
+    <span class="n">plt</span><span class="o">.</span><span class="n">close</span><span class="p">()</span></div>
+
+
+
+<span class="c1"># --------------------- #</span>
+<span class="c1">#  Spectral Extraction  #</span>
+<span class="c1"># --------------------- #</span>
+
+
+<div class="viewcode-block" id="extraction">
+<a class="viewcode-back" href="../../toirex.html#toirex.spectral_reduction.extraction">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">extraction</span><span class="p">(</span>
+        <span class="n">fname</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span><span class="p">,</span>
+        <span class="n">extraction_config</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span><span class="p">,</span>
+        <span class="n">op_fname</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">post_processing</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">Path</span><span class="p">],</span> <span class="kc">None</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Extract a spectrum from a reduced two-dimensional image.</span>
+
+<span class="sd">    This function runs the SpectrumExtractor package using the supplied</span>
+<span class="sd">    extraction configuration file to produce an extracted one-dimensional</span>
+<span class="sd">    spectrum. If an output filename is not provided, a default filename is</span>
+<span class="sd">    created in the same directory as the input image.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    fname : str or pathlib.Path</span>
+<span class="sd">        Path to the reduced two-dimensional FITS image from which the spectrum</span>
+<span class="sd">        is to be extracted.</span>
+<span class="sd">    extraction_config : str or pathlib.Path</span>
+<span class="sd">        Path to the SpectrumExtractor configuration file containing the</span>
+<span class="sd">        tracing and extraction parameters.</span>
+<span class="sd">    op_fname : str or pathlib.Path, optional</span>
+<span class="sd">        Path to the output FITS file. If not provided, the extracted spectrum</span>
+<span class="sd">        is written to ``&lt;input_stem&gt;.ms.fits`` in the same directory as the</span>
+<span class="sd">        input file.</span>
+<span class="sd">    post_processing : callable or None, optional</span>
+<span class="sd">        Instrument-specific function applied to the extracted spectrum. It</span>
+<span class="sd">        must accept the path of the output FITS file and modify that file in</span>
+<span class="sd">        place. If ``None`` (default), no post processing is done.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    outputobjspec : numpy.ndarray</span>
+<span class="sd">        Extracted one-dimensional spectrum returned by SpectrumExtractor.</span>
+<span class="sd">    avg_xd_shift : numpy.ndarray</span>
+<span class="sd">        Cross-dispersion shift(s) measured during extraction.</span>
+<span class="sd">    pixdomain : numpy.ndarray</span>
+<span class="sd">        Pixel coordinates corresponding to the extracted spectrum.</span>
+
+<span class="sd">    Notes</span>
+<span class="sd">    -----</span>
+<span class="sd">    - The extraction is performed by calling ``specextractor.main``.</span>
+<span class="sd">    - The extracted spectrum is written to the specified output FITS file.</span>
+<span class="sd">    - If ``fname`` is supplied as a string, it is converted to a</span>
+<span class="sd">      ``pathlib.Path`` object before processing.</span>
+
+<span class="sd">    See Also</span>
+<span class="sd">    --------</span>
+<span class="sd">    specextractor.main</span>
+<span class="sd">        Perform spectral extraction using the SpectrumExtractor package.</span>
+<span class="sd">    """</span>
+    <span class="n">logger</span> <span class="o">=</span> <span class="n">get_logger</span><span class="p">(</span><span class="s2">"spectral"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">fname</span><span class="p">,</span> <span class="nb">str</span><span class="p">):</span>
+        <span class="n">fname</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">fname</span><span class="p">)</span>
+    <span class="n">opdir</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">fname</span><span class="o">.</span><span class="n">parent</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">op_fname</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">op_fname</span> <span class="o">=</span> <span class="n">fname</span><span class="o">.</span><span class="n">stem</span> <span class="o">+</span> <span class="s2">".ms.fits"</span>
+        <span class="n">op_fname</span> <span class="o">=</span> <span class="n">opdir</span> <span class="o">/</span> <span class="n">op_fname</span>
+    <span class="k">if</span> <span class="n">op_fname</span><span class="o">.</span><span class="n">is_file</span><span class="p">():</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">op_fname</span><span class="si">}</span><span class="s2"> already exist. Skipping extraction..."</span><span class="p">)</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">op_fname</span><span class="si">}</span><span class="s2"> already exist. Skipping extraction."</span><span class="p">)</span>
+        <span class="k">return</span> <span class="kc">None</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"Extracting spectrum from"</span><span class="p">,</span> <span class="n">fname</span><span class="p">)</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Extracting spectra from </span><span class="si">{</span><span class="n">fname</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="n">outputobjspec</span><span class="p">,</span> <span class="n">avg_xd_shift</span><span class="p">,</span> <span class="n">pixdomain</span> <span class="o">=</span> <span class="n">specextractor</span><span class="o">.</span><span class="n">main</span><span class="p">(</span>
+        <span class="p">[</span><span class="nb">str</span><span class="p">(</span><span class="n">fname</span><span class="p">),</span>
+         <span class="nb">str</span><span class="p">(</span><span class="n">extraction_config</span><span class="p">),</span>
+         <span class="nb">str</span><span class="p">(</span><span class="n">op_fname</span><span class="p">)]</span>
+    <span class="p">)</span>
+    <span class="k">if</span> <span class="n">post_processing</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Post processing on </span><span class="si">{</span><span class="n">op_fname</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="n">post_processing</span><span class="p">(</span><span class="n">op_fname</span><span class="p">)</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"output file name: </span><span class="si">{</span><span class="nb">str</span><span class="p">(</span><span class="n">op_fname</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Config used: </span><span class="si">{</span><span class="nb">str</span><span class="p">(</span><span class="n">extraction_config</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">outputobjspec</span><span class="p">,</span> <span class="n">avg_xd_shift</span><span class="p">,</span> <span class="n">pixdomain</span></div>
+
+
+
+<div class="viewcode-block" id="extract_obj_lamp">
+<a class="viewcode-back" href="../../toirex.html#toirex.spectral_reduction.extract_obj_lamp">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">extract_obj_lamp</span><span class="p">(</span>
+        <span class="n">txtline</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span>
+        <span class="n">config</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span>
+        <span class="n">opdir</span><span class="p">:</span> <span class="n">Path</span><span class="p">,</span>
+        <span class="n">trace_selection</span><span class="p">:</span> <span class="n">Callable</span><span class="p">,</span>
+        <span class="n">post_processing</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">Path</span><span class="p">],</span> <span class="kc">None</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Extract spectra from a science frame and its associated arc-lamp frames.</span>
+
+<span class="sd">    This function extracts the spectrum from a science exposure and then</span>
+<span class="sd">    extracts the spectra from one or more associated arc-lamp exposures using</span>
+<span class="sd">    the same aperture traces. The measured cross-dispersion shifts from the</span>
+<span class="sd">    science extraction are reused to refit the aperture positions for the lamp</span>
+<span class="sd">    frames, ensuring that the wavelength calibration is performed using</span>
+<span class="sd">    consistent extraction apertures.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    txtline : list of str</span>
+<span class="sd">        List containing the science filename followed by one or more</span>
+<span class="sd">        associated arc-lamp filenames. The first element is treated as the</span>
+<span class="sd">        science frame, while the remaining elements are extracted as lamp</span>
+<span class="sd">        spectra.</span>
+<span class="sd">    config : dict</span>
+<span class="sd">        Pipeline configuration dictionary containing the spectral extraction</span>
+<span class="sd">        parameters.</span>
+<span class="sd">    opdir : pathlib.Path</span>
+<span class="sd">        Directory containing the input files and where the extracted spectra</span>
+<span class="sd">        will be written.</span>
+<span class="sd">    trace_selection : callable</span>
+<span class="sd">        Function that selects the appropriate aperture trace for the</span>
+<span class="sd">        science frame.</span>
+<span class="sd">    post_processing : callable or None, optional</span>
+<span class="sd">        Instrument-specific function applied to each extracted spectrum, for</span>
+<span class="sd">        both the science and the lamp frames. It is passed to ``extraction``.</span>
+<span class="sd">        If ``None`` (default), no post processing is done.</span>
+
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    list of str</span>
+<span class="sd">        List of output filenames. The first element is the extracted science</span>
+<span class="sd">        spectrum, followed by the extracted lamp spectra in the same order as</span>
+<span class="sd">        the input lamp filenames.</span>
+
+<span class="sd">    Notes</span>
+<span class="sd">    -----</span>
+<span class="sd">    - The science spectrum is extracted first using the configured tracing</span>
+<span class="sd">      settings.</span>
+<span class="sd">    - The average cross-dispersion shifts and pixel domains measured during</span>
+<span class="sd">      the science extraction are reused when generating the extraction</span>
+<span class="sd">      configuration for the lamp frames.</span>
+<span class="sd">    - Each lamp spectrum is extracted using the same aperture geometry as the</span>
+<span class="sd">      science spectrum.</span>
+<span class="sd">    - By default, the science spectrum is written as</span>
+<span class="sd">      ``&lt;science&gt;.ms.fits`` and the lamp spectra as</span>
+<span class="sd">      ``&lt;science&gt;.ms_arc&lt;N&gt;.fits``, where ``&lt;N&gt;`` is the lamp index.</span>
+
+<span class="sd">    See Also</span>
+<span class="sd">    --------</span>
+<span class="sd">    config_for_extraction</span>
+<span class="sd">        Generate the SpectrumExtractor configuration file.</span>
+<span class="sd">    extraction</span>
+<span class="sd">        Extract a one-dimensional spectrum from a two-dimensional image.</span>
+<span class="sd">    """</span>
+    <span class="n">logger</span> <span class="o">=</span> <span class="n">get_logger</span><span class="p">(</span><span class="s2">"spectral"</span><span class="p">)</span>
+    <span class="n">data_fname</span> <span class="o">=</span> <span class="n">opdir</span> <span class="o">/</span> <span class="n">txtline</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+
+    <span class="n">op_fname</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">opdir</span><span class="p">)</span> <span class="o">/</span> <span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="n">data_fname</span><span class="p">)</span><span class="o">.</span><span class="n">stem</span> <span class="o">+</span> <span class="s2">".ms.fits"</span><span class="p">)</span>
+    <span class="n">lamp_fnames</span> <span class="o">=</span> <span class="n">txtline</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span>
+    <span class="n">outlamp_fnames</span> <span class="o">=</span> <span class="p">[</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">op_fname</span><span class="o">.</span><span class="n">stem</span><span class="si">}</span><span class="s2">_arc</span><span class="si">{</span><span class="n">n</span><span class="o">+</span><span class="mi">1</span><span class="si">}</span><span class="s2">.fits"</span>
+                      <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">lamp_fnames</span><span class="p">))]</span>
+    <span class="n">optxtfile_line</span> <span class="o">=</span> <span class="p">[</span><span class="n">op_fname</span><span class="o">.</span><span class="n">name</span><span class="p">]</span> <span class="o">+</span> <span class="n">outlamp_fnames</span>
+
+    <span class="c1"># Reuse the extraction ofnly if science and all the lamps are there.</span>
+    <span class="k">if</span> <span class="nb">all</span><span class="p">((</span><span class="n">opdir</span> <span class="o">/</span> <span class="n">f</span><span class="p">)</span><span class="o">.</span><span class="n">is_file</span><span class="p">()</span> <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">optxtfile_line</span><span class="p">):</span>
+        <span class="n">msg</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">data_fname</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2"> is already extracted. Skipping extraction."</span>
+        <span class="nb">print</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">optxtfile_line</span>
+
+    <span class="n">lamp_config</span> <span class="o">=</span> <span class="n">opdir</span> <span class="o">/</span> <span class="p">(</span><span class="n">data_fname</span><span class="o">.</span><span class="n">stem</span> <span class="o">+</span> <span class="s2">".Lamp.config"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">op_fname</span><span class="o">.</span><span class="n">is_file</span><span class="p">()</span> <span class="ow">and</span> <span class="n">lamp_config</span><span class="o">.</span><span class="n">is_file</span><span class="p">():</span>
+        <span class="c1"># Lamp.config has the shif tmeasured on the science frame.</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">op_fname</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2"> already exist. Skipping the extraction."</span><span class="p">)</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">op_fname</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2"> already exist. Using </span><span class="si">{</span><span class="n">lamp_config</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">extraction_config</span> <span class="o">=</span> <span class="n">config_for_extraction</span><span class="p">(</span><span class="n">data_fname</span><span class="p">,</span>
+                                                  <span class="n">config</span><span class="p">,</span>
+                                                  <span class="n">trace_selection</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">extraction_config</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">return</span> <span class="kc">None</span>
+        <span class="n">result</span> <span class="o">=</span> <span class="n">extraction</span><span class="p">(</span><span class="n">data_fname</span><span class="p">,</span> <span class="n">extraction_config</span><span class="p">,</span>
+                            <span class="n">post_processing</span><span class="o">=</span><span class="n">post_processing</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">result</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">lamp_config</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2"> is missing. Cannot extract the lamps."</span><span class="p">)</span>
+            <span class="k">return</span> <span class="kc">None</span>
+        <span class="n">_</span><span class="p">,</span> <span class="n">avg_xd_shift</span><span class="p">,</span> <span class="n">pixdomain</span> <span class="o">=</span> <span class="n">result</span>
+
+        <span class="n">refit_aperture_in_xd</span> <span class="o">=</span> <span class="p">(</span>
+            <span class="nb">tuple</span><span class="p">(</span>
+                <span class="n">x</span><span class="o">.</span><span class="n">item</span><span class="p">()</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">generic</span><span class="p">)</span> <span class="k">else</span> <span class="n">x</span>
+                <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">avg_xd_shift</span>
+            <span class="p">),</span>
+            <span class="nb">tuple</span><span class="p">(</span>
+                <span class="n">x</span><span class="o">.</span><span class="n">item</span><span class="p">()</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">generic</span><span class="p">)</span> <span class="k">else</span> <span class="n">x</span>
+                <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">pixdomain</span>
+            <span class="p">),</span>
+        <span class="p">)</span>
+
+        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Refit aperture: </span><span class="si">{</span><span class="n">refit_aperture_in_xd</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="c1"># We want to extract the lamp spectra from the same place where</span>
+        <span class="c1"># science spectra was extracted.</span>
+        <span class="n">lamp_config</span> <span class="o">=</span> <span class="n">config_for_extraction</span><span class="p">(</span>
+            <span class="n">data_fname</span><span class="p">,</span>
+            <span class="n">config</span><span class="p">,</span>
+            <span class="n">trace_selection</span><span class="p">,</span>
+            <span class="n">for_lamp</span><span class="o">=</span><span class="p">{</span><span class="s2">"ReFitApertureInXD"</span><span class="p">:</span> <span class="n">refit_aperture_in_xd</span><span class="p">},</span>
+            <span class="n">base_config</span><span class="o">=</span><span class="n">extraction_config</span><span class="p">)</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Config for lamp: </span><span class="si">{</span><span class="n">lamp_config</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+    <span class="c1"># Lamps which are already extracted are skipped inside extraction()</span>
+    <span class="k">for</span> <span class="n">lamp</span><span class="p">,</span> <span class="n">outlamp_fname</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">lamp_fnames</span><span class="p">,</span> <span class="n">outlamp_fnames</span><span class="p">):</span>
+        <span class="n">extraction</span><span class="p">(</span><span class="n">opdir</span> <span class="o">/</span> <span class="n">lamp</span><span class="p">,</span> <span class="n">lamp_config</span><span class="p">,</span> <span class="n">opdir</span> <span class="o">/</span> <span class="n">outlamp_fname</span><span class="p">,</span>
+                   <span class="n">post_processing</span><span class="o">=</span><span class="n">post_processing</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">optxtfile_line</span></div>
+
+
+
+<div class="viewcode-block" id="reduced_frame">
+<a class="viewcode-back" href="../../toirex.html#toirex.spectral_reduction.reduced_frame">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">reduced_frame</span><span class="p">(</span>
+        <span class="n">txtline</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span>
+        <span class="n">config</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span>
+        <span class="n">opdir</span><span class="p">:</span> <span class="n">Path</span><span class="p">,</span>
+        <span class="n">instrument</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Callable</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span><span class="p">]</span>
+        <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Return the .wlc.fits name if the frame is fully reduced, else None.</span>
+<span class="sd">    """</span>
+    <span class="n">settings</span> <span class="o">=</span> <span class="n">config</span><span class="p">[</span><span class="s1">'spectral_extraction'</span><span class="p">]</span>
+    <span class="n">wlc_fname</span> <span class="o">=</span> <span class="n">opdir</span> <span class="o">/</span> <span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="n">txtline</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span><span class="o">.</span><span class="n">stem</span> <span class="o">+</span> <span class="s2">".ms.wlc.fits"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">wlc_fname</span><span class="o">.</span><span class="n">is_file</span><span class="p">():</span>
+        <span class="k">return</span> <span class="kc">None</span>
+
+    <span class="c1"># Background is subtracted in place, so check the HISTORY also</span>
+    <span class="n">history</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">fits</span><span class="o">.</span><span class="n">getheader</span><span class="p">(</span><span class="n">wlc_fname</span><span class="p">)</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'HISTORY'</span><span class="p">,</span> <span class="s1">''</span><span class="p">))</span>
+    <span class="n">is_subtracted</span> <span class="o">=</span> <span class="s2">"Subtracted background"</span> <span class="ow">in</span> <span class="n">history</span>
+    <span class="k">if</span> <span class="n">is_subtracted</span> <span class="o">!=</span> <span class="p">(</span><span class="n">settings</span><span class="p">[</span><span class="s1">'SUBTRACT_BKG'</span><span class="p">]</span> <span class="o">==</span> <span class="s1">'Y'</span><span class="p">):</span>
+        <span class="k">return</span> <span class="kc">None</span>
+    <span class="n">flc_fname</span> <span class="o">=</span> <span class="n">opdir</span> <span class="o">/</span> <span class="p">(</span><span class="n">wlc_fname</span><span class="o">.</span><span class="n">stem</span> <span class="o">+</span> <span class="s2">".flc.fits"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">settings</span><span class="p">[</span><span class="s1">'FLUX_CALIB'</span><span class="p">]</span> <span class="o">==</span> <span class="s1">'Y'</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">flc_fname</span><span class="o">.</span><span class="n">is_file</span><span class="p">():</span>
+        <span class="k">if</span> <span class="n">get_response_file</span><span class="p">(</span><span class="n">wlc_fname</span><span class="p">,</span> <span class="n">instrument</span><span class="p">)</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">return</span> <span class="kc">None</span>
+    <span class="k">return</span> <span class="n">wlc_fname</span><span class="o">.</span><span class="n">name</span></div>
+
+
+
+<span class="c1"># --------------------------------------- #</span>
+<span class="c1"># Reduction with wavelength calibration   #</span>
+<span class="c1"># --------------------------------------- #</span>
+
+
+<div class="viewcode-block" id="spectral_reduction">
+<a class="viewcode-back" href="../../toirex.html#toirex.spectral_reduction.spectral_reduction">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">spectral_reduction</span><span class="p">(</span>
+        <span class="n">config</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span>
+        <span class="n">dirname</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Perform spectral extraction and calibration for a group of observations.</span>
+
+<span class="sd">    This function executes the complete spectral reduction workflow for all</span>
+<span class="sd">    observation groups in a reduced data directory. For each science frame, it</span>
+<span class="sd">    extracts the science and arc-lamp spectra, performs wavelength</span>
+<span class="sd">    calibration, optionally subtracts the background and applies flux</span>
+<span class="sd">    calibration, and generates diagnostic sky plots. If multiple spectra are</span>
+<span class="sd">    available within a group, they can optionally be combined into a single</span>
+<span class="sd">    averaged spectrum.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    config : dict</span>
+<span class="sd">        Pipeline configuration dictionary containing the reduction,</span>
+<span class="sd">        extraction, calibration, and output parameters.</span>
+<span class="sd">    dirname : str or pathlib.Path</span>
+<span class="sd">        Relative directory containing the reduced observations. The full</span>
+<span class="sd">        output directory is constructed using</span>
+<span class="sd">        ``config['outputs']['OP_DIR']``.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    None</span>
+
+<span class="sd">    Notes</span>
+<span class="sd">    -----</span>
+<span class="sd">    The reduction workflow for each observation group consists of:</span>
+
+<span class="sd">    1. Extract the science spectrum and associated arc-lamp spectra. If the</span>
+<span class="sd">       instrument defines ``'spectra_post_processing'``, it is applied to</span>
+<span class="sd">       each extracted spectrum before the wavelength calibration.</span>
+<span class="sd">    2. Derive the wavelength solution using the extracted lamp spectra.</span>
+<span class="sd">    3. Generate a diagnostic comparison between the extracted sky background</span>
+<span class="sd">       and a reference sky spectrum (if available).</span>
+<span class="sd">    4. Optionally subtract the estimated background when</span>
+<span class="sd">       ``SUBTRACT_BKG == 'Y'``.</span>
+<span class="sd">    5. Optionally perform flux calibration when</span>
+<span class="sd">       ``FLUX_CALIB == 'Y'``.</span>
+<span class="sd">    6. Optionally combine all reduced spectra within the group when</span>
+<span class="sd">       ``SCOMBINE == 'Y'``.</span>
+
+<span class="sd">    The function processes every ``ReadyToReduce_group*.txt`` file found in</span>
+<span class="sd">    the output directory, where each file defines a group of science and</span>
+<span class="sd">    calibration frames to be reduced.</span>
+
+<span class="sd">    See Also</span>
+<span class="sd">    --------</span>
+<span class="sd">    extract_obj_lamp</span>
+<span class="sd">        Extract science and lamp spectra.</span>
+<span class="sd">    wavelength_calibration</span>
+<span class="sd">        Derive the wavelength solution from arc-lamp spectra.</span>
+<span class="sd">    plot_sky</span>
+<span class="sd">        Generate diagnostic sky comparison plots.</span>
+<span class="sd">    subtract_background</span>
+<span class="sd">        Remove the estimated sky background from the extracted spectrum.</span>
+<span class="sd">    flux_calibration</span>
+<span class="sd">        Apply the instrument response correction.</span>
+<span class="sd">    combine_spectra</span>
+<span class="sd">        Combine multiple reduced spectra into a single spectrum.</span>
+<span class="sd">    """</span>
+    <span class="n">logger</span> <span class="o">=</span> <span class="n">get_logger</span><span class="p">(</span><span class="s2">"spectral"</span><span class="p">)</span>
+    <span class="n">dictkw</span> <span class="o">=</span> <span class="n">config</span><span class="p">[</span><span class="s1">'inits'</span><span class="p">][</span><span class="s1">'DICTKW'</span><span class="p">]</span>
+    <span class="n">opdir</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">config</span><span class="p">[</span><span class="s1">'outputs'</span><span class="p">][</span><span class="s1">'OP_DIR'</span><span class="p">])</span> <span class="o">/</span> <span class="n">dirname</span>
+    <span class="n">reduce_txtfname</span> <span class="o">=</span> <span class="s2">"ReadyToReduce_group*.txt"</span>
+    <span class="n">txtfiles_groups</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">opdir</span><span class="o">.</span><span class="n">glob</span><span class="p">(</span><span class="n">reduce_txtfname</span><span class="p">))</span>
+    <span class="n">instrument</span> <span class="o">=</span> <span class="n">instruments</span><span class="p">[</span><span class="n">dictkw</span><span class="p">]</span>
+    <span class="n">settings</span> <span class="o">=</span> <span class="n">config</span><span class="p">[</span><span class="s1">'spectral_extraction'</span><span class="p">]</span>
+    <span class="n">skipped_frames</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">groupfile</span> <span class="ow">in</span> <span class="n">txtfiles_groups</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"*"</span><span class="o">*</span><span class="mi">100</span><span class="p">)</span>
+        <span class="n">txtfile_full</span> <span class="o">=</span> <span class="n">read_txt_file</span><span class="p">(</span><span class="n">groupfile</span><span class="p">)</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Running for </span><span class="si">{</span><span class="n">groupfile</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+        <span class="c1"># Skip the group if everything is already done</span>
+        <span class="n">done</span> <span class="o">=</span> <span class="p">[</span><span class="n">reduced_frame</span><span class="p">(</span><span class="n">line</span><span class="p">,</span> <span class="n">config</span><span class="p">,</span> <span class="n">opdir</span><span class="p">,</span> <span class="n">instrument</span><span class="p">)</span>
+                <span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="n">txtfile_full</span><span class="p">]</span>
+        <span class="n">combine</span> <span class="o">=</span> <span class="n">settings</span><span class="p">[</span><span class="s1">'SCOMBINE'</span><span class="p">]</span> <span class="o">==</span> <span class="s1">'Y'</span>
+        <span class="k">if</span> <span class="n">done</span> <span class="ow">and</span> <span class="nb">all</span><span class="p">(</span><span class="n">done</span><span class="p">):</span>
+            <span class="n">avg_fname</span> <span class="o">=</span> <span class="n">opdir</span> <span class="o">/</span> <span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="n">done</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span><span class="o">.</span><span class="n">stem</span> <span class="o">+</span> <span class="s1">'.avg.fits'</span><span class="p">)</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="n">combine</span> <span class="ow">or</span> <span class="nb">len</span><span class="p">(</span><span class="n">done</span><span class="p">)</span> <span class="o">==</span> <span class="mi">1</span> <span class="ow">or</span> <span class="n">avg_fname</span><span class="o">.</span><span class="n">is_file</span><span class="p">():</span>
+                <span class="n">msg</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">groupfile</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2"> is already reduced. Skipping..."</span>
+                <span class="nb">print</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
+                <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
+                <span class="k">continue</span>
+
+        <span class="n">reduced_spectra</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="n">new_spectra</span> <span class="o">=</span> <span class="kc">False</span>
+        <span class="k">for</span> <span class="n">txtline</span><span class="p">,</span> <span class="n">done_fname</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">txtfile_full</span><span class="p">,</span> <span class="n">done</span><span class="p">):</span>
+            <span class="k">if</span> <span class="n">done_fname</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">txtline</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="si">}</span><span class="s2"> is already reduced. Skipping..."</span><span class="p">)</span>
+                <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">txtline</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="si">}</span><span class="s2"> is already reduced."</span><span class="p">)</span>
+                <span class="n">reduced_spectra</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">done_fname</span><span class="p">)</span>
+                <span class="k">continue</span>
+            <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Spectral extraction </span><span class="si">{</span><span class="n">txtline</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+            <span class="n">optxt_line</span> <span class="o">=</span> <span class="n">extract_obj_lamp</span><span class="p">(</span>
+                <span class="n">txtline</span><span class="p">,</span> <span class="n">config</span><span class="p">,</span> <span class="n">opdir</span><span class="p">,</span>
+                <span class="n">instrument</span><span class="p">[</span><span class="s1">'select_trace'</span><span class="p">],</span>
+                <span class="n">post_processing</span><span class="o">=</span><span class="n">instrument</span><span class="p">[</span><span class="s1">'spectra_post_processing'</span><span class="p">]</span>
+            <span class="p">)</span>
+            <span class="k">if</span> <span class="n">optxt_line</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="n">skipped_frames</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">groupfile</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="n">txtline</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span>
+                                       <span class="s2">"continuum file missing"</span><span class="p">))</span>
+                <span class="k">continue</span>
+            <span class="n">wlsolved_fname</span> <span class="o">=</span> <span class="n">wavelength_calibration</span><span class="p">(</span><span class="n">optxt_line</span><span class="p">,</span> <span class="n">config</span><span class="p">,</span>
+                                                    <span class="n">opdir</span><span class="p">,</span> <span class="n">instrument</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">wlsolved_fname</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="c1"># print(</span>
+                <span class="c1">#     f"WL calibration of the file {optxt_line[0]} is NOT Done"</span>
+                <span class="c1"># )</span>
+                <span class="c1"># logger.warning(</span>
+                <span class="c1">#     f"WL calibration of the file {optxt_line[0]} is NOT Done"</span>
+                <span class="c1"># )</span>
+                <span class="n">skipped_frames</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">groupfile</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="n">txtline</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span>
+                                       <span class="s2">"wavelength template missing"</span><span class="p">))</span>
+                <span class="k">continue</span>
+
+            <span class="n">plot_sky</span><span class="p">(</span><span class="n">wlsolved_fname</span><span class="p">,</span> <span class="n">opdir</span><span class="p">,</span> <span class="n">instrument</span><span class="p">[</span><span class="s1">'get_stdsky'</span><span class="p">])</span>
+            <span class="n">reduced_spectra</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">wlsolved_fname</span><span class="p">)</span>
+            <span class="n">new_spectra</span> <span class="o">=</span> <span class="kc">True</span>
+            <span class="k">if</span> <span class="n">config</span><span class="p">[</span><span class="s1">'spectral_extraction'</span><span class="p">][</span><span class="s1">'SUBTRACT_BKG'</span><span class="p">]</span> <span class="o">==</span> <span class="s1">'Y'</span><span class="p">:</span>
+                <span class="n">subtract_background</span><span class="p">(</span><span class="n">opdir</span> <span class="o">/</span> <span class="n">wlsolved_fname</span><span class="p">,</span> <span class="n">config</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">config</span><span class="p">[</span><span class="s1">'spectral_extraction'</span><span class="p">][</span><span class="s1">'FLUX_CALIB'</span><span class="p">]</span> <span class="o">==</span> <span class="s1">'Y'</span><span class="p">:</span>
+                <span class="n">flux_calibration</span><span class="p">(</span><span class="n">opdir</span> <span class="o">/</span> <span class="n">wlsolved_fname</span><span class="p">,</span> <span class="n">config</span><span class="p">,</span> <span class="n">instrument</span><span class="p">)</span>
+        <span class="k">if</span> <span class="p">(</span>
+                <span class="nb">len</span><span class="p">(</span><span class="n">reduced_spectra</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">1</span>
+                <span class="ow">and</span> <span class="n">config</span><span class="p">[</span><span class="s1">'spectral_extraction'</span><span class="p">][</span><span class="s1">'SCOMBINE'</span><span class="p">]</span> <span class="o">==</span> <span class="s1">'Y'</span>
+        <span class="p">):</span>
+            <span class="n">opfilename</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">reduced_spectra</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span><span class="o">.</span><span class="n">stem</span> <span class="o">+</span> <span class="s1">'.avg.fits'</span>
+            <span class="n">opfilename</span> <span class="o">=</span> <span class="n">opdir</span> <span class="o">/</span> <span class="n">opfilename</span>
+            <span class="k">if</span> <span class="n">opfilename</span><span class="o">.</span><span class="n">is_file</span><span class="p">()</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">new_spectra</span><span class="p">:</span>
+                <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">opfilename</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2"> already exists. Skipping..."</span><span class="p">)</span>
+                <span class="k">continue</span>
+            <span class="n">reduced_spectra</span> <span class="o">=</span> <span class="p">[</span><span class="n">opdir</span> <span class="o">/</span> <span class="n">i</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">reduced_spectra</span><span class="p">]</span>
+            <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Combining spectra </span><span class="si">{</span><span class="n">reduced_spectra</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+            <span class="n">combine_spectra</span><span class="p">(</span><span class="n">reduced_spectra</span><span class="p">,</span>
+                            <span class="n">opfilename</span><span class="o">=</span><span class="n">opfilename</span><span class="p">,</span>
+                            <span class="n">method</span><span class="o">=</span><span class="n">config</span><span class="p">[</span><span class="s1">'inputs'</span><span class="p">][</span><span class="s1">'FRAMECOMBINE'</span><span class="p">],</span>
+                            <span class="n">fluxext</span><span class="o">=</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">],</span>
+                            <span class="n">varext</span><span class="o">=</span><span class="p">[</span><span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">5</span><span class="p">],</span>
+                            <span class="n">wlext</span><span class="o">=</span><span class="p">[</span><span class="mi">6</span><span class="p">,</span> <span class="mi">6</span><span class="p">,</span> <span class="mi">6</span><span class="p">])</span>
+            <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Output: </span><span class="si">{</span><span class="n">opfilename</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">skipped_frames</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"*"</span><span class="o">*</span><span class="mi">100</span><span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"The following frames are NOT reduced:"</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">group</span><span class="p">,</span> <span class="n">frame</span><span class="p">,</span> <span class="n">reason</span> <span class="ow">in</span> <span class="n">skipped_frames</span><span class="p">:</span>
+            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"    </span><span class="si">{</span><span class="n">group</span><span class="si">}</span><span class="s2">:  </span><span class="si">{</span><span class="n">frame</span><span class="si">}</span><span class="s2">  (</span><span class="si">{</span><span class="n">reason</span><span class="si">}</span><span class="s2">)"</span><span class="p">)</span>
+            <span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Not reduced: </span><span class="si">{</span><span class="n">group</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">frame</span><span class="si">}</span><span class="s2"> (</span><span class="si">{</span><span class="n">reason</span><span class="si">}</span><span class="s2">)"</span><span class="p">)</span></div>
+
+</pre></div>
+
+            <div class="clearer"></div>
+          </div>
+        </div>
+      </div>
+      <div class="sphinxsidebar" role="navigation" aria-label="Main">
+        <div class="sphinxsidebarwrapper">
+            <p class="logo"><a href="../../index.html">
+              <img class="logo" src="../../_static/toirex_logo.png" alt="Logo of TOIREx"/>
+            </a></p>
+<search id="searchbox" style="display: none" role="search">
+  <h3 id="searchlabel">Quick search</h3>
+    <div class="searchformwrapper">
+    <form class="search" action="../../search.html" method="get">
+      <input type="text" name="q" aria-labelledby="searchlabel" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"/>
+      <input type="submit" value="Go" />
+    </form>
+    </div>
+</search>
+<script>document.getElementById('searchbox').style.display = "block"</script>
+        </div>
+      </div>
+      <div class="clearer"></div>
+    </div>
+    <div class="related" role="navigation" aria-label="Related">
+      <h3>Navigation</h3>
+      <ul>
+        <li class="right" style="margin-right: 10px">
+          <a href="../../genindex.html" title="General Index"
+             >index</a></li>
+        <li class="right" >
+          <a href="../../py-modindex.html" title="Python Module Index"
+             >modules</a> |</li>
+        <li class="nav-item nav-item-0"><a href="../../index.html">TOIREx  documentation</a> &#187;</li>
+          <li class="nav-item nav-item-1"><a href="../index.html" >Module code</a> &#187;</li>
+        <li class="nav-item nav-item-this"><a href="">toirex.spectral_reduction</a></li> 
+      </ul>
+    </div>
+    <div class="footer" role="contentinfo">
+    &#169; Copyright 2025, Varghese Reji.
+      Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.0.4.
+    </div>
+  </body>
+</html>
