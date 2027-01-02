@@ -458,6 +458,11 @@ def make_epsf(
     plot_fname : str or pathlib.Path, optional
         Filename of the output diagnostic plot showing the constructed ePSF.
         Default is ``"epsf_plot.pdf"``.
+    mask : ndarray of bool, optional
+        Two-dimensional bad-pixel mask with the same shape as ``frame``.
+        ``True`` marks pixels to ignore when fitting the stars, estimating
+        the sky level and building the ePSF. If ``None``, no pixels are
+        masked. Default is ``None``.
 
     Returns
     -------
